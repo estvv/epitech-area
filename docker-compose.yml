@@ -1,1 +1,40 @@
-# docker compose
+services:
+  database:
+    image: postgres:16
+    container_name: area_postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -d $DB_NAME -U $DB_USER -h localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: area_express_backend
+    restart: always
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      - PORT=${PORT}
+      - DB_HOST=database
+      - DB_USER
+      - DB_PASSWORD
+      - DB_NAME
+      - JWT_SECRET
+      - FRONT_URL
+    ports:
+      - "${PORT}:${PORT}"
+
+volumes:
+  postgres_data:
