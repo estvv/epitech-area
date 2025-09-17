@@ -10,7 +10,7 @@ app.use(express.json());
 
 // Test route
 app.get('/', (req, res) => {
-    res.json({ message: 'Api is up.' });
+  res.json({ message: 'Api is up.' });
 });
 
 // All routes

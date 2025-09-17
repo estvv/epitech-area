@@ -1,6 +1,6 @@
 const config = {
     printWidth: 150,
-    tabWidth: 4,
+    tabWidth: 2,
     semi: true,
     singleQuote: true,
     quoteProps: "as-needed",
