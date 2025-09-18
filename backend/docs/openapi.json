@@ -623,6 +623,7 @@
       }
     }
   },
+
   "components": {
     "securitySchemes": {
       "bearerAuth": {
@@ -631,15 +632,339 @@
         "bearerFormat": "JWT"
       }
     },
+    "security": [
+      {
+        "ApiKeyAuth": []
+      }
+    ],
+
     "schemas": {
-        "User": {
+      "Id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time"
+      },
+
+      "User": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "examples": [
+          {
+            "id": 1,
+            "name": "John"
+          }
+        ]
+      },
+
+      "UserCreate": {
+        "type": "object",
+        "required": ["name", "password"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string", "minLength": 6
+          }
+        },
+        "examples": [
+          {
+            "name": "John",
+            "password": "Pwd123?!"
+          }
+        ]
+      },
+
+      "UserUpdate": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" },
-          "email": { "type": "string", "format": "email" },
-          "role": { "type": "string", "enum": ["user", "admin"] }
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6
+          }
+        }
+      },
+
+      "Service": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
         },
-        "required": ["id", "email", "role"]
+        "examples": [
+          {
+            "id": 10,
+            "name": "GitHub"
+          }
+        ]
+      },
+
+      "ServiceCreate": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+
+      "ServiceUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+
+      "Key": {
+        "type": "object",
+        "required": ["user_id", "service_id", "api_key"],
+        "properties": {
+          "user_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "service_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "api_key": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "examples": [
+          {
+            "user_id": 1,
+            "service_id": 10,
+            "api_key": "12345"
+          }
+        ]
+      },
+
+      "KeyCreate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Key"
+          }
+        ]
+      },
+
+      "Area": {
+        "type": "object",
+        "required": ["id", "user_id", "name", "is_enabled"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "user_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "is_enabled": {
+            "type": "boolean"
+          },
+          "last_executed": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "examples": [
+          {
+            "id": 1,
+            "user_id": 1,
+            "name": "blabla",
+            "is_enabled": true,
+            "last_executed": "2025-09-10T12:00:00Z"
+          }
+        ]
+      },
+
+      "AreaCreate": {
+        "type": "object",
+        "required": ["user_id", "name", "is_enabled"],
+        "properties": {
+          "user_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "is_enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+
+      "AreaUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "is_enabled": {
+            "type": "boolean"
+          },
+          "last_executed": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        }
+      },
+
+      "Action": {
+        "type": "object",
+        "required": ["id", "type", "service_id", "workflow_id", "output"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "service_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "workflow_id": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "examples": [
+          {
+            "id": 1,
+            "type": "github.pull_request.opened",
+            "service_id": 1,
+            "workflow_id": 1,
+            "output": {
+              "pr_number": 1,
+              "author": "John"
+            }
+          }
+        ]
+      },
+
+      "ActionCreate": {
+        "type": "object",
+        "required": ["type", "service_id", "workflow_id"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "service_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "workflow_id": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+
+      "Reaction": {
+        "type": "object",
+        "required": ["id", "type", "service_id", "workflow_id", "input"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "service_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "workflow_id": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "examples": [
+          {
+            "id": 1,
+            "type": "gmail.send_email",
+            "service_id": 1,
+            "workflow_id": 1,
+            "input": {
+              "recipient": "a@a.com",
+              "object": "a",
+              "content": "a"
+            }
+          }
+        ]
+      },
+
+      "ReactionCreate": {
+        "type": "object",
+        "required": ["type", "service_id", "workflow_id", "input"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "service_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "workflow_id": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
       }
     }
   }
