@@ -1,13 +1,16 @@
 {
   "openapi": "3.0.3",
+
   "info": {
     "title": "AREA Backend API",
     "version": "1.0.0",
     "description": "Description"
   },
+
   "servers": [
     { "url": "http://localhost:3001" }
   ],
+
   "tags": [
     { "name": "system" },
     { "name": "auth" },
@@ -15,18 +18,21 @@
     { "name": "services" },
     { "name": "areas" }
   ],
+
+  "security": [],
+
   "paths": {
+
     "/about.json": {
       "get": {
         "tags": ["system"],
-        "summary": "Schéma about.json du sujet",
         "responses": {
           "200": {
             "description": "About JSON",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/AboutInfo"
                 }
               }
             }
@@ -34,6 +40,7 @@
         }
       }
     },
+
     "/health": {
       "get": {
         "tags": ["system"],
@@ -45,6 +52,7 @@
         }
       }
     },
+
     "/ready": {
       "get": {
         "tags": ["system"],
@@ -56,17 +64,37 @@
         }
       }
     },
+
     "/time": {
       "get": {
         "tags": ["system"],
-        "summary": "Heure serveur (epoch)",
+        "summary": "EPOCH Unix time",
         "responses": {
           "200": {
-            "description": "Current time",
+            "description": "Server time in epoch seconds",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/TimeInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/version": {
+      "get": {
+        "tags": ["system"],
+        "summary": "API Versioning",
+        "responses": {
+          "200": {
+            "description": "Current version of API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionInfo"
                 }
               }
             }
@@ -78,9 +106,16 @@
     "/auth/register": {
       "post": {
         "tags": ["auth"],
-        "summary": "Inscription login/password",
+        "summary": "Registering login/password",
         "requestBody": {
-          "required": true
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
@@ -88,7 +123,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/User"
                 }
               }
             }
@@ -98,7 +133,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -106,12 +141,31 @@
         }
       }
     },
+
     "/auth/login": {
       "post": {
         "tags": ["auth"],
         "summary": "Authentification login/password",
         "requestBody": {
-          "required": true
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "password"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6
+                  }
+                }
+              }
+            }
+          }
         },
         "responses": {
           "200": {
@@ -119,7 +173,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/AuthTokens"
                 }
               }
             }
@@ -129,7 +183,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -137,6 +191,7 @@
         }
       }
     },
+
     "/auth/logout": {
       "post": {
         "tags": ["auth"],
@@ -153,19 +208,27 @@
         }
       }
     },
+
     "/auth/confirm": {
       "post": {
         "tags": ["auth"],
-        "summary": "Confirmation d'inscription",
+        "summary": "Confirm the register",
         "requestBody": {
           "required": true,
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": ""
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1
+                  }
                 }
               }
             }
+          }
         },
         "responses": {
           "204": {
@@ -174,24 +237,29 @@
         }
       }
     },
+
     "/auth/oauth2/{provider}/start": {
       "get": {
         "tags": ["auth"],
-        "summary": "Démarre OAuth2 (redirection)",
+        "summary": "Start oAuth2",
         "parameters": [
           {
             "name": "provider",
             "in": "path",
-            "required": true
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "302": {
             "description": "Redirect to provider",
-            "content": {
-              "application/json": {
+            "headers": {
+              "Location": {
                 "schema": {
-                  "$ref": ""
+                  "type": "string",
+                  "format": "uri"
                 }
               }
             }
@@ -199,23 +267,18 @@
         }
       }
     },
+
     "/auth/oauth2/{provider}/callback": {
       "post": {
         "tags": ["auth"],
-        "summary": "Callback OAuth2 (serveur)",
+        "summary": "Callback OAuth2",
         "parameters": [
           {
             "name": "provider",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "content": {
-                "application/json": {
-                  "schema": {
-                  }
-                }
-              }
+              "type": "string"
             }
           }
         ],
@@ -228,7 +291,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/AuthTokens"
                 }
               }
             }
@@ -237,10 +300,71 @@
       }
     },
 
+    "/auth/password/forgot": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Forgot password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Email sent"
+          }
+        }
+      }
+    },
+
+    "/auth/password/reset": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Reset password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token", "password"],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Password updated"
+          }
+        }
+      }
+    },
+
     "/users/me": {
       "get": {
         "tags": ["users"],
-        "summary": "Profil courant",
+        "summary": "Get user profil",
         "security": [
           {
             "bearerAuth": []
@@ -252,7 +376,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/User"
                 }
               }
             }
@@ -261,7 +385,7 @@
       },
       "put": {
         "tags": ["users"],
-        "summary": "MAJ profil",
+        "summary": "Update user profil",
         "security": [
           {
             "bearerAuth": []
@@ -272,7 +396,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": ""
+                "$ref": "#/components/schemas/UserUpdate"
               }
             }
           }
@@ -283,7 +407,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/User"
                 }
               }
             }
@@ -291,6 +415,7 @@
         }
       }
     },
+
     "/users/me/services": {
       "get": {
         "tags": ["users"],
@@ -306,7 +431,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Service"
+                  }
                 }
               }
             }
@@ -325,7 +453,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Service"
+                  }
                 }
               }
             }
@@ -333,6 +464,7 @@
         }
       }
     },
+
     "/services/{service}": {
       "get": {
         "tags": ["services"],
@@ -353,7 +485,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/Service"
                 }
               }
             }
@@ -361,6 +493,7 @@
         }
       }
     },
+
     "/services/{service}/actions": {
       "get": {
         "tags": ["services"],
@@ -381,7 +514,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActionType"
+                  }
                 }
               }
             }
@@ -409,7 +545,98 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReactionType"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/services/{service}/schema/action/{type}": {
+      "get": {
+        "tags": ["services"],
+        "summary": "JSON schema for an action type (output)",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON Schema",
+            "content": {
+              "application/schema+json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/services/{service}/schema/reaction/{type}": {
+      "get": {
+        "tags": ["services"],
+        "summary": "JSON schema for a reaction type (input)",
+        "parameters": [
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON Schema",
+            "content": {
+              "application/schema+json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
                 }
               }
             }
@@ -433,7 +660,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Area"
+                  }
                 }
               }
             }
@@ -453,7 +683,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": ""
+                "$ref": "#/components/schemas/AreaCreate"
               }
             }
           }
@@ -464,7 +694,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/Area"
                 }
               }
             }
@@ -472,6 +702,7 @@
         }
       }
     },
+
     "/areas/{id}": {
       "get": {
         "tags": ["areas"],
@@ -487,7 +718,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
@@ -497,7 +729,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/Area"
                 }
               }
             }
@@ -518,7 +750,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
@@ -527,7 +760,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": ""
+                "$ref": "#/components/schemas/AreaUpdate"
               }
             }
           }
@@ -538,7 +771,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": ""
+                  "$ref": "#/components/schemas/Area"
                 }
               }
             }
@@ -559,7 +792,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
@@ -570,6 +804,7 @@
         }
       }
     },
+
     "/areas/{id}/enable": {
       "post": {
         "tags": ["areas"],
@@ -585,7 +820,8 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
@@ -596,6 +832,7 @@
         }
       }
     },
+
     "/areas/{id}/disable": {
       "post": {
         "tags": ["areas"],
@@ -611,13 +848,492 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "minimum": 1
             }
           }
         ],
         "responses": {
           "204": {
             "description": "Disabled"
+          }
+        }
+      }
+    },
+
+    "/areas/{id}/actions": {
+      "get": {
+        "tags": ["areas"],
+        "summary": "List actions of an AREA",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Actions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Action"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["areas"],
+        "summary": "Add an action to an AREA",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Action created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Action"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/areas/{id}/actions/{actionId}": {
+      "get": {
+        "tags": ["areas"],
+        "summary": "Get details of an action",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Action"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["areas"],
+        "summary": "Update an action",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Action"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["areas"],
+        "summary": "Delete an action",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "actionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/areas/{id}/reactions": {
+      "get": {
+        "tags": ["areas"],
+        "summary": "List reactions of an AREA",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reactions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Reaction"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["areas"],
+        "summary": "Add a reaction to an AREA",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "reaction created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reaction"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/areas/{id}/reactions/{reactionId}": {
+      "get": {
+        "tags": ["areas"],
+        "summary": "Get details of an reaction",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "reactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reaction"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["areas"],
+        "summary": "Update an reaction",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "reactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reaction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reaction"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["areas"],
+        "summary": "Delete an reaction",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "reactionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -632,25 +1348,57 @@
         "bearerFormat": "JWT"
       }
     },
-    "security": [
-      {
-        "ApiKeyAuth": []
-      }
-    ],
 
     "schemas": {
+
       "Id": {
         "type": "integer",
         "minimum": 1
       },
+
       "Timestamp": {
         "type": "string",
         "format": "date-time"
       },
 
+      "AboutInfo": {
+        "type": "object",
+        "additionalProperties": true
+      },
+
+      "TimeInfo": {
+        "type": "object",
+        "additionalProperties": true
+      },
+
+      "VersionInfo": {
+        "type": "object",
+        "additionalProperties": true
+      },
+
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+
+      "AuthTokens": {
+        "type": "object",
+        "additionalProperties": true
+      },
+
       "User": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Id"
@@ -670,14 +1418,18 @@
 
       "UserCreate": {
         "type": "object",
-        "required": ["name", "password"],
+        "required": [
+          "name",
+          "password"
+        ],
         "properties": {
           "name": {
             "type": "string",
             "minLength": 1
           },
           "password": {
-            "type": "string", "minLength": 6
+            "type": "string",
+            "minLength": 6
           }
         },
         "examples": [
@@ -704,7 +1456,10 @@
 
       "Service": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": [
+          "id",
+          "name"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Id"
@@ -722,62 +1477,24 @@
         ]
       },
 
-      "ServiceCreate": {
+      "ActionType": {
         "type": "object",
-        "required": ["name"],
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
+        "additionalProperties": true
       },
 
-      "ServiceUpdate": {
+      "ReactionType": {
         "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
-      },
-
-      "Key": {
-        "type": "object",
-        "required": ["user_id", "service_id", "api_key"],
-        "properties": {
-          "user_id": {
-            "$ref": "#/components/schemas/Id"
-          },
-          "service_id": {
-            "$ref": "#/components/schemas/Id"
-          },
-          "api_key": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "examples": [
-          {
-            "user_id": 1,
-            "service_id": 10,
-            "api_key": "12345"
-          }
-        ]
-      },
-
-      "KeyCreate": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Key"
-          }
-        ]
+        "additionalProperties": true
       },
 
       "Area": {
         "type": "object",
-        "required": ["id", "user_id", "name", "is_enabled"],
+        "required": [
+          "id",
+          "user_id",
+          "name",
+          "is_enabled"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Id"
@@ -809,7 +1526,11 @@
 
       "AreaCreate": {
         "type": "object",
-        "required": ["user_id", "name", "is_enabled"],
+        "required": [
+          "user_id",
+          "name",
+          "is_enabled"
+        ],
         "properties": {
           "user_id": {
             "$ref": "#/components/schemas/Id"
@@ -842,7 +1563,13 @@
 
       "Action": {
         "type": "object",
-        "required": ["id", "type", "service_id", "workflow_id", "output"],
+        "required": [
+          "id",
+          "type",
+          "service_id",
+          "area_id",
+          "output"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Id"
@@ -854,7 +1581,7 @@
           "service_id": {
             "$ref": "#/components/schemas/Id"
           },
-          "workflow_id": {
+          "area_id": {
             "type": "integer"
           },
           "output": {
@@ -867,7 +1594,7 @@
             "id": 1,
             "type": "github.pull_request.opened",
             "service_id": 1,
-            "workflow_id": 1,
+            "area_id": 1,
             "output": {
               "pr_number": 1,
               "author": "John"
@@ -878,7 +1605,11 @@
 
       "ActionCreate": {
         "type": "object",
-        "required": ["type", "service_id", "workflow_id"],
+        "required": [
+          "type",
+          "service_id",
+          "area_id"
+        ],
         "properties": {
           "type": {
             "type": "string",
@@ -887,7 +1618,7 @@
           "service_id": {
             "$ref": "#/components/schemas/Id"
           },
-          "workflow_id": {
+          "area_id": {
             "type": "integer"
           },
           "output": {
@@ -899,7 +1630,13 @@
 
       "Reaction": {
         "type": "object",
-        "required": ["id", "type", "service_id", "workflow_id", "input"],
+        "required": [
+          "id",
+          "type",
+          "service_id",
+          "area_id",
+          "input"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/Id"
@@ -911,7 +1648,7 @@
           "service_id": {
             "$ref": "#/components/schemas/Id"
           },
-          "workflow_id": {
+          "area_id": {
             "type": "integer"
           },
           "input": {
@@ -924,7 +1661,7 @@
             "id": 1,
             "type": "gmail.send_email",
             "service_id": 1,
-            "workflow_id": 1,
+            "area_id": 1,
             "input": {
               "recipient": "a@a.com",
               "object": "a",
@@ -936,7 +1673,12 @@
 
       "ReactionCreate": {
         "type": "object",
-        "required": ["type", "service_id", "workflow_id", "input"],
+        "required": [
+          "type",
+          "service_id",
+          "area_id",
+          "input"
+        ],
         "properties": {
           "type": {
             "type": "string",
@@ -945,24 +1687,12 @@
           "service_id": {
             "$ref": "#/components/schemas/Id"
           },
-          "workflow_id": {
+          "area_id": {
             "type": "integer"
           },
           "input": {
             "type": "object",
             "additionalProperties": true
-          }
-        }
-      },
-
-      "Error": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
           }
         }
       }
