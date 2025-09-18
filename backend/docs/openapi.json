@@ -377,6 +377,10 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/User"
+                },
+                "example": {
+                  "id": 1,
+                  "name": "John"
                 }
               }
             }
@@ -517,6 +521,16 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ActionType"
+                  },
+                  "example": {
+                    "id": 1,
+                    "type": "github.pull_request.opened",
+                    "service_id": 1,
+                    "area_id": 1,
+                    "output": {
+                      "pr_number": 1,
+                      "author": "John"
+                    }
                   }
                 }
               }
@@ -548,6 +562,17 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ReactionType"
+                  },
+                  "example": {
+                    "id": 1,
+                    "type": "gmail.send_email",
+                    "service_id": 1,
+                    "area_id": 1,
+                    "input": {
+                      "recipient": "a@a.com",
+                      "object": "a",
+                      "content": "a"
+                    }
                   }
                 }
               }
@@ -1407,13 +1432,7 @@
             "type": "string",
             "minLength": 1
           }
-        },
-        "examples": [
-          {
-            "id": 1,
-            "name": "John"
-          }
-        ]
+        }
       },
 
       "UserCreate": {
@@ -1431,13 +1450,7 @@
             "type": "string",
             "minLength": 6
           }
-        },
-        "examples": [
-          {
-            "name": "John",
-            "password": "Pwd123?!"
-          }
-        ]
+        }
       },
 
       "UserUpdate": {
@@ -1468,13 +1481,7 @@
             "type": "string",
             "minLength": 1
           }
-        },
-        "examples": [
-          {
-            "id": 10,
-            "name": "GitHub"
-          }
-        ]
+        }
       },
 
       "ActionType": {
@@ -1512,16 +1519,7 @@
           "last_executed": {
             "$ref": "#/components/schemas/Timestamp"
           }
-        },
-        "examples": [
-          {
-            "id": 1,
-            "user_id": 1,
-            "name": "blabla",
-            "is_enabled": true,
-            "last_executed": "2025-09-10T12:00:00Z"
-          }
-        ]
+        }
       },
 
       "AreaCreate": {
@@ -1588,19 +1586,7 @@
             "type": "object",
             "additionalProperties": true
           }
-        },
-        "examples": [
-          {
-            "id": 1,
-            "type": "github.pull_request.opened",
-            "service_id": 1,
-            "area_id": 1,
-            "output": {
-              "pr_number": 1,
-              "author": "John"
-            }
-          }
-        ]
+        }
       },
 
       "ActionCreate": {
@@ -1655,20 +1641,7 @@
             "type": "object",
             "additionalProperties": true
           }
-        },
-        "examples": [
-          {
-            "id": 1,
-            "type": "gmail.send_email",
-            "service_id": 1,
-            "area_id": 1,
-            "input": {
-              "recipient": "a@a.com",
-              "object": "a",
-              "content": "a"
-            }
-          }
-        ]
+        }
       },
 
       "ReactionCreate": {
