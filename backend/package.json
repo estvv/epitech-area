@@ -8,7 +8,8 @@
     "start": "node dist/server.js",
     "dev": "node --loader ts-node/esm src/server.ts",
     "build": "tsc",
-    "format": "prettier --write \"**/*.{ts,js}\""
+    "format": "prettier --write \"**/*.{ts,js}\"",
+    "syncDB": "tsx --env-file=../.env src/syncDB.ts"
   },
   "dependencies": {
     "dotenv": "^17.2.2",
