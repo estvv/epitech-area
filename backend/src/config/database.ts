@@ -9,7 +9,7 @@ const sequelize = new Sequelize(process.env.DB_NAME!, process.env.DB_USER!, proc
     define: {
         timestamps: false
     },
-    logging: true
+    logging: false
 });
 
 export default sequelize;
