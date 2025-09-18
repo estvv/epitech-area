@@ -1,7 +1,7 @@
 import app from './app.js';
 import { setupSwagger } from './swagger.js';
-import sequelize from './config/database.js';
 import dotenv from 'dotenv';
+import models from './models/index.js';
 
 dotenv.config();
 
@@ -11,7 +11,7 @@ setupSwagger(app);
 
 const startServer = async () => {
     try {
-        await sequelize.sync({ alter: true });
+        await models.sequelize.sync({ alter: true });
         console.log('Database connection successful');
 
         app.listen(PORT, () => {
