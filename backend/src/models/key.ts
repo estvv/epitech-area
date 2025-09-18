@@ -1,46 +1,46 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
 interface KeyAttributes {
-  id: number;
-  user_id: number;
-  service_id: number;
-  api_key: string;
+    id: number;
+    user_id: number;
+    service_id: number;
+    api_key: string;
 }
 
 interface KeyCreationAttributes extends Optional<KeyAttributes, 'id'> {}
 
 export default class Key extends Model<KeyAttributes, KeyCreationAttributes> implements KeyAttributes {
-  public id!: number;
-  public user_id!: number;
-  public service_id!: number;
-  public api_key!: string;
+    public id!: number;
+    public user_id!: number;
+    public service_id!: number;
+    public api_key!: string;
 
-  static initModel(sequelize: Sequelize) {
-    return Key.init(
-      {
-        id: {
-          type: DataTypes.INTEGER,
-          primaryKey: true,
-          autoIncrement: true
-        },
-        user_id: {
-          type: DataTypes.INTEGER,
-          allowNull: false
-        },
-        service_id: {
-          type: DataTypes.INTEGER,
-          allowNull: false
-        },
-        api_key: {
-          type: DataTypes.STRING,
-          allowNull: false
-        }
-      },
-      {
-        sequelize,
-        tableName: 'keys',
-        timestamps: true
-      }
-    );
-  }
+    static initModel(sequelize: Sequelize) {
+        return Key.init(
+            {
+                id: {
+                    type: DataTypes.INTEGER,
+                    primaryKey: true,
+                    autoIncrement: true
+                },
+                user_id: {
+                    type: DataTypes.INTEGER,
+                    allowNull: false
+                },
+                service_id: {
+                    type: DataTypes.INTEGER,
+                    allowNull: false
+                },
+                api_key: {
+                    type: DataTypes.STRING,
+                    allowNull: false
+                }
+            },
+            {
+                sequelize,
+                tableName: 'keys',
+                timestamps: true
+            }
+        );
+    }
 }
