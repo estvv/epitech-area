@@ -5,7 +5,7 @@
 |--------------|----------------------------------|----------------------------------------------------------------------------------|
 | **User**     | id, name                         | `id`: Id<br>`name`: string (minLength:1)                                         |
 | **Service**  | id, name                         | `id`: Id<br>`name`: string (minLength:1)                                         |
-| **Key**      | user_id, service_id, api_key     | `user_id`: Id<br>`service_id`: Id<br>`api_key`: string (minLength:1)             |
+| **Key**      | user_id, service_id, api_key, expires_at, refresh_key    | `user_id`: Id<br>`service_id`: Id<br>`api_key`: string (minLength:1)<br>`expires_at`: date <br>`refresh_key`: string             |
 | **Area**     | id, user_id, name, is_enabled    | `id`: Id<br>`user_id`: Id<br>`name`: string (minLength:1)<br>`is_enabled`: boolean<br>`last_executed`: Timestamp |
 | **Action**   | id, type, service_id, workflow_id, output | `id`: Id<br>`type`: string (minLength:1)<br>`service_id`: Id<br>`workflow_id`: integer<br>`output`: object |
 | **Reaction** | id, type, service_id, workflow_id, input  | `id`: Id<br>`type`: string (minLength:1)<br>`service_id`: Id<br>`workflow_id`: integer<br>`input`: object |
