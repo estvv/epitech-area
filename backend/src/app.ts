@@ -1,5 +1,9 @@
 import dotenv from 'dotenv';
 import express from 'express';
+import systemRoutes from './routes/systemRoutes'
+import authRoutes from './routes/authRoutes'
+import userRoutes from './routes/userRoutes'
+import serviceRoutes from './routes/serviceRoutes'
 
 dotenv.config();
 
@@ -14,6 +18,9 @@ app.get('/', (req, res) => {
 });
 
 // All routes
-// app.use('/api/example', function);
+app.use('/api/', systemRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/services', serviceRoutes);
 
 export default app;
