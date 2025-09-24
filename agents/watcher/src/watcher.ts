@@ -11,6 +11,7 @@ async function startWatcher() {
 
   while (true) {
     const rawEvent = await client.rPop("watcher_queue");
+
     if (!rawEvent) {
       await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
       continue;
