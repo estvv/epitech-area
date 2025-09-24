@@ -4,6 +4,7 @@ interface AreaAttributes {
     id: number;
     user_id: number;
     name: string;
+    description: string;
     is_enabled: boolean;
     last_executed?: string;
 }
@@ -11,11 +12,12 @@ interface AreaAttributes {
 interface AreaCreationAttributes extends Optional<AreaAttributes, 'id'> {}
 
 export default class Area extends Model<AreaAttributes, AreaCreationAttributes> implements AreaAttributes {
-    public id!: number;
-    public user_id!: number;
-    public name!: string;
-    public is_enabled!: boolean;
-    public last_executed?: string;
+    declare id: number;
+    declare user_id: number;
+    declare name: string;
+    declare description: string;
+    declare is_enabled: boolean;
+    declare last_executed?: string;
 
     static initModel(sequelize: Sequelize) {
         return Area.init(
@@ -33,6 +35,10 @@ export default class Area extends Model<AreaAttributes, AreaCreationAttributes> 
                     type: DataTypes.STRING,
                     allowNull: false
                 },
+                description: {
+                    type: DataTypes.STRING,
+                    allowNull: true
+                },
                 is_enabled: {
                     type: DataTypes.BOOLEAN,
                     allowNull: false,
@@ -46,7 +52,7 @@ export default class Area extends Model<AreaAttributes, AreaCreationAttributes> 
 
             {
                 sequelize,
-                tableName: 'areas',
+                tableName: 'area',
                 timestamps: true
             }
         );

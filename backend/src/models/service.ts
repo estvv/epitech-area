@@ -1,23 +1,22 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
 interface ServiceAttributes {
-    id: number;
+    code: string;
     name: string;
 }
 
-interface ServiceCreationAttributes extends Optional<ServiceAttributes, 'id'> {}
+interface ServiceCreationAttributes extends Optional<ServiceAttributes, 'code'> {}
 
 export default class Service extends Model<ServiceAttributes, ServiceCreationAttributes> implements ServiceAttributes {
-    public id!: number;
-    public name!: string;
+    declare code: string;
+    declare name: string;
 
     static initModel(sequelize: Sequelize) {
         return Service.init(
             {
-                id: {
-                    type: DataTypes.INTEGER,
-                    primaryKey: true,
-                    autoIncrement: true
+                code: {
+                    type: DataTypes.STRING,
+                    primaryKey: true
                 },
                 name: {
                     type: DataTypes.STRING,
@@ -26,8 +25,8 @@ export default class Service extends Model<ServiceAttributes, ServiceCreationAtt
             },
             {
                 sequelize,
-                tableName: 'services',
-                timestamps: true
+                tableName: 'service',
+                timestamps: false
             }
         );
     }
