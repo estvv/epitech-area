@@ -15,4 +15,4 @@ RUN npm run build
 
 EXPOSE $PORT
 
-CMD ["node", "dist/index.js"]
+CMD ["node", "dist/watcher.js"]
