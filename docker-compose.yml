@@ -33,6 +33,10 @@ services:
       - DB_NAME
       - JWT_SECRET
       - FRONT_URL
+      - SPOTIFY_CLIENT_ID
+      - SPOTIFY_CLIENT_SECRET
+      - SPOTIFY_REDIRECT_URI
+      - JWT_SECRET
     ports:
       - "${PORT}:${PORT}"
 

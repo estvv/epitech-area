@@ -1,26 +1,33 @@
-import { Router, Request, Response } from 'express';
+import { Request, Response } from 'express';
 import querystring from 'querystring';
 import axios from 'axios';
+import dotenv from 'dotenv';
+import User from '../../models/user.js';
 
-const router = Router();
+dotenv.config();
 
-// Your Spotify constants
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID as string;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET as string;
 const SCOPE = 'user-modify-playback-state';
 const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI as string;
 
-router.get('/login', (req: Request, res: Response) => {
+interface AuthRequest extends Request {
+    user?: { userId: number; email: string };
+}
+
+export const SpotifyLogin = (req: AuthRequest, res: Response) => {
     const params = querystring.stringify({
         response_type: 'code',
         client_id: CLIENT_ID,
         scope: SCOPE,
         redirect_uri: REDIRECT_URI
     });
-    res.redirect('https://accounts.spotify.com/authorize?' + params);
-});
+    console.log('Spotify Login successful');
 
-router.get('/callback', async (req: Request, res: Response) => {
+    res.redirect('https://accounts.spotify.com/authorize?' + params);
+};
+
+export const SpotifyCallback = async (req: AuthRequest, res: Response) => {
     if (typeof req.query.code !== 'string') {
         return res.status(400).json({ error: 'Missing code parameter' });
     }
@@ -40,11 +47,18 @@ router.get('/callback', async (req: Request, res: Response) => {
         );
         const { access_token, refresh_token, expires_in } = response.data;
 
+        if (!req.user) {
+            return res.status(401).json({ error: 'User not authenticated' });
+        }
+        console.log('User ID from JWT:', req.user.userId);
+        console.log('Spotify OAuth successful');
         console.log('Access Token:', access_token);
         console.log('Refresh Token:', refresh_token);
         console.log('Expires In:', expires_in);
-        // TODO: store tokens and expires_at with user_id in database
 
+        const user = await User.findByPk(req.user.userId);
+
+        await user?.updateKeys('spotify', { api_key: access_token, refresh_key: refresh_token, expires_in: expires_in });
         res.json({ access_token, refresh_token, expires_in });
     } catch (err) {
         if (err instanceof Error) {
@@ -53,19 +67,20 @@ router.get('/callback', async (req: Request, res: Response) => {
             res.status(500).json({ error: String(err) });
         }
     }
-});
+};
 
-router.get('/refresh_token', async (req: Request, res: Response) => {
+export const SpotifyRefreshToken = async (req: AuthRequest, res: Response) => {
     if (typeof req.query.user_id !== 'string') {
         return res.status(400).json({ error: 'Missing user_id parameter' });
     }
     const userId = req.query.user_id;
     console.log('User ID for token refresh:', userId);
 
-    // TODO: récupérer refresh_token en base avec userId
-    const refresh_token_from_db = 'REFRESH_TOKEN_FROM_DB';
+    const user = await User.findByPk(userId);
+    const userKey = await user?.getKey('spotify');
+    const userRefreshToken = userKey?.refresh_key;
 
-    if (!refresh_token_from_db) {
+    if (!userRefreshToken) {
         return res.status(400).json({ error: 'No refresh token found for user' });
     }
 
@@ -74,7 +89,7 @@ router.get('/refresh_token', async (req: Request, res: Response) => {
             'https://accounts.spotify.com/api/token',
             querystring.stringify({
                 grant_type: 'refresh_token',
-                refresh_token: refresh_token_from_db,
+                refresh_token: userRefreshToken,
                 client_id: CLIENT_ID,
                 client_secret: CLIENT_SECRET
             }),
@@ -85,12 +100,10 @@ router.get('/refresh_token', async (req: Request, res: Response) => {
         console.log('New Access Token:', access_token);
         console.log('Expires In:', expires_in);
 
-        // TODO: mettre à jour access_token + expires_at en base
+        await user?.updateKeys('spotify', { api_key: access_token, refresh_key: userRefreshToken, expires_in: expires_in });
 
         res.json({ access_token, expires_in });
     } catch (err) {
         res.status(500).json({ error: String(err) });
     }
-});
-
-module.exports = router;
+};
