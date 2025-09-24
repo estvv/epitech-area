@@ -1,5 +1,8 @@
 import dotenv from 'dotenv';
 import express from 'express';
+import { authenticateToken } from './middlewares/authMiddleware.js';
+import authRoutes from './routes/authRoutes.js';
+import spotifyRoutes from './routes/spotify/spotifyRoutes.js';
 
 dotenv.config();
 
@@ -13,7 +16,13 @@ app.get('/', (req, res) => {
     res.json({ message: 'Api is up.' });
 });
 
-// All routes
-// app.use('/api/example', function);
+// Routes
+app.use('/api/auth', authRoutes);
+
+// Protects all routes below this line
+app.use(authenticateToken);
+
+// Protected route
+app.use('/api/auth/oauth2/spotify', spotifyRoutes);
 
 export default app;
