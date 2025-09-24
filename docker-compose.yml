@@ -25,10 +25,11 @@ services:
     environment:
       - REDIS_HOST
       - REDIS_PORT
+      - REDIS_URL
     ports:
       - "${REDIS_PORT}:${REDIS_PORT}"
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -51,11 +52,13 @@ services:
       - FRONT_URL
       - REDIS_HOST
       - REDIS_PORT
+      - REDIS_URL
+      - ENABLE_UNIT_TESTS
     ports:
       - "${PORT}:${PORT}"
 
   worker:
-    build: ./worker
+    build: ./agents/worker
     container_name: area_worker
     restart: always
     depends_on:
@@ -64,6 +67,19 @@ services:
     environment:
       - REDIS_HOST
       - REDIS_PORT
+      - REDIS_URL
+
+  watcher:
+    build: ./agents/watcher
+    container_name: area_watcher
+    restart: always
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      - REDIS_HOST
+      - REDIS_PORT
+      - REDIS_URL
 
 volumes:
   postgres_data:
