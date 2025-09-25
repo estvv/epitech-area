@@ -2,20 +2,18 @@ import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
 interface ReactionAttributes {
     id: number;
-    type: string;
-    input: object;
-    service_id: number;
     area_id: number;
+    reaction_code: string;
+    payload: object;
 }
 
 interface ReactionCreationAttributes extends Optional<ReactionAttributes, 'id'> {}
 
 export default class Reaction extends Model<ReactionAttributes, ReactionCreationAttributes> implements ReactionAttributes {
-    public id!: number;
-    public type!: string;
-    public input!: object;
-    public service_id!: number;
-    public area_id!: number;
+    declare id: number;
+    declare area_id: number;
+    declare reaction_code: string;
+    declare payload: object;
 
     static initModel(sequelize: Sequelize) {
         return Reaction.init(
@@ -25,26 +23,22 @@ export default class Reaction extends Model<ReactionAttributes, ReactionCreation
                     primaryKey: true,
                     autoIncrement: true
                 },
-                type: {
+                area_id: {
+                    type: DataTypes.INTEGER,
+                    allowNull: false
+                },
+                reaction_code: {
                     type: DataTypes.STRING,
                     allowNull: false
                 },
-                input: {
+                payload: {
                     type: DataTypes.JSONB,
-                    allowNull: false
-                },
-                service_id: {
-                    type: DataTypes.INTEGER,
-                    allowNull: false
-                },
-                area_id: {
-                    type: DataTypes.INTEGER,
                     allowNull: false
                 }
             },
             {
                 sequelize,
-                tableName: 'reactions',
+                tableName: 'reaction',
                 timestamps: true
             }
         );

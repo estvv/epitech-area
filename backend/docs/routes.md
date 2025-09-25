@@ -66,3 +66,13 @@
 | GET    | `/areas/{id}/reactions/{reactionId}` | Yes  | Get details of a reaction.          |
 | PUT    | `/areas/{id}/reactions/{reactionId}` | Yes  | Update a reaction.                  |
 | DELETE | `/areas/{id}/reactions/{reactionId}` | Yes  | Delete a reaction.                  |
+
+---
+
+## 🧪 Unit Tests
+| Method | Endpoint                                        | Auth | Description         |
+|--------|-------------------------------------------------|------|--------------------|
+| POST   | `/trigger/action/:actionId`                     | No   | Trigger an action  |
+| POST   | `/trigger/reaction/:reactionId`                 | No   | Trigger a reaction |
+
+---
