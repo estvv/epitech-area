@@ -3,21 +3,21 @@ import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 interface KeyAttributes {
     id: number;
     user_id: number;
-    service_id: number;
+    service_code: string;
     api_key: string;
-    expires_at: Date;
     refresh_key: string;
+    expires_at: Date;
 }
 
 interface KeyCreationAttributes extends Optional<KeyAttributes, 'id'> {}
 
 export default class Key extends Model<KeyAttributes, KeyCreationAttributes> implements KeyAttributes {
-    public id!: number;
-    public user_id!: number;
-    public service_id!: number;
-    public api_key!: string;
-    public expires_at!: Date;
-    public refresh_key!: string;
+    declare id: number;
+    declare user_id: number;
+    declare service_code: string;
+    declare api_key: string;
+    declare expires_at: Date;
+    declare refresh_key: string;
 
     static initModel(sequelize: Sequelize) {
         return Key.init(
@@ -31,8 +31,8 @@ export default class Key extends Model<KeyAttributes, KeyCreationAttributes> imp
                     type: DataTypes.INTEGER,
                     allowNull: false
                 },
-                service_id: {
-                    type: DataTypes.INTEGER,
+                service_code: {
+                    type: DataTypes.STRING,
                     allowNull: false
                 },
                 api_key: {
@@ -44,13 +44,12 @@ export default class Key extends Model<KeyAttributes, KeyCreationAttributes> imp
                     allowNull: false
                 },
                 refresh_key: {
-                    type: DataTypes.STRING,
-                    allowNull: false
+                    type: DataTypes.STRING
                 }
             },
             {
                 sequelize,
-                tableName: 'keys',
+                tableName: 'key',
                 timestamps: true
             }
         );

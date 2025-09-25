@@ -16,7 +16,8 @@
     { "name": "auth" },
     { "name": "users" },
     { "name": "services" },
-    { "name": "areas" }
+    { "name": "areas" },
+    { "name": "unit tests" }
   ],
 
   "security": [],
@@ -1356,6 +1357,73 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/triggers/action/{actionId}": {
+      "post": {
+        "tags": ["unit tests"],
+        "summary": "Trigger action",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": ""
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/triggers/reaction/{reactionId}": {
+      "post": {
+        "tags": ["unit tests"],
+        "summary": "Trigger reaction",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": ""
                 }
               }
             }

@@ -12,10 +12,10 @@ interface UserAttributes {
 interface UserCreationAttributes extends Optional<UserAttributes, 'id'> {}
 
 export default class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
-    public id!: number;
-    public name!: string;
-    public email!: string;
-    public password!: string;
+    declare id: number;
+    declare name: string;
+    declare email: string;
+    declare password: string;
 
     static initModel(sequelize: Sequelize) {
         return User.init(
@@ -41,7 +41,7 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
             },
             {
                 sequelize,
-                tableName: 'users',
+                tableName: 'user',
                 timestamps: true
             }
         );
@@ -53,7 +53,7 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
             throw new Error(`Service '${serviceName}' not found`);
         }
 
-        const key = await Key.findOne({ where: { user_id: this.id, service_id: service.id } });
+        const key = await Key.findOne({ where: { user_id: this.id, service_code: service.code } });
         return key;
     }
 
@@ -64,7 +64,7 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
             throw new Error(`Service '${serviceName}' not found`);
         }
 
-        let key = await Key.findOne({ where: { user_id: this.id, service_id: service.id } });
+        let key = await Key.findOne({ where: { user_id: this.id, service_code: service.code } });
 
         if (key) {
             Object.assign(key, keyData);
@@ -72,11 +72,10 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
         } else {
             key = await Key.create({
                 user_id: this.id,
-                service_id: service.id,
+                service_code: service.code,
                 api_key: keyData.api_key,
                 refresh_key: keyData.refresh_key,
                 expires_at: new Date(Date.now() + keyData.expires_in * 1000)
-                //TODO status: 'inactive'
             });
         }
         return key;
