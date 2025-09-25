@@ -5,6 +5,7 @@ interface ReactionCatalogAttributes {
     service_code: string;
     description: string;
     payload_schema: object;
+    output_schema: object;
 }
 
 interface ReactionCatalogCreationAttributes extends Optional<ReactionCatalogAttributes, 'code'> {}
@@ -14,6 +15,7 @@ export default class ReactionCatalog extends Model<ReactionCatalogAttributes, Re
     declare service_code: string;
     declare description: string
     declare payload_schema: object;
+    declare output_schema: object;
 
     static initModel(sequelize: Sequelize) {
         return ReactionCatalog.init(
@@ -31,6 +33,10 @@ export default class ReactionCatalog extends Model<ReactionCatalogAttributes, Re
                     allowNull: true
                 },
                 payload_schema: {
+                    type: DataTypes.JSONB,
+                    allowNull: false
+                },
+                output_schema: {
                     type: DataTypes.JSONB,
                     allowNull: false
                 }
