@@ -5,7 +5,7 @@ const router = express.Router();
 // router.get("/about.json");
 
 router.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
+    res.json({ status: "ok" });
 });
 
 // router.get("/ready");

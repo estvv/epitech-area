@@ -4,7 +4,8 @@ import systemRoutes from './routes/systemRoutes.js'
 import authRoutes from './routes/authRoutes.js'
 import userRoutes from './routes/userRoutes.js'
 import serviceRoutes from './routes/serviceRoutes.js'
-import triggersRoutes from './routes/triggersRoutes.js'
+import actionRoutes from './routes/actionRoutes.js'
+import reactionRoutes from './routes/reactionRoutes.js'
 import { connectRedis } from './client.js'
 
 dotenv.config();
@@ -27,11 +28,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/services', serviceRoutes);
 
-console.log(process.env.ENABLE_UNIT_TESTS);
-
 if (process.env.ENABLE_UNIT_TESTS === "true") {
-    console.log("ENABLED");
-    app.use('/triggers', triggersRoutes);
+    app.use('/trigger/action', actionRoutes);
+    app.use('/trigger/reaction', reactionRoutes);
 }
 
 export default app;

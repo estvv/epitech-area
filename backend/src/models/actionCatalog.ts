@@ -5,6 +5,7 @@ interface ActionCatalogAttributes {
     service_code: string;
     description: string;
     payload_schema: object;
+    output_schema: object;
 }
 
 interface ActionCatalogCreationAttributes extends Optional<ActionCatalogAttributes, 'code'> {}
@@ -14,6 +15,7 @@ export default class ActionCatalog extends Model<ActionCatalogAttributes, Action
     declare service_code: string;
     declare description: string;
     declare payload_schema: object;
+    declare output_schema: object;
 
     static initModel(sequelize: Sequelize) {
         return ActionCatalog.init(
@@ -31,6 +33,10 @@ export default class ActionCatalog extends Model<ActionCatalogAttributes, Action
                     allowNull: true
                 },
                 payload_schema: {
+                    type: DataTypes.JSONB,
+                    allowNull: false
+                },
+                output_schema: {
                     type: DataTypes.JSONB,
                     allowNull: false
                 }

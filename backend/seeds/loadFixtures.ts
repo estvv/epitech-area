@@ -1,3 +1,4 @@
+import dotenv from 'dotenv';
 import { readFileSync } from "node:fs";
 import { Sequelize } from "sequelize";
 import Service from "../src/models/service.js";
@@ -9,6 +10,7 @@ import Action from "../src/models/action.js";
 import Reaction from "../src/models/reaction.js";
 
 const sequelize = new Sequelize("postgres://admin:admin@localhost:5432/admin", { logging: false });
+// const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:5432/${process.env.DB_ADMIN}`, { logging: false });
 
 Service.initModel(sequelize);
 ActionCatalog.initModel(sequelize);
@@ -22,8 +24,8 @@ type JsonAny = Record<string, unknown>;
 
 type Fixtures = {
   service: Array<{ code: string; name: string }>;
-  action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny }>;
-  reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny }>;
+  action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny, output_schema: JsonAny }>;
+  reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny, output_schema: JsonAny }>;
   user: Array<{ id: number; name: string; email: string; password: string }>;
   area: Array<{ id: number; user_id: number; name: string; is_enable?: boolean; description?: string }>;
   action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
@@ -47,6 +49,7 @@ async function loadActionCatalog(rows: NonNullable<Fixtures["action_catalog"]>) 
 			service_code: r.service_code,
 			description: r.description,
 			payload_schema: r.payload_schema,
+			output_schema: r.output_schema,
 		} as any);
 	}
 	console.log("Action Catalog loaded.");
@@ -59,6 +62,7 @@ async function loadReactionCatalog(rows: NonNullable<Fixtures["action_catalog"]>
 			service_code: r.service_code,
 			description: r.description,
 			payload_schema: r.payload_schema,
+			output_schema: r.output_schema,
 		} as any);
 	}
 	console.log("Reaction Catalog loaded.");

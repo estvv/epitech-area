@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -d $DB_NAME -U $DB_USER -h localhost" ]
+      test: [ "CMD-SHELL", "pg_isready -d $DB_NAME -U $DB_USER -h 127.0.0.1" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -57,29 +57,50 @@ services:
     ports:
       - "${PORT}:${PORT}"
 
+  wait-db:
+    image: postgres:16
+    depends_on:
+      database:
+        condition: service_healthy
+    command: ["bash", "-lc", "echo DB ready"]
+
   worker:
-    build: ./agents/worker
+    build: ./backend
     container_name: area_worker
     restart: always
     depends_on:
       redis:
         condition: service_healthy
+      wait-db:
+        condition: service_completed_successfully
     environment:
-      - REDIS_HOST
-      - REDIS_PORT
-      - REDIS_URL
+      - DB_HOST=database
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+      - DATABASE_URL=postgres://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      - REDIS_URL=redis://redis:6379
+    command: >
+      npx tsx src/worker/index.ts
 
   watcher:
-    build: ./agents/watcher
+    build: ./backend
     container_name: area_watcher
     restart: always
     depends_on:
       redis:
         condition: service_healthy
+      wait-db:
+        condition: service_completed_successfully
     environment:
-      - REDIS_HOST
-      - REDIS_PORT
-      - REDIS_URL
+      - DB_HOST=database
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+      - DATABASE_URL=postgres://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      - REDIS_URL=redis://redis:6379
+    command: >
+      npx tsx src/watcher/index.ts
 
 volumes:
   postgres_data:

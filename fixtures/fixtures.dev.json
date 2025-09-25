@@ -12,11 +12,19 @@
       "description": "Receiving mail",
       "payload_schema": {
         "properties": {
-          "from": { "type": "string", "format": "email" },
-          "object": { "type": "string" },
-          "content": { "type": "string" }
+          "from": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
         },
         "required": []
+      },
+      "output_schema": {
+        "properties": {
+          "from": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["from", "subject", "body"]
       }
     }
   ],
@@ -27,11 +35,19 @@
       "description": "Sending mail",
       "payload_schema": {
         "properties": {
-          "to": { "type": "string", "format": "email" },
-          "object": { "type": "string" },
-          "content": { "type": "string" }
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
         },
         "required": ["to"]
+      },
+      "output_schema": {
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["to", "subject", "body"]
       }
     }
   ],
@@ -82,8 +98,8 @@
       "reaction_code": "gmail.sendMail",
       "payload": {
         "to": "area8540@gmail.com",
-        "object": "Test mail !",
-        "content": "Ceci est un test pour l'AREA !\nSigné par un bogoss"
+        "subject": "Test mail !",
+        "body": "Ceci est un test pour l'AREA !\nSigné par un bogoss"
       }
     },
     {
@@ -92,7 +108,7 @@
       "reaction_code": "gmail.sendMail",
       "payload": {
         "to": "area8540@gmail.com",
-        "content": "WOW un mail sans object ?!"
+        "body": "WOW un mail sans object ?!"
       }
     }
   ]
