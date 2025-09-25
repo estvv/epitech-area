@@ -2,20 +2,18 @@ import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
 interface ActionAttributes {
     id: number;
-    type: string;
-    output: object;
-    service_id: number;
     area_id: number;
+    action_code: string;
+    payload: object;
 }
 
 interface ActionCreationAttributes extends Optional<ActionAttributes, 'id'> {}
 
 export default class Action extends Model<ActionAttributes, ActionCreationAttributes> implements ActionAttributes {
-    public id!: number;
-    public type!: string;
-    public output!: object;
-    public service_id!: number;
-    public area_id!: number;
+    declare id: number;
+    declare area_id: number;
+    declare action_code: string;
+    declare payload: object;
 
     static initModel(sequelize: Sequelize) {
         return Action.init(
@@ -25,26 +23,22 @@ export default class Action extends Model<ActionAttributes, ActionCreationAttrib
                     primaryKey: true,
                     autoIncrement: true
                 },
-                type: {
+                area_id: {
+                    type: DataTypes.INTEGER,
+                    allowNull: false
+                },
+                action_code: {
                     type: DataTypes.STRING,
                     allowNull: false
                 },
-                output: {
+                payload: {
                     type: DataTypes.JSONB,
-                    allowNull: false
-                },
-                service_id: {
-                    type: DataTypes.INTEGER,
-                    allowNull: false
-                },
-                area_id: {
-                    type: DataTypes.INTEGER,
                     allowNull: false
                 }
             },
             {
                 sequelize,
-                tableName: 'actions',
+                tableName: 'action',
                 timestamps: true
             }
         );
