@@ -1,0 +1,139 @@
+import dotenv from 'dotenv';
+import { readFileSync } from "node:fs";
+import { Sequelize } from "sequelize";
+import Service from "../src/models/service.js";
+import ActionCatalog from "../src/models/actionCatalog.js";
+import ReactionCatalog from "../src/models/reactionCatalog.js";
+import User from "../src/models/user.js";
+import Area from "../src/models/area.js";
+import Action from "../src/models/action.js";
+import Reaction from "../src/models/reaction.js";
+
+const sequelize = new Sequelize("postgres://admin:admin@localhost:5432/admin", { logging: false });
+// const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:5432/${process.env.DB_ADMIN}`, { logging: false });
+
+Service.initModel(sequelize);
+ActionCatalog.initModel(sequelize);
+ReactionCatalog.initModel(sequelize);
+User.initModel(sequelize);
+Area.initModel(sequelize);
+Action.initModel(sequelize);
+Reaction.initModel(sequelize);
+
+type JsonAny = Record<string, unknown>;
+
+type Fixtures = {
+  service: Array<{ code: string; name: string }>;
+  action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny, output_schema: JsonAny }>;
+  reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny, output_schema: JsonAny }>;
+  user: Array<{ id: number; name: string; email: string; password: string }>;
+  area: Array<{ id: number; user_id: number; name: string; is_enable?: boolean; description?: string }>;
+  action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
+  reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
+};
+
+async function loadServices(rows: NonNullable<Fixtures["service"]>) {
+	for (const row of rows) {
+		await Service.upsert({
+			code: row.code,
+			name: row.name
+		});
+	}
+	console.log("Services loaded.");
+}
+
+async function loadActionCatalog(rows: NonNullable<Fixtures["action_catalog"]>) {
+	for (const r of rows) {
+		await ActionCatalog.upsert({
+			code: r.code,
+			service_code: r.service_code,
+			description: r.description,
+			payload_schema: r.payload_schema,
+			output_schema: r.output_schema,
+		} as any);
+	}
+	console.log("Action Catalog loaded.");
+}
+
+async function loadReactionCatalog(rows: NonNullable<Fixtures["action_catalog"]>) {
+	for (const r of rows) {
+		await ReactionCatalog.upsert({
+			code: r.code,
+			service_code: r.service_code,
+			description: r.description,
+			payload_schema: r.payload_schema,
+			output_schema: r.output_schema,
+		} as any);
+	}
+	console.log("Reaction Catalog loaded.");
+}
+
+async function loadUsers(rows: NonNullable<Fixtures["user"]>) {
+	for (const u of rows) {
+		await User.upsert(u as any);
+	}
+	console.log("Users loaded.");
+}
+
+async function loadAreas(rows: NonNullable<Fixtures["area"]>) {
+	for (const a of rows) {
+		await Area.upsert(a as any);
+	}
+	console.log("Areas loaded.");
+}
+
+async function loadActions(rows: NonNullable<Fixtures["action"]>) {
+	for (const a of rows) {
+		await Action.upsert({
+			id: a.id,
+			area_id: a.area_id,
+			action_code: a.action_code,
+			payload: a.payload ?? {},
+		} as any);
+	}
+	console.log("Actions loaded.");
+}
+
+async function loadReactions(rows: NonNullable<Fixtures["reaction"]>) {
+	for (const r of rows) {
+		await Reaction.upsert({
+			id: r.id,
+			area_id: r.area_id,
+			reaction_code: r.reaction_code,
+			payload: r.payload ?? {},
+		} as any);
+	}
+	console.log("Reactions loaded.");
+}
+
+const loaders: Record<string, (rows: any[]) => Promise<void>> = {
+	service: loadServices,
+	action_catalog: loadActionCatalog,
+	reaction_catalog: loadReactionCatalog,
+	user: loadUsers,
+	area: loadAreas,
+	action: loadActions,
+	reaction: loadReactions,
+};
+
+async function main() {
+	await sequelize.authenticate();
+	const data = JSON.parse(readFileSync("../fixtures/fixtures.dev.json", "utf8")) as Fixtures;
+
+	console.log("Fixtures loading...");
+
+	for (const section of ["service", "action_catalog", "reaction_catalog", "user", "area", "action", "reaction"]) {
+		const rows = data[section];
+
+		if (rows && Array.isArray(rows) && rows.length) {
+			const fn = loaders[section as string];
+
+			if (fn)
+				await fn(rows as any[]);
+		}
+	}
+
+	console.log("...Fixtures loaded.");
+}
+
+main().catch(console.error).finally(() => sequelize.close());
