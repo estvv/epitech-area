@@ -8,21 +8,16 @@ interface AuthRequest extends Request {
 }
 
 export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
-    const authHeader = req.headers['authorization'];
+    const { authcookie } = req.cookies;
 
-    // Expected format : "Bearer eyJhbGciOi..."
-    const token = authHeader && authHeader.split(' ')[1];
-
-    if (!token) {
-        return res.status(401).json({ error: 'Missing or invalid token.' });
+    if (!authcookie) {
+        return res.status(401).json({ message: 'Access denied. No token provided.' });
     }
 
     try {
-        const decoded = jwt.verify(token, JWT_SECRET);
-
-        req.user = decoded;
-        next();
-    } catch {
-        return res.status(403).json({ error: 'Invalid or expired token.' });
+        req.user = jwt.verify(authcookie, JWT_SECRET);
+        return next();
+    } catch (error) {
+        return res.status(401).json({ message: 'Invalid token.' });
     }
 };
