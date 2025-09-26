@@ -9,6 +9,7 @@ import serviceRoutes from './routes/serviceRoutes.js';
 import actionRoutes from './routes/actionRoutes.js';
 import reactionRoutes from './routes/reactionRoutes.js';
 import { connectRedis } from './client.js';
+import cookieParser from 'cookie-parser';
 
 dotenv.config();
 
@@ -16,6 +17,7 @@ const app = express();
 
 // Middlewares
 app.use(express.json());
+app.use(cookieParser());
 
 // Test route
 app.get('/', (req, res) => {
