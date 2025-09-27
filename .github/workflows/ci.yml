@@ -32,5 +32,6 @@ jobs:
         run: npx prettier --check "**/*.ts"
 
       - name: Build backend Docker image
+        working-directory: ./backend
         run: |
           docker build -t survivor-backend:test .
