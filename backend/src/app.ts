@@ -16,10 +16,12 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors({
-    origin: process.env.SECURE_FRONTEND_URL,
-    credentials: true,
-}));
+app.use(
+    cors({
+        origin: process.env.SECURE_FRONTEND_URL,
+        credentials: true
+    })
+);
 
 // Middlewares
 app.use(express.json());
