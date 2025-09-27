@@ -1,19 +1,10 @@
-import express from 'express';
+import { Router } from 'express';
+import { userRegister, userLogin, userLogout } from '../controllers/authController.js';
 
-const router = express.Router();
+const router = Router();
 
-// // User Management
-// router.post('/register');
-// router.post('/login');
-// router.post('/logout');
-// router.post('/confirm');
-
-// // o2Auth
-// router.get('/o2auth/:provider/start');
-// router.post('/o2auth/:provider/callback');
-
-// // Password
-// router.post('/forgot');
-// router.post('/reset');
+router.post('/register', userRegister);
+router.post('/login', userLogin);
+router.post('/logout', userLogout);
 
 export default router;

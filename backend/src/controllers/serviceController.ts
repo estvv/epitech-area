@@ -2,7 +2,7 @@ import Service from '../models/service.js';
 import AvailableActions from '../models/actionCatalog.js';
 import AvailableReactions from '../models/reactionCatalog.js';
 
-export const getServices = async (req, res) => {
+export const getServices = async (req: any, res: any) => {
     try {
         const services = await Service.findAll();
 
@@ -13,7 +13,7 @@ export const getServices = async (req, res) => {
     }
 };
 
-export const getServiceDetailById = async (req, res) => {
+export const getServiceDetailById = async (req: any, res: any) => {
     try {
         const { serviceCode } = req.params;
 
@@ -28,7 +28,7 @@ export const getServiceDetailById = async (req, res) => {
     }
 };
 
-export const getServiceActionsById = async (req, res) => {
+export const getServiceActionsById = async (req: any, res: any) => {
     try {
         const { serviceCode } = req.params;
 
@@ -43,7 +43,7 @@ export const getServiceActionsById = async (req, res) => {
     }
 };
 
-export const getServiceReactionsById = async (req, res) => {
+export const getServiceReactionsById = async (req: any, res: any) => {
     try {
         const { serviceCode } = req.params;
 

@@ -50,10 +50,14 @@ services:
       - DB_NAME
       - JWT_SECRET
       - FRONT_URL
+      - SPOTIFY_CLIENT_ID
+      - SPOTIFY_CLIENT_SECRET
+      - SPOTIFY_REDIRECT_URI
       - REDIS_HOST
       - REDIS_PORT
       - REDIS_URL
       - ENABLE_UNIT_TESTS
+      - SECURE_FRONTEND_URL
     ports:
       - "${PORT}:${PORT}"
 

@@ -1,4 +1,4 @@
-import models from "../models/index.js";
+import models from '../models/index.js';
 
 export async function findReactionsByArea(areaId: number) {
     return models.Reaction.findOne({ where: { area_id: areaId } });
@@ -6,5 +6,5 @@ export async function findReactionsByArea(areaId: number) {
 
 export async function getReactionSchema(reactionCode: string) {
     const cat = await models.ReactionCatalog.findOne({ where: { code: reactionCode } });
-    return cat?.get("payload_schema");
+    return cat?.get('payload_schema');
 }

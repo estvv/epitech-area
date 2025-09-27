@@ -10,10 +10,13 @@ interface ReactionCatalogAttributes {
 
 interface ReactionCatalogCreationAttributes extends Optional<ReactionCatalogAttributes, 'code'> {}
 
-export default class ReactionCatalog extends Model<ReactionCatalogAttributes, ReactionCatalogCreationAttributes> implements ReactionCatalogAttributes {
+export default class ReactionCatalog
+    extends Model<ReactionCatalogAttributes, ReactionCatalogCreationAttributes>
+    implements ReactionCatalogAttributes
+{
     declare code: string;
     declare service_code: string;
-    declare description: string
+    declare description: string;
     declare payload_schema: object;
     declare output_schema: object;
 

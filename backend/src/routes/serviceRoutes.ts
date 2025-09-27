@@ -1,5 +1,5 @@
 import express from 'express';
-import { getServices, getServiceDetailById, getServiceActionsById, getServiceReactionsById } from '../controllers/serviceController.js'
+import { getServices, getServiceDetailById, getServiceActionsById, getServiceReactionsById } from '../controllers/serviceController.js';
 
 const router = express.Router();
 
