@@ -1,0 +1,36 @@
+name: Check project health
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_call:
+
+jobs:
+  backend:
+    name: Test the backend format and Dockerfile
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: npm ci
+
+      - name: Check backend formatting with Prettier
+        working-directory: ./backend
+        run: npx prettier --check "**/*.ts"
+
+      - name: Build backend Docker image
+        run: |
+          docker build -t survivor-backend:test .
