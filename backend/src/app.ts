@@ -9,11 +9,17 @@ import serviceRoutes from './routes/serviceRoutes.js';
 import actionRoutes from './routes/actionRoutes.js';
 import reactionRoutes from './routes/reactionRoutes.js';
 import { connectRedis } from './client.js';
+import cors from 'cors';
 import cookieParser from 'cookie-parser';
 
 dotenv.config();
 
 const app = express();
+
+app.use(cors({
+    origin: process.env.SECURE_FRONTEND_URL,
+    credentials: true,
+}));
 
 // Middlewares
 app.use(express.json());
