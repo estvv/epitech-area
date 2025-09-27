@@ -70,10 +70,10 @@ export const SpotifyCallback = async (req: AuthRequest, res: Response) => {
 };
 
 export const SpotifyRefreshToken = async (req: AuthRequest, res: Response) => {
-    if (typeof req.query.user_id !== 'string') {
-        return res.status(400).json({ error: 'Missing user_id parameter' });
+    const userId = req.user?.userId;
+    if (!userId) {
+        return res.status(401).json({ error: 'Unauthorized: user not logged in.' });
     }
-    const userId = req.query.user_id;
     console.log('User ID for token refresh:', userId);
 
     const user = await User.findByPk(userId);
