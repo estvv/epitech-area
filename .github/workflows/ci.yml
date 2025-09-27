@@ -25,7 +25,7 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: ./backend
-        run: npm ci
+        run: npm ci --force
 
       - name: Check backend formatting with Prettier
         working-directory: ./backend
