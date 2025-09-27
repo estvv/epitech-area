@@ -54,7 +54,6 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
         }
 
         const key = await Key.findOne({ where: { user_id: this.id, service_code: service.code } });
-        console.log('Retrieved key:', key);
         return key;
     }
 
