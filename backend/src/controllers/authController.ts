@@ -69,3 +69,13 @@ export const userLogin = async (req: Request, res: Response) => {
         res.status(500).json({ error: 'Internal server error.' });
     }
 };
+
+export const userLogout = (req: Request, res: Response) => {
+    res.cookie('authcookie', '', {
+        maxAge: 0,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production'
+    });
+    res.status(200).json({ message: 'Logout successful.' });
+};
