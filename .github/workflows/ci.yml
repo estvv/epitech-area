@@ -34,4 +34,28 @@ jobs:
       - name: Build backend Docker image
         working-directory: ./backend
         run: |
-          docker build -t survivor-backend:test .
+          docker build -t area-backend:test .
+
+  mobile:
+    name: Test the mobile building
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build mobile Docker image
+        working-directory: ./mobile
+        run: |
+          docker build -t area-mobile:test .
+
+      - name: Build the mobile apk using docker
+        working-directory: ./mobile
+        run: |
+          docker run --rm -v ./mobile/apk:/output area-mobile:test
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: area-mobile-apk
+          path: ./mobile/apk/*.apk
