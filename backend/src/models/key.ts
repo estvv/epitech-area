@@ -7,7 +7,6 @@ interface KeyAttributes {
     api_key: string;
     refresh_key: string;
     expires_at: Date;
-    status: boolean;
 }
 
 interface KeyCreationAttributes extends Optional<KeyAttributes, 'id'> {}
@@ -19,7 +18,6 @@ export default class Key extends Model<KeyAttributes, KeyCreationAttributes> imp
     declare api_key: string;
     declare expires_at: Date;
     declare refresh_key: string;
-    declare status: boolean;
 
     static initModel(sequelize: Sequelize) {
         return Key.init(
@@ -41,17 +39,12 @@ export default class Key extends Model<KeyAttributes, KeyCreationAttributes> imp
                     type: DataTypes.STRING,
                     allowNull: false
                 },
-                refresh_key: {
-                    type: DataTypes.STRING,
-                    allowNull: false
-                },
                 expires_at: {
                     type: DataTypes.DATE,
                     allowNull: false
                 },
-                status: {
-                    type: DataTypes.BOOLEAN,
-                    allowNull: false
+                refresh_key: {
+                    type: DataTypes.STRING
                 }
             },
             {

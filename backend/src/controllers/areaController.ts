@@ -1,6 +1,6 @@
 import Area from '../models/area.js';
 
-export const getAreas = async (req, res) => {
+export const getAreas = async (req: any, res: any) => {
     try {
         const areas = await Area.findAll();
 
@@ -11,14 +11,16 @@ export const getAreas = async (req, res) => {
     }
 };
 
-export const createArea = async (req, res) => {
+export const createArea = async (req: any, res: any) => {
     try {
         const { user_id, name } = req.body;
 
         const newArea = await Area.create({
             // eslint-disable-next-line camelcase
             user_id,
-            name
+            name,
+            description: req.body.description || '',
+            is_enabled: req.body.is_enabled ?? true
         });
 
         res.status(201).json(newArea);

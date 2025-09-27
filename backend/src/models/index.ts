@@ -18,7 +18,7 @@ const models = {
     Action: Action.initModel(sequelize),
     ActionCatalog: ActionCatalog.initModel(sequelize),
     Reaction: Reaction.initModel(sequelize),
-    ReactionCatalog: ReactionCatalog.initModel(sequelize),
+    ReactionCatalog: ReactionCatalog.initModel(sequelize)
 };
 
 const setupAssociations = () => {

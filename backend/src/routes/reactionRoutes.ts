@@ -1,8 +1,8 @@
-import express from "express";
-import { reactionTrigger } from '../controllers/reactionController.js'
+import express from 'express';
+import { reactionTrigger } from '../controllers/reactionController.js';
 
 const router = express.Router();
 
-router.post("/:reactionId", reactionTrigger);
+router.post('/:reactionId', reactionTrigger);
 
 export default router;

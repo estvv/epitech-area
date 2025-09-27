@@ -1,4 +1,6 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
+import Key from './key.js';
+import Service from './service.js';
 
 interface UserAttributes {
     id: number;
@@ -43,5 +45,41 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
                 timestamps: true
             }
         );
+    }
+
+    async getKey(serviceName: string): Promise<Key | null> {
+        const service = await Service.findOne({ where: { name: serviceName } });
+        if (!service) {
+            throw new Error(`Service '${serviceName}' not found`);
+        }
+
+        const key = await Key.findOne({ where: { user_id: this.id, service_code: service.code } });
+        return key;
+    }
+
+    async updateKeys(serviceName: string, keyData: { api_key: string; refresh_key: string; expires_in: number }) {
+        const service = await Service.findOne({ where: { name: serviceName } });
+
+        if (!service) {
+            throw new Error(`Service '${serviceName}' not found`);
+        }
+
+        let key = await Key.findOne({ where: { user_id: this.id, service_code: service.code } });
+
+        if (key) {
+            Object.assign(key, keyData);
+            await key.save();
+            console.log(`Updated existing key for service ${service.name}`);
+        } else {
+            key = await Key.create({
+                user_id: this.id,
+                service_code: service.code,
+                api_key: keyData.api_key,
+                refresh_key: keyData.refresh_key,
+                expires_at: new Date(Date.now() + keyData.expires_in * 1000)
+            });
+            console.log(`Created new key for service ${service.name}`);
+        }
+        return key;
     }
 }

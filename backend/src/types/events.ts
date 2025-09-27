@@ -13,5 +13,5 @@ export type ReactionEvent = {
 };
 
 export function isReactionEvent(x: any): x is ReactionEvent {
-    return x && typeof x.reactionCode === "string" && typeof x.reactionId === "number";
+    return x && typeof x.reactionCode === 'string' && typeof x.reactionId === 'number';
 }
