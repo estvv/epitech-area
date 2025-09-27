@@ -54,6 +54,7 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
         }
 
         const key = await Key.findOne({ where: { user_id: this.id, service_code: service.code } });
+        console.log('Retrieved key:', key);
         return key;
     }
 
@@ -69,6 +70,7 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
         if (key) {
             Object.assign(key, keyData);
             await key.save();
+            console.log(`Updated existing key for service ${service.name}`);
         } else {
             key = await Key.create({
                 user_id: this.id,
@@ -77,6 +79,7 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
                 refresh_key: keyData.refresh_key,
                 expires_at: new Date(Date.now() + keyData.expires_in * 1000)
             });
+            console.log(`Created new key for service ${service.name}`);
         }
         return key;
     }

@@ -57,6 +57,7 @@ services:
       - REDIS_PORT
       - REDIS_URL
       - ENABLE_UNIT_TESTS
+      - SECURE_FRONTEND_URL
     ports:
       - "${PORT}:${PORT}"
 
