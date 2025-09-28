@@ -52,10 +52,10 @@ jobs:
       - name: Build the mobile apk using docker
         working-directory: ./mobile
         run: |
-          docker run --rm -v ./mobile/apk:/output area-mobile:test
+          docker run --rm -v /tmp/mobile/apk:/output area-mobile:test
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: area-mobile-apk
-          path: ./mobile/apk/*.apk
+          path: /tmp/mobile/apk
