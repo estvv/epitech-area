@@ -10,7 +10,8 @@
     "build": "tsc",
     "format": "prettier --write \"**/*.{ts,js}\"",
     "syncDB": "tsx --env-file=../.env src/syncDB.ts",
-    "fixtures": "tsx seeds/loadFixtures.ts"
+    "fixtures": "tsx seeds/loadFixtures.ts",
+    "check": "prettier --check \"**/*.{ts,js}\""
   },
   "dependencies": {
     "ajv": "^8.17.1",
