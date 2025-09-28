@@ -29,7 +29,7 @@ jobs:
 
       - name: Verify TypeScript formatting with Prettier
         working-directory: ./backend
-        run: npx prettier --check "**/*.ts"
+        run: npm run check
 
       - name: Build backend service Docker image
         working-directory: ./backend
