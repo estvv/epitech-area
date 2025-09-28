@@ -1,4 +1,4 @@
-name: Check project health
+name: Project Build & Quality Checks
 
 on:
   pull_request:
@@ -9,52 +9,52 @@ on:
 
 jobs:
   backend:
-    name: Test the backend format and Dockerfile
+    name: "Backend: Code Quality & Docker Build"
     runs-on: self-hosted
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Set up Node.js environment (22.19.0)
         uses: actions/setup-node@v4
         with:
           node-version: "22.19.0"
           cache: "npm"
           cache-dependency-path: backend/package-lock.json
 
-      - name: Install backend dependencies
+      - name: Install backend npm dependencies
         working-directory: ./backend
         run: npm ci --force
 
-      - name: Check backend formatting with Prettier
+      - name: Verify TypeScript formatting with Prettier
         working-directory: ./backend
         run: npx prettier --check "**/*.ts"
 
-      - name: Build backend Docker image
+      - name: Build backend service Docker image
         working-directory: ./backend
         run: |
           docker build -t area-backend:test .
 
   mobile:
-    name: Test the mobile building
+    name: "Mobile: Docker & APK Build"
     runs-on: self-hosted
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build mobile Docker image
+      - name: Build mobile build environment Docker image
         working-directory: ./mobile
         run: |
           docker build -t area-mobile:test .
 
-      - name: Build the mobile apk using docker
+      - name: Build Android APK inside Docker
         working-directory: ./mobile
         run: |
           docker run --rm -v /tmp/mobile/apk:/output area-mobile:test
 
-      - name: Upload APK artifact
+      - name: Upload generated APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: area-mobile-apk
