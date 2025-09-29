@@ -12,7 +12,7 @@ const SCOPE = 'user-modify-playback-state';
 const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI as string;
 
 interface AuthRequest extends Request {
-    user?: { userId: number; email: string };
+    user?: { user_id: number; email: string };
 }
 
 export const SpotifyLogin = (req: AuthRequest, res: Response) => {
@@ -50,13 +50,13 @@ export const SpotifyCallback = async (req: AuthRequest, res: Response) => {
         if (!req.user) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
-        console.log('User ID from JWT:', req.user.userId);
+        console.log('User ID from JWT:', req.user.user_id);
         console.log('Spotify OAuth successful');
         console.log('Access Token:', access_token);
         console.log('Refresh Token:', refresh_token);
         console.log('Expires In:', expires_in);
 
-        const user = await User.findByPk(req.user.userId);
+        const user = await User.findByPk(req.user.user_id);
 
         await user?.updateKeys('spotify', { api_key: access_token, refresh_key: refresh_token, expires_in: expires_in });
         res.json({ access_token, refresh_token, expires_in });
@@ -70,13 +70,13 @@ export const SpotifyCallback = async (req: AuthRequest, res: Response) => {
 };
 
 export const SpotifyRefreshToken = async (req: AuthRequest, res: Response) => {
-    const userId = req.user?.userId;
-    if (!userId) {
+    const user_id = req.user?.user_id;
+    if (!user_id) {
         return res.status(401).json({ error: 'Unauthorized: user not logged in.' });
     }
-    console.log('User ID for token refresh:', userId);
+    console.log('User ID for token refresh:', user_id);
 
-    const user = await User.findByPk(userId);
+    const user = await User.findByPk(user_id);
     const userKey = await user?.getKey('spotify');
     const userRefreshToken = userKey?.refresh_key;
 
