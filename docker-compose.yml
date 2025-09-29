@@ -61,12 +61,12 @@ services:
     ports:
       - "${PORT}:${PORT}"
 
-  # apk_builder:
-  #   build: ./mobile
-  #   container_name: area_apk_builder
-  #   volumes:
-  #     - gradle_cache:/root/.gradle/caches/
-  #     - ./mobile/apk:/output
+  apk_builder:
+    build: ./mobile
+    container_name: area_apk_builder
+    volumes:
+      - gradle_cache:/root/.gradle/caches/
+      - ./mobile/apk:/output
 
   wait-db:
     image: postgres:16
