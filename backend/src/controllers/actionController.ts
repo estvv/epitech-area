@@ -13,11 +13,15 @@ function matchesFilter(input: any, filter: any): boolean {
 export async function actionTriggering(req: any, res: any) {
     const actionId = Number(req.params.actionId);
 
-    if (!actionId) return res.status(400).json({ error: 'Invalid actionId' });
+    if (!actionId) {
+        return res.status(400).json({ error: 'Invalid actionId' });
+    }
 
     const action = await models.Action.findByPk(actionId);
 
-    if (!action) return res.status(404).json({ error: 'Action not found' });
+    if (!action) {
+        return res.status(404).json({ error: 'Action not found' });
+    }
 
     const areaId = action.get('area_id') as number;
     const actionCode = action.get('action_code') as string;

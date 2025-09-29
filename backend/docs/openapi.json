@@ -470,7 +470,7 @@
       }
     },
 
-    "/services/{service}": {
+    "/services/{serviceCode}": {
       "get": {
         "tags": ["services"],
         "summary": "Detail of a service",
@@ -499,7 +499,7 @@
       }
     },
 
-    "/services/{service}/actions": {
+    "/services/{serviceCode}/actions": {
       "get": {
         "tags": ["services"],
         "summary": "Actions of a service",
@@ -540,7 +540,7 @@
         }
       }
     },
-    "/services/{service}/reactions": {
+    "/services/{serviceCode}/reactions": {
       "get": {
         "tags": ["services"],
         "summary": "Reactions of a service",
@@ -575,94 +575,6 @@
                       "content": "a"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-
-    "/services/{service}/schema/action/{type}": {
-      "get": {
-        "tags": ["services"],
-        "summary": "JSON schema for an action type (output)",
-        "parameters": [
-          {
-            "name": "service",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "type",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "JSON Schema",
-            "content": {
-              "application/schema+json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-
-    "/services/{service}/schema/reaction/{type}": {
-      "get": {
-        "tags": ["services"],
-        "summary": "JSON schema for a reaction type (input)",
-        "parameters": [
-          {
-            "name": "service",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "type",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "JSON Schema",
-            "content": {
-              "application/schema+json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
                 }
               }
             }

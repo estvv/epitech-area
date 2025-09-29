@@ -1,11 +1,11 @@
 import express from 'express';
-// import { authenticate } from '../middlewares/authMiddleware.js';
-// import { getAreas, createArea } from '../controllers/areaController.js'
+import { authenticateToken } from '../middlewares/authMiddleware.js';
+import { getAreas, createArea } from '../controllers/areaController.js';
 
 const router = express.Router();
 
-// router.get('/areas', authenticate, getAreas);
-// router.post('/areas', authenticate, createArea);
+router.get('/', authenticateToken, getAreas);
+router.post('/', authenticateToken, createArea);
 
 // router.get('/areas/:id');
 // router.put('/areas/:id');
