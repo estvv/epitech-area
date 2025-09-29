@@ -1,3 +1,19 @@
 <resources>
-    <string name="app_name">AREA</string>
+    <!-- App -->
+    <string name="app_name" translatable="false">AREA</string>
+
+    <!-- Onboarding slides -->
+    <string name="onboarding_title_1">Welcome to AREA</string>
+    <string name="onboarding_desc_1">Automate your digital life by connecting your favorite services and creating powerful workflows.</string>
+
+    <string name="onboarding_title_2">Connect Services</string>
+    <string name="onboarding_desc_2">Link your accounts from Gmail, Discord, GitHub, and many more services to get started.</string>
+
+    <string name="onboarding_title_3">Create Automations</string>
+    <string name="onboarding_desc_3">Set up \'If This Then That\' rules to automate tasks and save time in your daily workflow.</string>
+
+    <!-- Navigation -->
+    <string name="nav_back">Back</string>
+    <string name="nav_next">Next</string>
+    <string name="nav_get_started">Get Started</string>
 </resources>

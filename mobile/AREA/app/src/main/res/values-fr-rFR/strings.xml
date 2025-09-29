@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onboarding slides -->
+    <string name="onboarding_title_1">Bienvenue sur AREA</string>
+    <string name="onboarding_desc_1">Automatisez votre vie numérique en connectant vos services préférés et en créant des workflows puissants.</string>
+
+    <string name="onboarding_title_2">Connectez des services</string>
+    <string name="onboarding_desc_2">Associez vos comptes Gmail, Discord, GitHub et bien d\'autres services pour commencer.</string>
+
+    <string name="onboarding_title_3">Créez des automatisations</string>
+    <string name="onboarding_desc_3">Configurez des règles « Si ceci alors cela » pour automatiser vos tâches et gagner du temps au quotidien.</string>
+
+    <!-- Navigation -->
+    <string name="nav_back">Retour</string>
+    <string name="nav_next">Suivant</string>
+    <string name="nav_get_started">Commencer</string>
+</resources>

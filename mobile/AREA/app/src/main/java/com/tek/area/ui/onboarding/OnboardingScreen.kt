@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -22,18 +23,18 @@ fun getOnboardingSlides(): List<OnboardingSlide> {
     return listOf(
         OnboardingSlide(
             icon = ImageVector.vectorResource(id = R.drawable.bolt_24px),
-            title = "Welcome to AREA",
-            description = "Automate your digital life by connecting your favorite services and creating powerful workflows."
+            title = stringResource(R.string.onboarding_title_1),
+            description = stringResource(R.string.onboarding_desc_1)
         ),
         OnboardingSlide(
             icon = ImageVector.vectorResource(id = R.drawable.link_24px),
-            title = "Connect Services",
-            description = "Link your accounts from Gmail, Dropbox, GitHub, and many more services to get started."
+            title = stringResource(R.string.onboarding_title_2),
+            description = stringResource(R.string.onboarding_desc_2)
         ),
         OnboardingSlide(
             icon = ImageVector.vectorResource(id = R.drawable.mobile_24px),
-            title = "Create Automations",
-            description = "Set up 'If This Then That' rules to automate tasks and save time in your daily workflow."
+            title = stringResource(R.string.onboarding_title_3),
+            description = stringResource(R.string.onboarding_desc_3)
         )
     )
 }
@@ -64,7 +65,7 @@ fun OnboardingScreen(
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "AREA",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Medium
@@ -163,11 +164,11 @@ fun OnboardingScreen(
             ) {
                 Icon(
                     imageVector = ImageVector.vectorResource(id = R.drawable.chevron_left_24px),
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.nav_back),
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Back")
+                Text(stringResource(R.string.nav_back))
             }
 
             Button(
@@ -182,14 +183,14 @@ fun OnboardingScreen(
             ) {
                 Text(
                     if (currentSlide == onboardingSlides.size - 1)
-                        "Get Started"
+                        stringResource(R.string.nav_get_started)
                     else
-                        "Next"
+                        stringResource(R.string.nav_next)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     imageVector = ImageVector.vectorResource(id = R.drawable.chevron_right_24px),
-                    contentDescription = "Next",
+                    contentDescription = stringResource(R.string.nav_next),
                     modifier = Modifier.size(16.dp)
                 )
             }
