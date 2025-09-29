@@ -24,7 +24,7 @@ export const userRegister = async (req: Request, res: Response) => {
             password: hashedPassword
         });
 
-        const token = jwt.sign({ userId: newUser.id, email: newUser.email }, process.env.JWT_SECRET as string, { expiresIn: '1h' });
+        const token = jwt.sign({ user_id: newUser.id, email: newUser.email }, process.env.JWT_SECRET as string, { expiresIn: '1h' });
 
         res.cookie('authcookie', token, {
             maxAge: 4 * 60 * 60 * 1000,
@@ -32,7 +32,7 @@ export const userRegister = async (req: Request, res: Response) => {
             sameSite: 'lax',
             secure: process.env.NODE_ENV === 'production'
         });
-        res.status(201).json({ message: 'User registered successfully.', userId: newUser.id });
+        res.status(201).json({ message: 'User registered successfully.', user_id: newUser.id });
     } catch (error) {
         res.status(500).json({ error: 'Internal server error.' });
     }
@@ -56,7 +56,7 @@ export const userLogin = async (req: Request, res: Response) => {
             return res.status(401).json({ error: 'Invalid email or password.' });
         }
 
-        const token = jwt.sign({ userId: user.id, email: user.email }, process.env.JWT_SECRET as string, { expiresIn: '1h' });
+        const token = jwt.sign({ user_id: user.id, email: user.email }, process.env.JWT_SECRET as string, { expiresIn: '1h' });
 
         res.cookie('authcookie', token, {
             maxAge: 4 * 60 * 60 * 1000,
@@ -64,7 +64,7 @@ export const userLogin = async (req: Request, res: Response) => {
             sameSite: 'lax',
             secure: process.env.NODE_ENV === 'production'
         });
-        res.status(200).json({ message: 'Login successful.', userId: user.id, token });
+        res.status(200).json({ message: 'Login successful.', user_id: user.id, token });
     } catch (error) {
         res.status(500).json({ error: 'Internal server error.' });
     }
