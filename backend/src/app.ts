@@ -27,26 +27,20 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-// Test route
-
-// Protects all routes below this line
-// app.use(authenticateToken);
-
-// Protected route
-app.use('/api/auth/oauth2/spotify', spotifyRoutes);
-
 await connectRedis();
 
-// All routes
+// Test routes
 app.get('/', (req, res) => {
     res.json({ message: 'Api is up.' });
 });
-app.use('/api', systemRoutes);
 
+// All routes
+app.use('/api', systemRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/areas', areaRoutes);
 app.use('/api/services', serviceRoutes);
+app.use('/api/auth/oauth2/spotify', spotifyRoutes);
 
 if (process.env.ENABLE_UNIT_TESTS === 'true') {
     app.use('/trigger/action', actionRoutes);
