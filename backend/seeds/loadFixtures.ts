@@ -1,16 +1,25 @@
-import dotenv from 'dotenv';
 import { readFileSync } from 'node:fs';
 import { Sequelize } from 'sequelize';
-import Service from '../src/models/service.js';
-import ActionCatalog from '../src/models/actionCatalog.js';
-import ReactionCatalog from '../src/models/reactionCatalog.js';
-import User from '../src/models/user.js';
-import Area from '../src/models/area.js';
-import Action from '../src/models/action.js';
-import Reaction from '../src/models/reaction.js';
+import Service from '../src/models/service';
+import ActionCatalog from '../src/models/actionCatalog';
+import ReactionCatalog from '../src/models/reactionCatalog';
+import User from '../src/models/user';
+import Area from '../src/models/area';
+import Action from '../src/models/action';
+import Reaction from '../src/models/reaction';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import bcrypt from 'bcrypt';
 
-const sequelize = new Sequelize('postgres://admin:admin@localhost:5432/admin', { logging: false });
-// const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:5432/${process.env.DB_ADMIN}`, { logging: false });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+dotenv.config({ path: resolve(__dirname, './../../.env') });
+
+const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@${process.env.DB_HOST}:5432/${process.env.DB_NAME}`, {
+    logging: false
+});
 
 Service.initModel(sequelize);
 ActionCatalog.initModel(sequelize);
@@ -70,7 +79,14 @@ async function loadReactionCatalog(rows: NonNullable<Fixtures['action_catalog']>
 
 async function loadUsers(rows: NonNullable<Fixtures['user']>) {
     for (const u of rows) {
-        await User.upsert(u as any);
+        const hashedPassword = await bcrypt.hash(u.password, 10);
+
+        await User.upsert({
+            email: u.email,
+            password: hashedPassword,
+            name: u.name,
+            id: u.id
+        });
     }
     console.log('Users loaded.');
 }
@@ -138,3 +154,5 @@ async function main() {
 main()
     .catch(console.error)
     .finally(() => sequelize.close());
+
+await sequelize.query(`SELECT setval('area_id_seq', (SELECT MAX(id) FROM area));`);
