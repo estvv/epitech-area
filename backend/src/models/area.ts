@@ -9,14 +9,17 @@ interface AreaAttributes {
     last_executed?: string;
 }
 
-interface AreaCreationAttributes extends Optional<AreaAttributes, 'id'> {}
-
-export default class Area extends Model<AreaAttributes, AreaCreationAttributes> implements AreaAttributes {
+export default class Area extends Model<AreaAttributes, Optional<AreaAttributes, 'id'>> implements AreaAttributes {
     declare id: number;
+
     declare user_id: number;
+
     declare name: string;
+
     declare description: string;
+
     declare is_enabled: boolean;
+
     declare last_executed?: string;
 
     static initModel(sequelize: Sequelize) {

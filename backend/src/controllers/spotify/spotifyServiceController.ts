@@ -1,22 +1,23 @@
 import { Request, Response } from 'express';
 import querystring from 'querystring';
-import axios from 'axios';
 import dotenv from 'dotenv';
-import User from '../../models/user.js';
-import { IService } from "@/types/services.js";
+import { IService } from '@/types/services.js';
 
 dotenv.config();
 
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID as string;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET as string;
 const SCOPE = 'user-modify-playback-state';
 const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI as string;
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 interface AuthRequest extends Request {
     user?: { user_id: number; email: string };
 }
 
-export class SpotifyService implements IService {
+export default class SpotifyService implements IService {
+    // eslint-disable-next-line class-methods-use-this
     async login(req: Request, res: Response): Promise<{ message: string }> {
         const params = querystring.stringify({
             response_type: 'code',
@@ -25,21 +26,24 @@ export class SpotifyService implements IService {
             redirect_uri: REDIRECT_URI
         });
         console.log('Spotify Login successful');
-        res.redirect('https://accounts.spotify.com/authorize?' + params);
-        return { message: "Spotify Login successful" }
-    };
+        res.redirect(`https://accounts.spotify.com/authorize?${params}`);
+        return { message: 'Spotify Login successful' };
+    }
 
+    // eslint-disable-next-line
     async callback(req: Request, res: Response): Promise<{ message: string }> {
-        return { message: "SPOTIFY callback" };
-    };
+        return { message: 'SPOTIFY callback' };
+    }
 
+    // eslint-disable-next-line
     async refreshToken(req: Request, res: Response): Promise<{ message: string }> {
-        return { message: "SPOTIFY refresh" };
-    };
+        return { message: 'SPOTIFY refresh' };
+    }
 
+    // eslint-disable-next-line
     async logout(req: Request, res: Response): Promise<{ message: string }> {
-        return { message: "SPOTIFY logout" };
-    };
+        return { message: 'SPOTIFY logout' };
+    }
 }
 
 // export const SpotifyLogin = (req: AuthRequest, res: Response) => {

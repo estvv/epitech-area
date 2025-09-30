@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
-import models from '../models/index.js';
 import { createClient } from 'redis';
+import models from '../models/index.js';
 
 dotenv.config();
 

@@ -1,0 +1,65 @@
+name: Project Build & Quality Checks
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  backend:
+    name: "Backend: Code Quality & Docker Build"
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js environment (22.19.0)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend npm dependencies
+        working-directory: ./backend
+        run: npm ci --force
+
+      - name: Verify TypeScript formatting with Prettier
+        working-directory: ./backend
+        run: npm run check
+        
+      - name: Verify TypeScript code quality with ESLint
+        working-directory: ./backend
+        run: npm run lint
+
+      - name: Build backend service Docker image
+        working-directory: ./backend
+        run: |
+          docker build -t area-backend:test .
+
+  mobile:
+    name: "Mobile: Docker & APK Build"
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build mobile build environment Docker image
+        working-directory: ./mobile
+        run: |
+          docker build -t area-mobile:test .
+
+      - name: Build Android APK inside Docker
+        working-directory: ./mobile
+        run: |
+          docker run --rm -v /tmp/mobile/apk:/output area-mobile:test
+
+      - name: Upload generated APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: area-mobile-apk
+          path: /tmp/mobile/apk

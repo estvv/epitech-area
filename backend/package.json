@@ -10,7 +10,9 @@
     "build": "tsc",
     "format": "prettier --write \"**/*.{ts,js}\"",
     "syncDB": "tsx --env-file=../.env src/syncDB.ts",
-    "fixtures": "tsx seeds/loadFixtures.ts"
+    "fixtures": "tsx seeds/loadFixtures.ts",
+    "check": "prettier --check \"**/*.{ts,js}\"",
+    "lint": "eslint \"src/**/*.ts\""
   },
   "dependencies": {
     "ajv": "^8.17.1",
@@ -40,6 +42,11 @@
     "@types/nodemailer": "^7.0.1",
     "@types/swagger-ui-express": "^4.1.8",
     "@types/yamljs": "^0.2.34",
+    "@typescript-eslint/eslint-plugin": "^8.44.1",
+    "eslint": "^9.36.0",
+    "eslint-config-airbnb-base": "^15.0.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-import-resolver-typescript": "^4.4.4",
     "prettier": "^3.0.0",
     "ts-node-dev": "^2.0.0",
     "tsx": "^4.20.5",
