@@ -32,6 +32,9 @@ export default [
             'no-return-await': 'off',
             'no-else-return': 'off',
             'consistent-return': 'off',
+            camelcase: 'off',
+            'no-continue': 'off',
+            'no-await-in-loop': 'off',
             'spaced-comment': 'off',
             'import/no-extraneous-dependencies': 'off',
             'import/extensions': [

@@ -1,5 +1,7 @@
 import dotenv from 'dotenv';
 import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import systemRoutes from './routes/systemRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -8,8 +10,6 @@ import actionRoutes from './routes/actionRoutes.js';
 import reactionRoutes from './routes/reactionRoutes.js';
 import areaRoutes from './routes/areaRoutes.js';
 import { connectRedis } from './client.js';
-import cors from 'cors';
-import cookieParser from 'cookie-parser';
 
 dotenv.config();
 

@@ -8,13 +8,18 @@ interface ActionCatalogAttributes {
     output_schema: object;
 }
 
-interface ActionCatalogCreationAttributes extends Optional<ActionCatalogAttributes, 'code'> {}
-
-export default class ActionCatalog extends Model<ActionCatalogAttributes, ActionCatalogCreationAttributes> implements ActionCatalogAttributes {
+export default class ActionCatalog
+    extends Model<ActionCatalogAttributes, Optional<ActionCatalogAttributes, 'code'>>
+    implements ActionCatalogAttributes
+{
     declare code: string;
+
     declare service_code: string;
+
     declare description: string;
+
     declare payload_schema: object;
+
     declare output_schema: object;
 
     static initModel(sequelize: Sequelize) {

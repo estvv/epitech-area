@@ -9,14 +9,17 @@ interface KeyAttributes {
     expires_at: Date;
 }
 
-interface KeyCreationAttributes extends Optional<KeyAttributes, 'id'> {}
-
-export default class Key extends Model<KeyAttributes, KeyCreationAttributes> implements KeyAttributes {
+export default class Key extends Model<KeyAttributes, Optional<KeyAttributes, 'id'>> implements KeyAttributes {
     declare id: number;
+
     declare user_id: number;
+
     declare service_code: string;
+
     declare api_key: string;
+
     declare expires_at: Date;
+
     declare refresh_key: string;
 
     static initModel(sequelize: Sequelize) {

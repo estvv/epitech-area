@@ -40,7 +40,7 @@ export async function actionTriggering(req: any, res: any) {
     }
 
     const evt = {
-        actionCode: actionCode,
+        actionCode,
         areaId,
         actionId,
         payload: input
@@ -53,3 +53,5 @@ export async function actionTriggering(req: any, res: any) {
 
     return res.status(202).json({ ok: true, queued: evt });
 }
+
+export default actionTriggering;

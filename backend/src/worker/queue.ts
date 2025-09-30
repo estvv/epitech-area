@@ -3,3 +3,5 @@ export async function popEvent(client: any): Promise<string | null> {
 
     return v ? v.toString() : null;
 }
+
+export default popEvent;
