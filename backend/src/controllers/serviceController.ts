@@ -26,7 +26,7 @@ export const serviceLogin = async (req: any, res: any) => {
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }
-}
+};
 
 export const serviceCallback = async (req: any, res: any) => {
     const { serviceCode } = req.params;
@@ -41,7 +41,7 @@ export const serviceCallback = async (req: any, res: any) => {
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }
-}
+};
 
 export const serviceRefreshToken = async (req: any, res: any) => {
     const { serviceCode } = req.params;
@@ -56,7 +56,7 @@ export const serviceRefreshToken = async (req: any, res: any) => {
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }
-}
+};
 
 export const serviceLogout = async (req: any, res: any) => {
     const { serviceCode } = req.params;
@@ -71,7 +71,7 @@ export const serviceLogout = async (req: any, res: any) => {
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }
-}
+};
 
 export const getServices = async (req: any, res: any) => {
     try {
