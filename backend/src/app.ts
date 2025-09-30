@@ -1,6 +1,5 @@
 import dotenv from 'dotenv';
 import express from 'express';
-import spotifyRoutes from './routes/spotify/spotifyRoutes.js';
 import systemRoutes from './routes/systemRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -40,7 +39,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/areas', areaRoutes);
 app.use('/api/services', serviceRoutes);
-app.use('/api/auth/oauth2/spotify', spotifyRoutes);
 
 if (process.env.ENABLE_UNIT_TESTS === 'true') {
     app.use('/trigger/action', actionRoutes);
