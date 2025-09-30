@@ -67,7 +67,7 @@ export const userLogin = async (req: Request, res: Response) => {
         });
         res.status(200).json({ message: 'Login successful.', user_id: user.id, token });
     } catch (error) {
-        console.error('Internal server error: ', error)
+        console.error('Internal server error: ', error);
         res.status(500).json({ error: 'Internal server error.' });
     }
 };

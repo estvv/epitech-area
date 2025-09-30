@@ -21,6 +21,6 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
         console.error('Token verification failed: ', error);
         return res.status(401).json({ message: 'Invalid token.' });
     }
-}
+};
 
 export default authenticateToken;
