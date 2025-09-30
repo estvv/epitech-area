@@ -58,6 +58,21 @@ export const serviceRefreshToken = async (req: any, res: any) => {
     }
 }
 
+export const serviceLogout = async (req: any, res: any) => {
+    const { serviceCode } = req.params;
+    const service = getService(serviceCode);
+
+    if (!service) {
+        return res.status(404).json({ error: `Service '${serviceCode}' not found` });
+    }
+    try {
+        const result: { message: string } = await service.logout(req, res);
+        res.json(result);
+    } catch (err: any) {
+        res.status(500).json({ error: err.message });
+    }
+}
+
 export const getServices = async (req: any, res: any) => {
     try {
         const services = await Service.findAll();
