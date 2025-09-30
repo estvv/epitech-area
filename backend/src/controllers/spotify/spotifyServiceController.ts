@@ -36,6 +36,10 @@ export class SpotifyService implements IService {
     async refreshToken(req: Request, res: Response): Promise<{ message: string }> {
         return { message: "SPOTIFY refresh" };
     };
+
+    async logout(req: Request, res: Response): Promise<{ message: string }> {
+        return { message: "SPOTIFY logout" };
+    };
 }
 
 // export const SpotifyLogin = (req: AuthRequest, res: Response) => {
