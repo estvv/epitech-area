@@ -30,6 +30,10 @@ jobs:
       - name: Verify TypeScript formatting with Prettier
         working-directory: ./backend
         run: npm run check
+        
+      - name: Verify TypeScript code quality with ESLint
+        working-directory: ./backend
+        run: npm run lint
 
       - name: Build backend service Docker image
         working-directory: ./backend
