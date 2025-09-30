@@ -1,33 +1,51 @@
 import express from 'express';
-import authenticateToken from '../middlewares/authMiddleware.js';
-import { getAreas, createArea } from '../controllers/areaController.js';
+import { authenticateToken } from '../middlewares/authMiddleware.js';
+import {
+    getAreas,
+    createArea,
+    updateAreaById,
+    deleteAreaById,
+    getAreaActionsAndReactionsById,
+    enableAreaById,
+    disableAreaById,
+    getAreaActionsById,
+    createAreaAction,
+    getAreaActionById,
+    updateAreaActionById,
+    deleteAreaActionById,
+    getAreaReactionsById,
+    createAreaReaction,
+    getAreaReactionById,
+    updateAreaReactionById,
+    deleteAreaReactionById
+} from '../controllers/areaController.js';
 
 const router = express.Router();
 
 router.get('/', authenticateToken, getAreas);
 router.post('/', authenticateToken, createArea);
 
-// router.get('/areas/:id');
-// router.put('/areas/:id');
-// router.delete('/areas/:id');
+router.get('/:id', authenticateToken, getAreaActionsAndReactionsById);
+router.put('/:id', authenticateToken, updateAreaById);
+router.delete('/:id', authenticateToken, deleteAreaById);
 
-// router.post('/areas/:id/enable');
-// router.post('/areas/:id/disable');
+router.post('/:id/enable', authenticateToken, enableAreaById);
+router.post('/:id/disable', authenticateToken, disableAreaById);
 
-// // Actions
-// router.get('/areas/:id/actions');
-// router.post('/areas/:id/actions');
+// Actions
+router.get('/:id/actions', authenticateToken, getAreaActionsById);
+router.post('/:id/actions', authenticateToken, createAreaAction);
 
-// router.get('/areas/:id/actions/:actionId');
-// router.put('/areas/:id/actions/:actionId');
-// router.delete('/areas/:id/actions/:actionId');
+router.get('/:id/actions/:action_id', authenticateToken, getAreaActionById);
+router.put('/:id/actions/:action_id', authenticateToken, updateAreaActionById);
+router.delete('/:id/actions/:action_id', authenticateToken, deleteAreaActionById);
 
-// // Reactions
-// router.get('/areas/:id/reactions');
-// router.post('/areas/:id/reactions');
+// Reactions
+router.get('/:id/reactions', authenticateToken, getAreaReactionsById);
+router.post('/:id/reactions', authenticateToken, createAreaReaction);
 
-// router.get('/areas/:id/reactions/:reactionId');
-// router.put('/areas/:id/reactions/:reactionId');
-// router.delete('/areas/:id/reactions/:reactionId');
+router.get('/:id/reactions/:reaction_id', authenticateToken, getAreaReactionById);
+router.put('/:id/reactions/:reaction_id', authenticateToken, updateAreaReactionById);
+router.delete('/:id/reactions/:reaction_id', authenticateToken, deleteAreaReactionById);
 
 export default router;

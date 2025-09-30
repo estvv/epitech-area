@@ -1,15 +1,12 @@
 import express from 'express';
+import { getHealth, getReady, getTime, getVersion, getAbout } from '../controllers/systemController.js';
 
 const router = express.Router();
 
-// router.get("/about.json");
-
-router.get('/health', (_req, res) => {
-    res.json({ status: 'ok' });
-});
-
-// router.get("/ready");
-// router.get("/time");
-// router.get("/version");
+router.get('/health', getHealth);
+router.get('/ready', getReady);
+router.get('/time', getTime);
+router.get('/version', getVersion);
+router.get('/about.json', getAbout);
 
 export default router;
