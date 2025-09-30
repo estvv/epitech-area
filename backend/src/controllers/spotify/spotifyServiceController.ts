@@ -3,7 +3,7 @@ import querystring from 'querystring';
 import axios from 'axios';
 import dotenv from 'dotenv';
 import User from '../../models/user.js';
-import { IService } from "@/types/services.js";
+import { IService } from '@/types/services.js';
 
 dotenv.config();
 
@@ -26,20 +26,20 @@ export class SpotifyService implements IService {
         });
         console.log('Spotify Login successful');
         res.redirect('https://accounts.spotify.com/authorize?' + params);
-        return { message: "Spotify Login successful" }
-    };
+        return { message: 'Spotify Login successful' };
+    }
 
     async callback(req: Request, res: Response): Promise<{ message: string }> {
-        return { message: "SPOTIFY callback" };
-    };
+        return { message: 'SPOTIFY callback' };
+    }
 
     async refreshToken(req: Request, res: Response): Promise<{ message: string }> {
-        return { message: "SPOTIFY refresh" };
-    };
+        return { message: 'SPOTIFY refresh' };
+    }
 
     async logout(req: Request, res: Response): Promise<{ message: string }> {
-        return { message: "SPOTIFY logout" };
-    };
+        return { message: 'SPOTIFY logout' };
+    }
 }
 
 // export const SpotifyLogin = (req: AuthRequest, res: Response) => {

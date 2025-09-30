@@ -1,5 +1,14 @@
 import express from 'express';
-import { getServices, getServiceDetailById, getServiceActionsById, getServiceReactionsById, serviceLogin, serviceCallback, serviceRefreshToken, serviceLogout } from '../controllers/serviceController.js';
+import {
+    getServices,
+    getServiceDetailById,
+    getServiceActionsById,
+    getServiceReactionsById,
+    serviceLogin,
+    serviceCallback,
+    serviceRefreshToken,
+    serviceLogout
+} from '../controllers/serviceController.js';
 
 const router = express.Router();
 
@@ -12,6 +21,5 @@ router.get('/:serviceCode/login', serviceLogin);
 router.get('/:serviceCode/callback', serviceCallback);
 router.get('/:serviceCode/refresh_token', serviceRefreshToken);
 router.get('/:serviceCode/logout', serviceLogout);
-
 
 export default router;
