@@ -1,5 +1,5 @@
 import express from 'express';
-import { authenticateToken } from '../middlewares/authMiddleware.js';
+import authenticateToken from '../middlewares/authMiddleware.js';
 import { getAreas, createArea } from '../controllers/areaController.js';
 
 const router = express.Router();

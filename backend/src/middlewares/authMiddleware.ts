@@ -18,6 +18,9 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
         req.user = jwt.verify(authcookie, JWT_SECRET);
         return next();
     } catch (error) {
+        console.error('Token verification failed: ', error);
         return res.status(401).json({ message: 'Invalid token.' });
     }
-};
+}
+
+export default authenticateToken;

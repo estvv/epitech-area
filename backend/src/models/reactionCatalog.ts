@@ -8,16 +8,18 @@ interface ReactionCatalogAttributes {
     output_schema: object;
 }
 
-interface ReactionCatalogCreationAttributes extends Optional<ReactionCatalogAttributes, 'code'> {}
-
 export default class ReactionCatalog
-    extends Model<ReactionCatalogAttributes, ReactionCatalogCreationAttributes>
+    extends Model<ReactionCatalogAttributes, Optional<ReactionCatalogAttributes, 'code'>>
     implements ReactionCatalogAttributes
 {
     declare code: string;
+
     declare service_code: string;
+
     declare description: string;
+
     declare payload_schema: object;
+
     declare output_schema: object;
 
     static initModel(sequelize: Sequelize) {
