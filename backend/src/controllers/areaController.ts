@@ -9,11 +9,12 @@ export const getAreas = async (req: any, res: any) => {
         }
 
         const areas = await Area.findAll({
-            where: { user_id: user_id }
+            where: { user_id }
         });
 
         return res.json(areas);
     } catch (err) {
+        console.error('Failed to fetch areas: ', err);
         return res.status(500).json({ error: 'Failed to fetch areas' });
     }
 };
@@ -37,7 +38,7 @@ export const createArea = async (req: any, res: any) => {
 
         res.status(201).json(newArea);
     } catch (error) {
-        res.status(500).json({ message: 'Error creating area' });
         console.error('Error creating area:', error);
+        res.status(500).json({ message: 'Error creating area' });
     }
 };

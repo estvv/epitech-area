@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import User from '../models/user.js';
 import jwt from 'jsonwebtoken';
+import User from '../models/user.js';
 
 export const userRegister = async (req: Request, res: Response) => {
     try {
@@ -34,6 +34,7 @@ export const userRegister = async (req: Request, res: Response) => {
         });
         res.status(201).json({ message: 'User registered successfully.', user_id: newUser.id });
     } catch (error) {
+        console.error('Internal server error: ', error);
         res.status(500).json({ error: 'Internal server error.' });
     }
 };
@@ -66,6 +67,7 @@ export const userLogin = async (req: Request, res: Response) => {
         });
         res.status(200).json({ message: 'Login successful.', user_id: user.id, token });
     } catch (error) {
+        console.error('Internal server error: ', error);
         res.status(500).json({ error: 'Internal server error.' });
     }
 };

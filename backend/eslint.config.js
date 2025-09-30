@@ -14,46 +14,47 @@ const compat = new FlatCompat({
 });
 
 export default [
-    ...compat.extends('airbnb-base', 'prettier'),
+    ...compat.extends('airbnb-base', 'prettier', 'plugin:@typescript-eslint/recommended'),
     {
         languageOptions: {
-            parserOptions: {
-                ecmaVersion: 'latest',
-                sourceType: 'module'
-            },
             globals: {
-                ...globals.browser,
-                ...globals.commonjs
+                ...globals.node
+            },
+            parserOptions: {
+                project: './tsconfig.json'
             }
         },
 
         rules: {
-            'no-console': 'off',
             radix: 'off',
-            'spaced-comment': 'off',
-            'no-return-await': 'off',
-            'consistent-return': 'off',
-            'global-require': 'off',
-            'import/named': 'off',
-            'import/prefer-default-export': 'off',
-            'import/no-dynamic-require': 'off',
-            'import/no-import-module-exports': 'off',
-            'import/no-extraneous-dependencies': 'off',
-            'no-underscore-dangle': 'off',
-            'no-restricted-syntax': 'off',
-            'no-plusplus': 'off',
-            'no-continue': 'off',
             curly: ['error', 'multi-line'],
+            'no-console': 'off',
+            'no-return-await': 'off',
+            'no-else-return': 'off',
+            'consistent-return': 'off',
+            camelcase: 'off',
+            'no-continue': 'off',
+            'no-await-in-loop': 'off',
+            'spaced-comment': 'off',
+            'import/no-extraneous-dependencies': 'off',
             'import/extensions': [
                 'error',
                 'ignorePackages',
                 {
-                    js: 'always',
-                    jsx: 'always',
-                    ts: 'always',
-                    tsx: 'always'
+                    js: 'never',
+                    ts: 'never'
                 }
-            ]
+            ],
+            '@typescript-eslint/no-explicit-any': 'off'
+        },
+
+        settings: {
+            'import/resolver': {
+                typescript: {
+                    alwaysTryTypes: true,
+                    project: './tsconfig.json'
+                }
+            }
         }
     }
 ];

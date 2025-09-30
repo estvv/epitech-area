@@ -9,12 +9,13 @@ interface UserAttributes {
     password: string;
 }
 
-interface UserCreationAttributes extends Optional<UserAttributes, 'id'> {}
-
-export default class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
+export default class User extends Model<UserAttributes, Optional<UserAttributes, 'id'>> implements UserAttributes {
     declare id: number;
+
     declare name: string;
+
     declare email: string;
+
     declare password: string;
 
     static initModel(sequelize: Sequelize) {
