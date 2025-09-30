@@ -2,7 +2,9 @@ import { createClient } from 'redis';
 import models from '../models/index.js';
 
 function matchesFilter(input: any, filter: any): boolean {
-    if (!filter || typeof filter !== 'object') return true;
+    if (!filter || typeof filter !== 'object') {
+        return true;
+    }
 
     return Object.entries(filter).every(([k, v]) => {
         if (v === undefined || v === null) return true;

@@ -34,7 +34,7 @@ app.get('/', (req, res) => {
 });
 
 // All routes
-app.use('/api', systemRoutes);
+app.use('/', systemRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/areas', areaRoutes);

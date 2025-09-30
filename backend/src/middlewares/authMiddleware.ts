@@ -11,7 +11,7 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
     const { authcookie } = req.cookies;
 
     if (!authcookie) {
-        return res.status(401).json({ message: 'TEST: Access denied. No token provided.' });
+        return res.status(401).json({ message: 'Access denied. No token provided.' });
     }
 
     try {

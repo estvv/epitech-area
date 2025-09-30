@@ -14,6 +14,7 @@ export async function runWorker() {
 
     console.log('Worker running.');
 
+    // eslint-disable-next-line no-constant-condition
     while (true) {
         const eventStr = await popEvent(redis);
 
