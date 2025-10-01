@@ -9,8 +9,8 @@ dotenv.config();
 
 const PORT = process.env.PORT || 5000;
 const certs = {
-  key: fs.readFileSync("./certs/localhost-key.pem"),
-  cert: fs.readFileSync("./certs/localhost.pem"),
+    key: fs.readFileSync('./certs/localhost-key.pem'),
+    cert: fs.readFileSync('./certs/localhost.pem')
 };
 
 setupSwagger(app);
