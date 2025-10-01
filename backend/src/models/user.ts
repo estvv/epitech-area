@@ -6,16 +6,18 @@ interface UserAttributes {
     id: number;
     name: string;
     email: string;
-    password: string;
+    password?: string | null;
+    googleId?: string | null;
 }
 
-interface UserCreationAttributes extends Optional<UserAttributes, 'id'> {}
+interface UserCreationAttributes extends Optional<UserAttributes, 'id' | 'password' | 'googleId'> {}
 
 export default class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
     declare id: number;
     declare name: string;
     declare email: string;
-    declare password: string;
+    declare password?: string | null;
+    declare googleId?: string | null;
 
     static initModel(sequelize: Sequelize) {
         return User.init(
@@ -36,7 +38,12 @@ export default class User extends Model<UserAttributes, UserCreationAttributes> 
                 },
                 password: {
                     type: DataTypes.STRING,
-                    allowNull: false
+                    allowNull: true
+                },
+                googleId: {
+                    type: DataTypes.STRING,
+                    allowNull: true,
+                    unique: true
                 }
             },
             {

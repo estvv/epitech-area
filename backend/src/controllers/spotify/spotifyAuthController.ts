@@ -11,11 +11,7 @@ const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET as string;
 const SCOPE = 'user-modify-playback-state';
 const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI as string;
 
-interface AuthRequest extends Request {
-    user?: { userId: number; email: string };
-}
-
-export const SpotifyLogin = (req: AuthRequest, res: Response) => {
+export async function SpotifyLogin(req: Request, res: Response) {
     const params = querystring.stringify({
         response_type: 'code',
         client_id: CLIENT_ID,
@@ -25,9 +21,9 @@ export const SpotifyLogin = (req: AuthRequest, res: Response) => {
     console.log('Spotify Login successful');
 
     res.redirect('https://accounts.spotify.com/authorize?' + params);
-};
+}
 
-export const SpotifyCallback = async (req: AuthRequest, res: Response) => {
+export async function SpotifyCallback(req: Request, res: Response) {
     if (typeof req.query.code !== 'string') {
         return res.status(400).json({ error: 'Missing code parameter' });
     }
@@ -46,19 +42,24 @@ export const SpotifyCallback = async (req: AuthRequest, res: Response) => {
             { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
         );
         const { access_token, refresh_token, expires_in } = response.data;
+        const userType = req.user as { userId: number; email: string } | undefined;
 
-        if (!req.user) {
+        if (!userType?.userId) {
             return res.status(401).json({ error: 'User not authenticated' });
         }
-        console.log('User ID from JWT:', req.user.userId);
+        console.log('User ID from JWT:', userType.userId);
         console.log('Spotify OAuth successful');
         console.log('Access Token:', access_token);
         console.log('Refresh Token:', refresh_token);
         console.log('Expires In:', expires_in);
 
-        const user = await User.findByPk(req.user.userId);
-
+        const user = await User.findByPk(userType.userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found, could not update keys' });
+        }
         await user?.updateKeys('spotify', { api_key: access_token, refresh_key: refresh_token, expires_in: expires_in });
+        console.log('Updated user keys for Spotify');
+
         res.json({ access_token, refresh_token, expires_in });
     } catch (err) {
         if (err instanceof Error) {
@@ -67,10 +68,12 @@ export const SpotifyCallback = async (req: AuthRequest, res: Response) => {
             res.status(500).json({ error: String(err) });
         }
     }
-};
+}
 
-export const SpotifyRefreshToken = async (req: AuthRequest, res: Response) => {
-    const userId = req.user?.userId;
+export async function SpotifyRefreshToken(req: Request, res: Response) {
+    const userType = req.user as User | undefined;
+    const userId = userType?.id;
+
     if (!userId) {
         return res.status(401).json({ error: 'Unauthorized: user not logged in.' });
     }
@@ -106,4 +109,4 @@ export const SpotifyRefreshToken = async (req: AuthRequest, res: Response) => {
     } catch (err) {
         res.status(500).json({ error: String(err) });
     }
-};
+}
