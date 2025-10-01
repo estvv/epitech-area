@@ -1,6 +1,6 @@
 import { findActiveAreas, findActionsByArea } from './utils.js';
 import { actionHandlers } from './actions/index.js';
-import { initDb, initRedis, models } from '../app/connexion.js';
+import { initDb, initRedis } from '../app/connexion.js';
 
 const POLL_MS = 5000;
 
@@ -10,15 +10,18 @@ export async function startWatcher() {
 
     console.log('Watcher running.');
 
+    // eslint-disable-next-line no-constant-condition
     while (true) {
         const areas = await findActiveAreas();
 
+        // eslint-disable-next-line no-restricted-syntax
         for (const area of areas) {
             const areaId = area.get('id') as number;
-            const userId = area.get('user_id') as number;
+            const user_id = area.get('user_id') as number;
 
             const actions = await findActionsByArea(areaId);
 
+            // eslint-disable-next-line no-restricted-syntax
             for (const act of actions) {
                 const actionId = act.get('id') as number;
                 const actionCode = act.get('action_code') as string;
@@ -28,7 +31,7 @@ export async function startWatcher() {
 
                 if (!handler) continue;
 
-                const evt = await handler({ areaId, actionId, userId, actionCode, actionPayload });
+                const evt = await handler({ areaId, actionId, user_id, actionCode, actionPayload });
 
                 if (evt) {
                     await redis.lPush('event_queue', JSON.stringify(evt));
@@ -37,7 +40,9 @@ export async function startWatcher() {
             }
         }
 
-        await new Promise(r => setTimeout(r, POLL_MS));
+        await new Promise<void>(resolve => {
+            setTimeout(resolve, POLL_MS);
+        });
     }
 }
 
@@ -45,3 +50,5 @@ startWatcher().catch(err => {
     console.error('Watcher crashed', err);
     process.exit(1);
 });
+
+export default startWatcher;

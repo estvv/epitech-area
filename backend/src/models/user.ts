@@ -10,13 +10,15 @@ interface UserAttributes {
     googleId?: string | null;
 }
 
-interface UserCreationAttributes extends Optional<UserAttributes, 'id' | 'password' | 'googleId'> {}
-
-export default class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
+export default class User extends Model<UserAttributes, Optional<UserAttributes, 'id'>> implements UserAttributes {
     declare id: number;
+
     declare name: string;
+
     declare email: string;
+
     declare password?: string | null;
+
     declare googleId?: string | null;
 
     static initModel(sequelize: Sequelize) {

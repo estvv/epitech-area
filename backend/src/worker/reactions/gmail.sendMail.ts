@@ -3,7 +3,7 @@ import nodemailer from 'nodemailer';
 export async function GmailSendMail(payload: any) {
     console.log(`Reaction: sending mail to ${payload.to}`);
 
-    const to = payload.to;
+    const { to } = payload;
     const subject = payload.subject ?? '(no subject)';
     const body = payload.body ?? '';
 
@@ -25,3 +25,5 @@ export async function GmailSendMail(payload: any) {
 
     console.log('Mail is sent: ', nodemailer.getTestMessageUrl(info));
 }
+
+export default GmailSendMail;

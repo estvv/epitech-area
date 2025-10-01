@@ -7,12 +7,13 @@ interface ReactionAttributes {
     payload: object;
 }
 
-interface ReactionCreationAttributes extends Optional<ReactionAttributes, 'id'> {}
-
-export default class Reaction extends Model<ReactionAttributes, ReactionCreationAttributes> implements ReactionAttributes {
+export default class Reaction extends Model<ReactionAttributes, Optional<ReactionAttributes, 'id'>> implements ReactionAttributes {
     declare id: number;
+
     declare area_id: number;
+
     declare reaction_code: string;
+
     declare payload: object;
 
     static initModel(sequelize: Sequelize) {

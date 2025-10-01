@@ -10,3 +10,5 @@ export function validatePayload(schema: any, data: any) {
 
     return { ok: !!ok, errors: validate.errors };
 }
+
+export default validatePayload;

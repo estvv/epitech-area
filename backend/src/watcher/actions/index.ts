@@ -1,9 +1,9 @@
-import { checkGmailNewMail } from './gmail.newMail.js';
+import checkGmailNewMail from './gmail.newMail.js';
 
 type CheckCtx = {
     areaId: number;
     actionId: number;
-    userId: number;
+    user_id: number;
     actionCode: string;
     actionPayload: any;
 };
@@ -11,3 +11,5 @@ type CheckCtx = {
 export const actionHandlers: Record<string, (ctx: CheckCtx) => Promise<any>> = {
     'gmail.newMail': checkGmailNewMail
 };
+
+export default actionHandlers;

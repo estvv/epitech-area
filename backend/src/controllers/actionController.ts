@@ -2,7 +2,9 @@ import { createClient } from 'redis';
 import models from '../models/index.js';
 
 function matchesFilter(input: any, filter: any): boolean {
-    if (!filter || typeof filter !== 'object') return true;
+    if (!filter || typeof filter !== 'object') {
+        return true;
+    }
 
     return Object.entries(filter).every(([k, v]) => {
         if (v === undefined || v === null) return true;
@@ -13,11 +15,15 @@ function matchesFilter(input: any, filter: any): boolean {
 export async function actionTriggering(req: any, res: any) {
     const actionId = Number(req.params.actionId);
 
-    if (!actionId) return res.status(400).json({ error: 'Invalid actionId' });
+    if (!actionId) {
+        return res.status(400).json({ error: 'Invalid actionId' });
+    }
 
     const action = await models.Action.findByPk(actionId);
 
-    if (!action) return res.status(404).json({ error: 'Action not found' });
+    if (!action) {
+        return res.status(404).json({ error: 'Action not found' });
+    }
 
     const areaId = action.get('area_id') as number;
     const actionCode = action.get('action_code') as string;
@@ -36,7 +42,7 @@ export async function actionTriggering(req: any, res: any) {
     }
 
     const evt = {
-        actionCode: actionCode,
+        actionCode,
         areaId,
         actionId,
         payload: input
@@ -49,3 +55,5 @@ export async function actionTriggering(req: any, res: any) {
 
     return res.status(202).json({ ok: true, queued: evt });
 }
+
+export default actionTriggering;

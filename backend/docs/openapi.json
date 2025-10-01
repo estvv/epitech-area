@@ -239,10 +239,10 @@
       }
     },
 
-    "/auth/oauth2/{provider}/start": {
+    "/api/services/{provider}/login": {
       "get": {
         "tags": ["auth"],
-        "summary": "Start oAuth2",
+        "summary": "Login oAuth2",
         "parameters": [
           {
             "name": "provider",
@@ -269,7 +269,7 @@
       }
     },
 
-    "/auth/oauth2/{provider}/callback": {
+    "/api/services/{provider}/callback": {
       "post": {
         "tags": ["auth"],
         "summary": "Callback OAuth2",
@@ -421,33 +421,6 @@
       }
     },
 
-    "/users/me/services": {
-      "get": {
-        "tags": ["users"],
-        "summary": "Users services",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Linked services",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Service"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-
     "/services": {
       "get": {
         "tags": ["services"],
@@ -470,7 +443,7 @@
       }
     },
 
-    "/services/{service}": {
+    "/services/{serviceCode}": {
       "get": {
         "tags": ["services"],
         "summary": "Detail of a service",
@@ -499,7 +472,7 @@
       }
     },
 
-    "/services/{service}/actions": {
+    "/services/{serviceCode}/actions": {
       "get": {
         "tags": ["services"],
         "summary": "Actions of a service",
@@ -540,7 +513,7 @@
         }
       }
     },
-    "/services/{service}/reactions": {
+    "/services/{serviceCode}/reactions": {
       "get": {
         "tags": ["services"],
         "summary": "Reactions of a service",
@@ -575,94 +548,6 @@
                       "content": "a"
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-
-    "/services/{service}/schema/action/{type}": {
-      "get": {
-        "tags": ["services"],
-        "summary": "JSON schema for an action type (output)",
-        "parameters": [
-          {
-            "name": "service",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "type",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "JSON Schema",
-            "content": {
-              "application/schema+json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-
-    "/services/{service}/schema/reaction/{type}": {
-      "get": {
-        "tags": ["services"],
-        "summary": "JSON schema for a reaction type (input)",
-        "parameters": [
-          {
-            "name": "service",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "type",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "JSON Schema",
-            "content": {
-              "application/schema+json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
                 }
               }
             }
