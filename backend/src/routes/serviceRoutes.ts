@@ -1,4 +1,5 @@
 import express from 'express';
+import { authenticateToken } from '../middlewares/authMiddleware.js';
 import {
     getServices,
     getServiceDetailById,
@@ -13,13 +14,13 @@ import {
 const router = express.Router();
 
 // Services
-router.get('/', getServices);
-router.get('/:code', getServiceDetailById);
-router.get('/:code/actions', getServiceActionsById);
-router.get('/:code/reactions', getServiceReactionsById);
-router.get('/:code/login', serviceLogin);
-router.get('/:code/callback', serviceCallback);
-router.get('/:code/refresh_token', serviceRefreshToken);
-router.get('/:code/logout', serviceLogout);
+router.get('/', authenticateToken, getServices);
+router.get('/:code', authenticateToken, getServiceDetailById);
+router.get('/:code/actions', authenticateToken, getServiceActionsById);
+router.get('/:code/reactions', authenticateToken, getServiceReactionsById);
+router.get('/:code/login', authenticateToken, serviceLogin);
+router.get('/:code/callback', authenticateToken, serviceCallback);
+router.get('/:code/refresh_token', authenticateToken, serviceRefreshToken);
+router.get('/:code/logout', authenticateToken, serviceLogout);
 
 export default router;
