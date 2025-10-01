@@ -1,9 +1,9 @@
-import { popEvent } from './queue.js';
+import popEvent from './queue.js';
 import { findReactionsByArea, getReactionSchema } from './utils.js';
-import { validatePayload } from './validate.js';
+import validatePayload from './validate.js';
 import { reactionsRegistry } from './reactions/index.js';
 import type { ActionEvent } from '../types/events.js';
-import { initDb, initRedis, models } from '../app/connexion.js';
+import { initDb, initRedis } from '../app/connexion.js';
 import { isReactionEvent } from '../types/events.js';
 
 const POLL_IDLE_MS = 500;
@@ -14,11 +14,14 @@ export async function runWorker() {
 
     console.log('Worker running.');
 
+    // eslint-disable-next-line no-constant-condition
     while (true) {
         const eventStr = await popEvent(redis);
 
         if (!eventStr) {
-            await new Promise(r => setTimeout(r, POLL_IDLE_MS));
+            await new Promise<void>(resolve => {
+                setTimeout(resolve, POLL_IDLE_MS);
+            });
             continue;
         }
 
@@ -87,3 +90,5 @@ runWorker().catch(err => {
     console.error('Worker crashed', err);
     process.exit(1);
 });
+
+export default runWorker;

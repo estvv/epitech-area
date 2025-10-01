@@ -7,13 +7,18 @@ const ajv = new Ajv({ allErrors: true, strict: false });
 export async function reactionTrigger(req: any, res: any) {
     const reactionId = Number(req.params.reactionId);
 
-    if (!reactionId) return res.status(400).json({ error: 'Invalid reactionId' });
+    if (!reactionId) {
+        return res.status(400).json({ error: 'Invalid reactionId' });
+    }
 
     const reaction = await models.Reaction.findByPk(reactionId);
 
-    if (!reaction) return res.status(404).json({ error: 'Reaction not found' });
+    if (!reaction) {
+        return res.status(404).json({ error: 'Reaction not found' });
+    }
 
     const reactionCode = reaction.get('reaction_code') as string;
+    // eslint-disable-next-line
     const configPayload = reaction.get('payload') as any;
     const areaId = reaction.get('area_id') as number;
     const body = req.body ?? {};
@@ -38,3 +43,5 @@ export async function reactionTrigger(req: any, res: any) {
 
     return res.status(202).json({ ok: true, queued: evt });
 }
+
+export default reactionTrigger;

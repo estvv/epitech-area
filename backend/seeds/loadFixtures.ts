@@ -1,16 +1,25 @@
-import dotenv from 'dotenv';
 import { readFileSync } from 'node:fs';
 import { Sequelize } from 'sequelize';
-import Service from '../src/models/service.js';
-import ActionCatalog from '../src/models/actionCatalog.js';
-import ReactionCatalog from '../src/models/reactionCatalog.js';
-import User from '../src/models/user.js';
-import Area from '../src/models/area.js';
-import Action from '../src/models/action.js';
-import Reaction from '../src/models/reaction.js';
+import Service from '../src/models/service';
+import ActionCatalog from '../src/models/actionCatalog';
+import ReactionCatalog from '../src/models/reactionCatalog';
+import User from '../src/models/user';
+import Area from '../src/models/area';
+import Action from '../src/models/action';
+import Reaction from '../src/models/reaction';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import bcrypt from 'bcrypt';
 
-const sequelize = new Sequelize('postgres://admin:admin@localhost:5432/admin', { logging: false });
-// const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:5432/${process.env.DB_ADMIN}`, { logging: false });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+dotenv.config({ path: resolve(__dirname, './../../.env') });
+
+const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@${process.env.DB_HOST}:5432/${process.env.DB_NAME}`, {
+    logging: false
+});
 
 Service.initModel(sequelize);
 ActionCatalog.initModel(sequelize);
@@ -27,7 +36,7 @@ type Fixtures = {
     action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
     reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
     user: Array<{ id: number; name: string; email: string; password: string }>;
-    area: Array<{ id: number; user_id: number; name: string; is_enable?: boolean; description?: string }>;
+    area: Array<{ id: number; user_id: number; name: string; is_enable: boolean; description: string }>;
     action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
     reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
 };
@@ -70,14 +79,25 @@ async function loadReactionCatalog(rows: NonNullable<Fixtures['action_catalog']>
 
 async function loadUsers(rows: NonNullable<Fixtures['user']>) {
     for (const u of rows) {
-        await User.upsert(u as any);
+        const hashedPassword = await bcrypt.hash(u.password, 10);
+
+        await User.upsert({
+            email: u.email,
+            password: hashedPassword,
+            name: u.name
+        });
     }
     console.log('Users loaded.');
 }
 
 async function loadAreas(rows: NonNullable<Fixtures['area']>) {
     for (const a of rows) {
-        await Area.upsert(a as any);
+        await Area.upsert({
+            user_id: a.user_id,
+            name: a.name,
+            description: a.description,
+            is_enable: a.is_enable
+        } as any);
     }
     console.log('Areas loaded.');
 }
@@ -85,7 +105,6 @@ async function loadAreas(rows: NonNullable<Fixtures['area']>) {
 async function loadActions(rows: NonNullable<Fixtures['action']>) {
     for (const a of rows) {
         await Action.upsert({
-            id: a.id,
             area_id: a.area_id,
             action_code: a.action_code,
             payload: a.payload ?? {}
@@ -97,7 +116,6 @@ async function loadActions(rows: NonNullable<Fixtures['action']>) {
 async function loadReactions(rows: NonNullable<Fixtures['reaction']>) {
     for (const r of rows) {
         await Reaction.upsert({
-            id: r.id,
             area_id: r.area_id,
             reaction_code: r.reaction_code,
             payload: r.payload ?? {}
@@ -128,7 +146,9 @@ async function main() {
         if (rows && Array.isArray(rows) && rows.length) {
             const fn = loaders[section as string];
 
-            if (fn) await fn(rows as any[]);
+            if (fn) {
+                await fn(rows as any[]);
+            }
         }
     }
 

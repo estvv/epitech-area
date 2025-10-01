@@ -1,6 +1,6 @@
-import app from './app.js';
-import { setupSwagger } from './swagger.js';
 import dotenv from 'dotenv';
+import app from './app.js';
+import setupSwagger from './swagger.js';
 import models from './models/index.js';
 
 dotenv.config();

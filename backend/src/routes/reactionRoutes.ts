@@ -1,5 +1,5 @@
 import express from 'express';
-import { reactionTrigger } from '../controllers/reactionController.js';
+import reactionTrigger from '../controllers/reactionController.js';
 
 const router = express.Router();
 

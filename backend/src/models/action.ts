@@ -7,12 +7,13 @@ interface ActionAttributes {
     payload: object;
 }
 
-interface ActionCreationAttributes extends Optional<ActionAttributes, 'id'> {}
-
-export default class Action extends Model<ActionAttributes, ActionCreationAttributes> implements ActionAttributes {
+export default class Action extends Model<ActionAttributes, Optional<ActionAttributes, 'id'>> implements ActionAttributes {
     declare id: number;
+
     declare area_id: number;
+
     declare action_code: string;
+
     declare payload: object;
 
     static initModel(sequelize: Sequelize) {

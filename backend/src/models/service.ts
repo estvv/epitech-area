@@ -5,10 +5,9 @@ interface ServiceAttributes {
     name: string;
 }
 
-interface ServiceCreationAttributes extends Optional<ServiceAttributes, 'code'> {}
-
-export default class Service extends Model<ServiceAttributes, ServiceCreationAttributes> implements ServiceAttributes {
+export default class Service extends Model<ServiceAttributes, Optional<ServiceAttributes, 'code'>> implements ServiceAttributes {
     declare code: string;
+
     declare name: string;
 
     static initModel(sequelize: Sequelize) {
