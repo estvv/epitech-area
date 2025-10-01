@@ -72,13 +72,6 @@ services:
   #     - gradle_cache:/root/.gradle/caches/
   #     - ./mobile/apk:/output
 
-  wait-db:
-    image: postgres:16
-    depends_on:
-      database:
-        condition: service_healthy
-    command: ["bash", "-lc", "echo DB ready"]
-
   worker:
     build: ./backend
     container_name: area_worker
@@ -86,8 +79,6 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-      wait-db:
-        condition: service_completed_successfully
     environment:
       - DB_HOST=database
       - DB_USER=${DB_USER}
@@ -105,8 +96,6 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-      wait-db:
-        condition: service_completed_successfully
     environment:
       - DB_HOST=database
       - DB_USER=${DB_USER}

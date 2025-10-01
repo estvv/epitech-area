@@ -15,6 +15,8 @@ COPY docs/ ./docs
 
 COPY data/ ./data
 
+COPY certs ./certs
+
 RUN npm run build
 
 EXPOSE $PORT
