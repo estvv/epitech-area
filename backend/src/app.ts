@@ -11,6 +11,8 @@ import reactionRoutes from './routes/reactionRoutes.js';
 import { connectRedis } from './client.js';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import googleRoutes from './routes/google/googleRoutes.js';
+import passport from './config/passport.js';
 
 dotenv.config();
 
@@ -26,6 +28,7 @@ app.use(
 // Middlewares
 app.use(express.json());
 app.use(cookieParser());
+app.use(passport.initialize());
 
 // Test route
 app.get('/', (req, res) => {
@@ -35,6 +38,7 @@ app.get('/', (req, res) => {
 // Routes
 app.use('/api/', systemRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/auth/oauth2/google', googleRoutes);
 
 // Protects all routes below this line
 app.use(authenticateToken);
