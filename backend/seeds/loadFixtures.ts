@@ -36,7 +36,7 @@ type Fixtures = {
     action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
     reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
     user: Array<{ id: number; name: string; email: string; password: string }>;
-    area: Array<{ id: number; user_id: number; name: string; is_enable?: boolean; description?: string }>;
+    area: Array<{ id: number; user_id: number; name: string; is_enable: boolean; description: string }>;
     action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
     reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
 };
@@ -84,8 +84,7 @@ async function loadUsers(rows: NonNullable<Fixtures['user']>) {
         await User.upsert({
             email: u.email,
             password: hashedPassword,
-            name: u.name,
-            id: u.id
+            name: u.name
         });
     }
     console.log('Users loaded.');
@@ -93,7 +92,12 @@ async function loadUsers(rows: NonNullable<Fixtures['user']>) {
 
 async function loadAreas(rows: NonNullable<Fixtures['area']>) {
     for (const a of rows) {
-        await Area.upsert(a as any);
+        await Area.upsert({
+            user_id: a.user_id,
+            name: a.name,
+            description: a.description,
+            is_enable: a.is_enable
+        } as any);
     }
     console.log('Areas loaded.');
 }
@@ -101,7 +105,6 @@ async function loadAreas(rows: NonNullable<Fixtures['area']>) {
 async function loadActions(rows: NonNullable<Fixtures['action']>) {
     for (const a of rows) {
         await Action.upsert({
-            id: a.id,
             area_id: a.area_id,
             action_code: a.action_code,
             payload: a.payload ?? {}
@@ -113,7 +116,6 @@ async function loadActions(rows: NonNullable<Fixtures['action']>) {
 async function loadReactions(rows: NonNullable<Fixtures['reaction']>) {
     for (const r of rows) {
         await Reaction.upsert({
-            id: r.id,
             area_id: r.area_id,
             reaction_code: r.reaction_code,
             payload: r.payload ?? {}
@@ -144,7 +146,9 @@ async function main() {
         if (rows && Array.isArray(rows) && rows.length) {
             const fn = loaders[section as string];
 
-            if (fn) await fn(rows as any[]);
+            if (fn) {
+                await fn(rows as any[]);
+            }
         }
     }
 
@@ -154,5 +158,3 @@ async function main() {
 main()
     .catch(console.error)
     .finally(() => sequelize.close());
-
-await sequelize.query(`SELECT setval('area_id_seq', (SELECT MAX(id) FROM area));`);

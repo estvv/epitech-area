@@ -1,0 +1,21 @@
+{
+  "server": {
+    "services": [
+      {
+        "name": "gmail",
+        "actions": [
+          {
+            "name": "wshh",
+            "description": "bbl"
+          }
+        ],
+        "reactions": [
+          {
+            "name": "adadadad",
+            "description": "."
+          }
+        ]
+      }
+    ]
+  }
+}
