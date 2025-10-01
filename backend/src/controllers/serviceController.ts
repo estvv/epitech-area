@@ -14,11 +14,11 @@ function getService(serviceName: string): IService | null {
 
 // export async function connectService(req: Request, res: Response) {
 export const serviceLogin = async (req: any, res: any) => {
-    const { serviceCode } = req.params;
-    const service = getService(serviceCode);
+    const { code } = req.params;
+    const service = getService(code);
 
     if (!service) {
-        return res.status(404).json({ error: `Service '${serviceCode}' not found` });
+        return res.status(404).json({ error: `Service '${code}' not found` });
     }
     try {
         const result: { message: string } = await service.login(req, res);
@@ -29,11 +29,11 @@ export const serviceLogin = async (req: any, res: any) => {
 };
 
 export const serviceCallback = async (req: any, res: any) => {
-    const { serviceCode } = req.params;
-    const service = getService(serviceCode);
+    const { code } = req.params;
+    const service = getService(code);
 
     if (!service) {
-        return res.status(404).json({ error: `Service '${serviceCode}' not found` });
+        return res.status(404).json({ error: `Service '${code}' not found` });
     }
     try {
         const result: { message: string } = await service.callback(req, res);
@@ -44,11 +44,11 @@ export const serviceCallback = async (req: any, res: any) => {
 };
 
 export const serviceRefreshToken = async (req: any, res: any) => {
-    const { serviceCode } = req.params;
-    const service = getService(serviceCode);
+    const { code } = req.params;
+    const service = getService(code);
 
     if (!service) {
-        return res.status(404).json({ error: `Service '${serviceCode}' not found` });
+        return res.status(404).json({ error: `Service '${code}' not found` });
     }
     try {
         const result: { message: string } = await service.refreshToken(req, res);
@@ -59,11 +59,11 @@ export const serviceRefreshToken = async (req: any, res: any) => {
 };
 
 export const serviceLogout = async (req: any, res: any) => {
-    const { serviceCode } = req.params;
-    const service = getService(serviceCode);
+    const { code } = req.params;
+    const service = getService(code);
 
     if (!service) {
-        return res.status(404).json({ error: `Service '${serviceCode}' not found` });
+        return res.status(404).json({ error: `Service '${code}' not found` });
     }
     try {
         const result: { message: string } = await service.logout(req, res);
@@ -86,10 +86,10 @@ export const getServices = async (req: any, res: any) => {
 
 export const getServiceDetailById = async (req: any, res: any) => {
     try {
-        const { serviceCode } = req.params;
+        const { code } = req.params;
 
         const service = await Service.findOne({
-            where: { code: serviceCode }
+            where: { code }
         });
 
         res.status(200).json(service);
@@ -101,10 +101,10 @@ export const getServiceDetailById = async (req: any, res: any) => {
 
 export const getServiceActionsById = async (req: any, res: any) => {
     try {
-        const { serviceCode } = req.params;
+        const { code } = req.params;
 
         const serv = await AvailableActions.findAll({
-            where: { service_code: serviceCode }
+            where: { service_code: code }
         });
 
         res.status(200).json(serv);
@@ -116,10 +116,10 @@ export const getServiceActionsById = async (req: any, res: any) => {
 
 export const getServiceReactionsById = async (req: any, res: any) => {
     try {
-        const { serviceCode } = req.params;
+        const { code } = req.params;
 
         const serv = await AvailableReactions.findAll({
-            where: { service_code: serviceCode }
+            where: { service_code: code }
         });
 
         res.status(200).json(serv);

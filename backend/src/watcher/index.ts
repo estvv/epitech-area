@@ -10,6 +10,7 @@ export async function startWatcher() {
 
     console.log('Watcher running.');
 
+    // eslint-disable-next-line no-constant-condition
     while (true) {
         const areas = await findActiveAreas();
 

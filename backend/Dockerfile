@@ -13,6 +13,8 @@ COPY src/ ./src
 
 COPY docs/ ./docs
 
+COPY data/ ./data
+
 RUN npm run build
 
 EXPOSE $PORT

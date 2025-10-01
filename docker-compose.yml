@@ -43,6 +43,7 @@ services:
       database:
         condition: service_healthy
     environment:
+      - APP_VERSION
       - PORT=${PORT}
       - DB_HOST=database
       - DB_USER
