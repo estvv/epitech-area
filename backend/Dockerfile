@@ -5,7 +5,7 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm install --include=dev --force
+RUN npm install
 
 COPY tsconfig*.json ./
 
