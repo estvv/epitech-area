@@ -10,6 +10,7 @@ import actionRoutes from './routes/actionRoutes.js';
 import reactionRoutes from './routes/reactionRoutes.js';
 import areaRoutes from './routes/areaRoutes.js';
 import { connectRedis } from './client.js';
+import passport from './config/passport.js';
 
 dotenv.config();
 
@@ -25,6 +26,7 @@ app.use(
 // Middlewares
 app.use(express.json());
 app.use(cookieParser());
+app.use(passport.initialize());
 
 await connectRedis();
 

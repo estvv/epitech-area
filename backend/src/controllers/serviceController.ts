@@ -1,12 +1,15 @@
-import { IService } from '@/types/services.js';
+import { NextFunction } from 'express';
+import { IService } from '../types/services.js';
 import Service from '../models/service.js';
 import AvailableActions from '../models/actionCatalog.js';
 import AvailableReactions from '../models/reactionCatalog.js';
-import SpotifyService from './spotify/spotifyServiceController.js';
-import GithubService from './github/githubServiceController.js';
+import GithubService from './services/githubServiceController.js';
+import SpotifyService from './services/spotifyServiceController.js';
+import GoogleService from './services/googleServiceController.js';
 
 const services: Record<string, IService> = {
     spotify: new SpotifyService(),
+    google: new GoogleService(),
     github: new GithubService()
 };
 
@@ -15,7 +18,7 @@ function getService(serviceName: string): IService | null {
 }
 
 // export async function connectService(req: Request, res: Response) {
-export const serviceLogin = async (req: any, res: any) => {
+export const serviceLogin = async (req: any, res: any, next: NextFunction) => {
     const { code } = req.params;
     const service = getService(code);
 
@@ -23,8 +26,7 @@ export const serviceLogin = async (req: any, res: any) => {
         return res.status(404).json({ error: `Service '${code}' not found` });
     }
     try {
-        const result: { message: string } = await service.login(req, res);
-        res.json(result);
+        await service.login(req, res, next);
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }
@@ -38,8 +40,7 @@ export const serviceCallback = async (req: any, res: any) => {
         return res.status(404).json({ error: `Service '${code}' not found` });
     }
     try {
-        const result: { message: string } = await service.callback(req, res);
-        res.json(result);
+        await service.callback(req, res);
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }
@@ -53,8 +54,7 @@ export const serviceRefreshToken = async (req: any, res: any) => {
         return res.status(404).json({ error: `Service '${code}' not found` });
     }
     try {
-        const result: { message: string } = await service.refreshToken(req, res);
-        res.json(result);
+        await service.refreshToken(req, res);
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }
@@ -68,8 +68,7 @@ export const serviceLogout = async (req: any, res: any) => {
         return res.status(404).json({ error: `Service '${code}' not found` });
     }
     try {
-        const result: { message: string } = await service.logout(req, res);
-        res.json(result);
+        await service.logout(req, res);
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }

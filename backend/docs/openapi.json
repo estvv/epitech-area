@@ -239,10 +239,10 @@
       }
     },
 
-    "/auth/oauth2/{provider}/start": {
+    "/api/services/{provider}/login": {
       "get": {
         "tags": ["auth"],
-        "summary": "Start oAuth2",
+        "summary": "Login oAuth2",
         "parameters": [
           {
             "name": "provider",
@@ -269,7 +269,7 @@
       }
     },
 
-    "/auth/oauth2/{provider}/callback": {
+    "/api/services/{provider}/callback": {
       "post": {
         "tags": ["auth"],
         "summary": "Callback OAuth2",
