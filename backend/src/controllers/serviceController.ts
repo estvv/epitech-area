@@ -3,9 +3,11 @@ import Service from '../models/service.js';
 import AvailableActions from '../models/actionCatalog.js';
 import AvailableReactions from '../models/reactionCatalog.js';
 import SpotifyService from './spotify/spotifyServiceController.js';
+import GithubService from './github/githubServiceController.js';
 
 const services: Record<string, IService> = {
-    spotify: new SpotifyService()
+    spotify: new SpotifyService(),
+    github: new GithubService()
 };
 
 function getService(serviceName: string): IService | null {
