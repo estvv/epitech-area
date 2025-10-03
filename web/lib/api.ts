@@ -37,7 +37,7 @@ export class ApiException extends Error {
 
 // Client API pour l'authentification
 export class AuthApi {
-  private static baseUrl = `${API_BASE_URL}/auth`;
+  private static baseUrl = `${API_BASE_URL}/api/auth`;
 
   private static async request<T>(
     endpoint: string,

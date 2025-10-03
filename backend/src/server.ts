@@ -8,7 +8,7 @@ import models from './models/index.js';
 
 dotenv.config();
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.BACKEND_PORT || process.env.PORT || 8080;
 
 setupSwagger(app);
 
@@ -17,7 +17,7 @@ const startServer = async () => {
         await models.sequelize.sync({ alter: true });
         console.log('Database connection successful');
 
-        if (process.env.NODE_ENV === 'development') {
+        if (process.env.NODE_ENV === 'production') {
             const certs = {
                 key: fs.readFileSync('./certs/localhost-key.pem'),
                 cert: fs.readFileSync('./certs/localhost.pem')
@@ -27,6 +27,7 @@ const startServer = async () => {
                 console.log(`Swagger docs available at https://localhost:${PORT}/api/docs`);
             });
         } else {
+            // en dev, j utilise HTTP pour éviter les problèmes de certificats
             http.createServer(app).listen(PORT, () => {
                 console.log(`HTTP server running on http://localhost:${PORT}`);
                 console.log(`Swagger docs available at http://localhost:${PORT}/api/docs`);
