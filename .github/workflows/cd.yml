@@ -65,9 +65,13 @@ jobs:
       - name: Install Ansible dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ansible python3-pip
-          pip install docker docker-compose packaging
-          ansible-galaxy collection install community.docker
+          sudo apt-get install -y python3-pip
+          python3 -m pip install --upgrade pip
+          python3 -m pip install ansible docker packaging
+          
+      - name: Add ~/.local/bin to PATH
+        run: |
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Write Ansible Vault key
         run: |
