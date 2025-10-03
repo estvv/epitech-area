@@ -2,10 +2,13 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { useAuth } from '@/lib/hooks/useAuth'
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -15,7 +18,8 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: ''
   })
-  const [isLoading, setIsLoading] = useState(false)
+  const router = useRouter()
+  const { register, isLoading, error, clearError } = useAuth()
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -27,44 +31,40 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsLoading(true)
+    clearError()
 
     // Validation basique
     if (formData.password !== formData.confirmPassword) {
       alert('Les mots de passe ne correspondent pas')
-      setIsLoading(false)
       return
     }
 
     if (formData.password.length < 6) {
       alert('Le mot de passe doit contenir au moins 6 caractères')
-      setIsLoading(false)
       return
     }
 
-    // Simuler une requête d'inscription
-    try {
-      console.log('Register attempt:', formData)
-      // Ici, vous ajouterez la logique d'inscription avec votre API
-      await new Promise(resolve => setTimeout(resolve, 1000)) // Simulation
-      alert('Inscription réussie !')
-    } catch (error) {
-      console.error('Registration failed:', error)
-      alert('Erreur lors de l\'inscription')
-    } finally {
-      setIsLoading(false)
+    const name = `${formData.firstName.trim()} ${formData.lastName.trim()}`.trim()
+
+    const success = await register({
+      name,
+      email: formData.email,
+      password: formData.password
+    })
+
+    if (success) {
+      router.push('/')
     }
   }
 
   const handleGoogleRegister = () => {
     console.log('Google registration initiated')
-    // Ici, vous ajouterez la logique d'inscription avec Google
+
     alert('Inscription Google (à implémenter)')
   }
 
   const handleDiscordRegister = () => {
     console.log('Discord registration initiated')
-    // Ici, vous ajouterez la logique d'inscription avec Discord
     alert('Inscription Discord (à implémenter)')
   }
 
@@ -78,6 +78,11 @@ export default function RegisterPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {error && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">

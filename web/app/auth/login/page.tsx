@@ -2,43 +2,39 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { useAuth } from '@/lib/hooks/useAuth'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
+  const router = useRouter()
+  const { login, isLoading, error, clearError } = useAuth()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsLoading(true)
+    clearError()
 
-    // Simuler une requête de connexion
-    try {
-      console.log('Login attempt:', { email, password })
-      // Ici, vous ajouterez la logique de connexion avec votre API
-      await new Promise(resolve => setTimeout(resolve, 1000)) // Simulation
-      alert('Connexion réussie !')
-    } catch (error) {
-      console.error('Login failed:', error)
-      alert('Erreur de connexion')
-    } finally {
-      setIsLoading(false)
+    const success = await login({ email, password })
+    if (success) {
+      router.push('/')
     }
   }
 
   const handleGoogleLogin = () => {
     console.log('Google login initiated')
-    // Ici, vous ajouterez la logique d'authentification Google
+    // authentification Google
     alert('Connexion Google (à implémenter)')
   }
 
   const handleDiscordLogin = () => {
     console.log('Discord login initiated')
-    // Ici, vous ajouterez la logique d'authentification Discord
+    // authentification Discord
     alert('Connexion Discord (à implémenter)')
   }
 
@@ -52,6 +48,11 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {error && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
