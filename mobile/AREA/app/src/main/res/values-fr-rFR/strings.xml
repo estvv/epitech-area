@@ -14,4 +14,20 @@
     <string name="nav_back">Retour</string>
     <string name="nav_next">Suivant</string>
     <string name="nav_get_started">Commencer</string>
+
+    <!-- Authentication -->
+    <string name="auth_welcome_back">Heureux de vous revoir</string>
+    <string name="auth_username">Nom d\'utilisateur</string>
+    <string name="auth_email">E-mail</string>
+    <string name="auth_password">Mot de passe</string>
+    <string name="auth_confirm_password">Confirmer le mot de passe</string>
+    <string name="auth_remember_me">Se souvenir de moi</string>
+    <string name="auth_show_password">Afficher le mot de passe</string>
+    <string name="auth_create_account">Créer un compte</string>
+    <string name="auth_sign_in">Se connecter</string>
+    <string name="auth_no_account">Pas de compte ? Inscrivez-vous</string>
+    <string name="auth_have_account">Vous avez déjà un compte ? Connectez-vous</string>
+    <string name="auth_continue_with">Ou continuer avec</string>
+    <string name="auth_oauth_google">Se connecter avec Google</string>
+    <string name="auth_oauth_github">Se connecter avec GitHub</string>
 </resources>

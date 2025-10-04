@@ -1,0 +1,287 @@
+package com.tek.area.ui.auth
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import com.tek.area.R
+
+@Composable
+fun AuthScreen(
+//    onLogin: () -> Unit,
+//    onRegister: () -> Unit,
+//    onSignInWithGoogle: () -> Unit = {},
+//    onSignInWithGithub: () -> Unit = {}
+// TODO: Add parameters for callbacks
+) {
+    var isLogin by rememberSaveable { mutableStateOf(true) }
+    var showPassword by rememberSaveable { mutableStateOf(false) }
+    var rememberMe by rememberSaveable { mutableStateOf(false) }
+
+    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
+
+    val focusManager = LocalFocusManager.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = {
+                    focusManager.clearFocus()
+                })
+            }
+    ) {
+        // Header
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.primary)
+                .padding(24.dp)
+                .padding(top = 20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = stringResource(R.string.app_slogan),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+        }
+
+        // Content
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = if (isLogin)
+                            stringResource(R.string.auth_welcome_back)
+                        else
+                            stringResource(R.string.auth_create_account),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Spacer(Modifier.height(16.dp))
+
+                    if (!isLogin) {
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = { name = it },
+                            singleLine = true,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector=ImageVector.vectorResource(id = R.drawable.person_24px),
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text(stringResource(R.string.auth_username)) },
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Next
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        singleLine = true,
+                        leadingIcon = {
+                            Icon(
+                                imageVector=ImageVector.vectorResource(id = R.drawable.mail_24px),
+                                contentDescription = null
+                            )
+                        },
+                        label = { Text(stringResource(R.string.auth_email)) },
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Next,
+                            keyboardType = KeyboardType.Email
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(8.dp))
+
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        singleLine = true,
+                        leadingIcon = {
+                            Icon(
+                                imageVector=ImageVector.vectorResource(id = R.drawable.lock_24px),
+                                contentDescription = null
+                            )
+                        },
+                        label = { Text(stringResource(R.string.auth_password)) },
+                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = if (isLogin) ImeAction.Done else ImeAction.Next,
+                            keyboardType = KeyboardType.Password
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    if (!isLogin) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = confirmPassword,
+                            onValueChange = { confirmPassword = it },
+                            singleLine = true,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = ImageVector.vectorResource(id = R.drawable.lock_24px),
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text(stringResource(R.string.auth_confirm_password)) },
+                            visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Done,
+                                keyboardType = KeyboardType.Password
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    Column (modifier=Modifier.fillMaxWidth()) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (isLogin) {
+                                Checkbox(
+                                    checked = rememberMe,
+                                    onCheckedChange = { rememberMe = it }
+                                )
+                                Text(
+                                    text = stringResource(R.string.auth_remember_me),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            } else {
+                                Checkbox(
+                                    checked = showPassword,
+                                    onCheckedChange = { showPassword = it }
+                                )
+                                Text(
+                                    text = stringResource(R.string.auth_show_password),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = {
+                            // TODO: Validate + call API
+                            if (isLogin) {
+                                null
+                                // onLogin(email, password, rememberMe)
+                            } else {
+                                null
+                                // onRegister(email, password, name)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(if (isLogin)
+                            stringResource(R.string.auth_sign_in)
+                        else
+                            stringResource(R.string.auth_create_account)
+                        )
+                    }
+
+                    Spacer(Modifier.height(16.dp))
+
+                    // Separator
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        HorizontalDivider(
+                            Modifier.weight(1f),
+                            DividerDefaults.Thickness,
+                            DividerDefaults.color
+                        )
+                        Text(
+                            text = "  " + stringResource(R.string.auth_continue_with) + "  ",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        HorizontalDivider(
+                            Modifier.weight(1f),
+                            DividerDefaults.Thickness,
+                            DividerDefaults.color
+                        )
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    // Social buttons
+                    OutlinedButton(
+                        //onClick = onSignInWithGoogle(),
+                        onClick = {},
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.auth_oauth_google))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        // onClick = onSignInWithGithub(),
+                        onClick = {},
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.auth_oauth_github))
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+                    TextButton(onClick = { isLogin = !isLogin }) {
+                        Text(
+                            if (isLogin)
+                                stringResource(R.string.auth_no_account)
+                            else
+                                stringResource(R.string.auth_have_account)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
