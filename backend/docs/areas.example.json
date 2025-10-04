@@ -1,0 +1,31 @@
+{
+	"code": "action.or.reaction.example",
+	"service_code": "action/reaction",
+	"auth": "oauth2/none/apiKey",
+	"description": "desc",
+	"schemas": {
+		"payload_schema": {
+			"properties": {
+				"string": {"type": "string" },
+				"number": {"type": "number" },
+				"date": {"type": "date-time" },
+				"boolean": {"type": "boolean" },
+				"default_number_value": { "type": "number", "default": 5 }
+			},
+			"required": ["string", "default_value"],
+			"example": {
+				"string": "string",
+				"date": "2025-10-03T10:00:00Z",
+				"boolean": true,
+				"timestamp": "3600"
+			}
+		},
+		"output_schema": {
+			"properties": {
+			},
+			"required": [],
+			"example": {
+			}
+		}
+	}
+}
