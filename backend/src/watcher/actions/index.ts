@@ -3,7 +3,7 @@ import checkGmailNewMail from './gmail.newMail.js';
 type CheckCtx = {
     areaId: number;
     actionId: number;
-    user_id: number;
+    userId: number;
     actionCode: string;
     actionPayload: any;
 };

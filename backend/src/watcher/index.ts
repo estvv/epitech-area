@@ -17,7 +17,7 @@ export async function startWatcher() {
         // eslint-disable-next-line no-restricted-syntax
         for (const area of areas) {
             const areaId = area.get('id') as number;
-            const user_id = area.get('user_id') as number;
+            const userId = area.get('user_id') as number;
 
             const actions = await findActionsByArea(areaId);
 
@@ -31,7 +31,7 @@ export async function startWatcher() {
 
                 if (!handler) continue;
 
-                const evt = await handler({ areaId, actionId, user_id, actionCode, actionPayload });
+                const evt = await handler({ areaId, actionId, userId, actionCode, actionPayload });
 
                 if (evt) {
                     await redis.lPush('event_queue', JSON.stringify(evt));
