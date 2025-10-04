@@ -66,11 +66,11 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
         return key;
     }
 
-    async updateKeys(serviceName: string, keyData: { api_key: string; refresh_key: string; expires_in: number }) {
-        const service = await Service.findOne({ where: { name: serviceName } });
+    async updateKeys(serviceCode: string, keyData: { api_key: string; refresh_key: string; expires_in: number }) {
+        const service = await Service.findOne({ where: { code: serviceCode } });
 
         if (!service) {
-            throw new Error(`Service '${serviceName}' not found`);
+            throw new Error(`Service '${serviceCode}' not found`);
         }
 
         let key = await Key.findOne({ where: { user_id: this.id, service_code: service.code } });
