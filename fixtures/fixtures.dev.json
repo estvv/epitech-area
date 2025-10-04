@@ -52,64 +52,11 @@
     }
   ],
   "user": [
-    {
-      "id": 1,
-      "name": "estv",
-      "email": "estevebascu38@gmail.com",
-      "password": "Test2005*"
-    }
   ],
   "area": [
-    {
-      "id": 1,
-      "user_id": 1,
-      "name": "Receive/Sending mail",
-      "description": "blabla",
-      "is_enable": true
-    },
-    {
-      "id": 2,
-      "user_id": 1,
-      "name": "Receive/Sending mail with Configuration",
-      "description": "blabla",
-      "is_enable": true
-    }
   ],
   "action": [
-    {
-      "id": 1,
-      "area_id": 1,
-      "action_code": "gmail.newMail",
-      "payload": {}
-    },
-    {
-      "id": 2,
-      "area_id": 2,
-      "action_code": "gmail.newMail",
-      "payload": {
-        "from": "area8540@gmail.com"
-      }
-    }
   ],
   "reaction": [
-    {
-      "id": 1,
-      "area_id": 1,
-      "reaction_code": "gmail.sendMail",
-      "payload": {
-        "to": "area8540@gmail.com",
-        "subject": "Test mail !",
-        "body": "Ceci est un test pour l'AREA !\nSigné par un bogoss"
-      }
-    },
-    {
-      "id": 2,
-      "area_id": 2,
-      "reaction_code": "gmail.sendMail",
-      "payload": {
-        "to": "area8540@gmail.com",
-        "body": "WOW un mail sans object ?!"
-      }
-    }
   ]
 }
