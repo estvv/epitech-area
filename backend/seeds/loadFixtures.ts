@@ -17,7 +17,7 @@ const __dirname = dirname(__filename);
 
 dotenv.config({ path: resolve(__dirname, './../../.env') });
 
-const sequelize = new Sequelize(process.env.DB_URL as string, {
+const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:5432/${process.env.DB_NAME}`, {
     logging: false
 });
 
@@ -36,7 +36,7 @@ type Fixtures = {
     action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
     reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
     user: Array<{ id: number; name: string; email: string; password: string }>;
-    area: Array<{ id: number; user_id: number; name: string; is_enable: boolean; description: string }>;
+    area: Array<{ id: number; user_id: number; name: string; is_enabled: boolean; description: string }>;
     action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
     reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
 };
@@ -93,34 +93,41 @@ async function loadUsers(rows: NonNullable<Fixtures['user']>) {
 async function loadAreas(rows: NonNullable<Fixtures['area']>) {
     for (const a of rows) {
         await Area.upsert({
+            id: a.id,
             user_id: a.user_id,
             name: a.name,
             description: a.description,
-            is_enable: a.is_enable
+            is_enabled: a.is_enabled
         } as any);
     }
     console.log('Areas loaded.');
 }
 
 async function loadActions(rows: NonNullable<Fixtures['action']>) {
-    for (const a of rows) {
-        await Action.upsert({
-            area_id: a.area_id,
-            action_code: a.action_code,
-            payload: a.payload ?? {}
-        } as any);
-    }
+    await Promise.all(
+        rows.map(a =>
+            Action.upsert({
+                id: a.id,
+                area_id: a.area_id,
+                action_code: a.action_code,
+                payload: a.payload ?? {}
+            })
+        )
+    );
     console.log('Actions loaded.');
 }
 
 async function loadReactions(rows: NonNullable<Fixtures['reaction']>) {
-    for (const r of rows) {
-        await Reaction.upsert({
-            area_id: r.area_id,
-            reaction_code: r.reaction_code,
-            payload: r.payload ?? {}
-        } as any);
-    }
+    await Promise.all(
+        rows.map(r =>
+            Reaction.upsert({
+                id: r.id,
+                area_id: r.area_id,
+                reaction_code: r.reaction_code,
+                payload: r.payload ?? {}
+            })
+        )
+    );
     console.log('Reactions loaded.');
 }
 

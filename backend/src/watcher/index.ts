@@ -1,6 +1,7 @@
 import { findActiveAreas, findActionsByArea } from './utils.js';
 import { actionHandlers } from './actions/index.js';
 import { initDb, initRedis } from '../app/connexion.js';
+import { ActionPayload } from '../types/events.js';
 
 const POLL_MS = 5000;
 
@@ -16,26 +17,29 @@ export async function startWatcher() {
 
         // eslint-disable-next-line no-restricted-syntax
         for (const area of areas) {
-            const areaId = area.get('id') as number;
-            const userId = area.get('user_id') as number;
+            const area_id = area.get('id') as number;
+            const user_id = area.get('user_id') as number;
 
-            const actions = await findActionsByArea(areaId);
+            const actions = await findActionsByArea(area_id);
 
             // eslint-disable-next-line no-restricted-syntax
             for (const act of actions) {
-                const actionId = act.get('id') as number;
-                const actionCode = act.get('action_code') as string;
-                const actionPayload = act.get('payload') as any;
+                const action_code = act.get('action_code') as string;
+                const payload = act.get('payload') as any;
 
-                const handler = actionHandlers[actionCode];
+                const handler = actionHandlers[action_code];
 
-                if (!handler) continue;
+                if (!handler) {
+                    continue;
+                }
 
-                const evt = await handler({ areaId, actionId, userId, actionCode, actionPayload });
+                const actionPayload: ActionPayload = { area_id, action_code, user_id, payload };
+
+                const evt = await handler(actionPayload);
 
                 if (evt) {
                     await redis.lPush('event_queue', JSON.stringify(evt));
-                    console.log('Watcher: pushed', evt.action_code, 'for area', areaId);
+                    console.log('Watcher: pushed', action_code, 'for area', area_id, 'With payload', payload);
                 }
             }
         }

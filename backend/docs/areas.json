@@ -108,11 +108,13 @@
             "from": { "type": "string" },
             "subject_contains": { "type": "string" },
             "body_contains": { "type": "string" },
-            "has_attachment": { "type": "boolean" }
+            "has_attachment": { "type": "boolean" },
+            "mark_as_read": { "type": "boolean", "default": true }
           },
           "required": [],
           "example": {
             "only_unread": true,
+            "mark_as_read": true,
             "from": "email@gmail.com"
           }
         },
@@ -227,7 +229,7 @@
   ],
   "reaction_catalog": [
     {
-      "code": "discord.sendMessage",
+      "code": "discord.sendMail",
       "service_code": "discord",
       "auth": "webhook",
       "description": "Send a message to a Discord channel",
@@ -367,7 +369,7 @@
       }
     },
     {
-      "code": "google.mail.sendMessage",
+      "code": "google.mail.sendMail",
       "service_code": "googleMail",
       "auth": "oauth2",
       "description": "Send a mail",
@@ -401,7 +403,7 @@
       }
     },
     {
-      "code": "microsoft.outlook.sendMessage",
+      "code": "microsoft.outlook.sendMail",
       "service_code": "microsoftOutlook",
       "auth": "oauth2",
       "description": "Send a mail",
