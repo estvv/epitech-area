@@ -4,130 +4,236 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 export default function Home() {
   return (
-    <main className="relative">
+    <main className="relative bg-white">
       {/* Nav */}
-      <header className="sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-white/60 bg-white/80 border-b">
-        <div className="container mx-auto flex items-center justify-between py-4 px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-md bg-indigo-600" />
-            <span className="font-semibold">AREA</span>
+      <header className="sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-white/80 bg-white/90 border-b border-gray-200">
+        <div className="container mx-auto flex items-center justify-between py-4 px-4 lg:px-8">
+          <Link href="/" className="flex items-center gap-3">
+            <div className="text-2xl font-bold bg-gradient-to-r from-[#573280] to-[#23022E] bg-clip-text text-transparent">
+              AREA
+            </div>
           </Link>
-          <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
-            <a href="#features" className="hover:text-foreground">Fonctionnalités</a>
-            <a href="#how" className="hover:text-foreground">Comment ça marche</a>
-            <a href="#pricing" className="hover:text-foreground">Tarifs</a>
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
+            <a href="#features" className="text-gray-600 hover:text-[#573280] transition-colors">Features</a>
+            <a href="#how" className="text-gray-600 hover:text-[#573280] transition-colors">How it works</a>
+            <a href="#pricing" className="text-gray-600 hover:text-[#573280] transition-colors">Pricing</a>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <Link href="/auth/login">
-              <Button variant="ghost">Se connecter</Button>
+              <Button variant="ghost" className="text-gray-700 hover:text-[#573280]">Sign in</Button>
             </Link>
             <Link href="/auth/register">
-              <Button>Commencer</Button>
+              <Button className="bg-[#573280] hover:bg-[#23022E] text-white">Get started</Button>
             </Link>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-indigo-50 via-white to-purple-50" />
-        <div className="container mx-auto grid md:grid-cols-2 gap-10 items-center py-20 px-4">
-          <div>
-            <span className="inline-flex items-center rounded-full border px-3 py-1 text-xs text-muted-foreground">
-              Alternative moderne à Zapier et n8n
-            </span>
-            <h1 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight">
-              Automatisez vos services en quelques clics
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#EFF8E2] via-white to-white">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(87,50,128,0.05),transparent_50%),radial-gradient(circle_at_70%_60%,rgba(173,168,182,0.08),transparent_50%)]" />
+        <div className="container mx-auto px-4 lg:px-8 pt-20 pb-24 relative">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#573280]/10 px-4 py-2 text-sm font-medium text-[#23022E] mb-6">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#573280] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#573280]"></span>
+              </span>
+              Automate everything, without complexity.
+            </div>
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-gray-900 mb-6">
+              Automate your
+              <span className="block mt-2 bg-gradient-to-r from-[#573280] via-[#23022E] to-[#573280] bg-clip-text text-transparent">
+                workflow in minutes
+              </span>
             </h1>
-            <p className="mt-4 text-muted-foreground max-w-xl">
-              Connectez vos applications préférées, créez des scénarios puissants et laissez AREA exécuter les tâches répétitives pour vous.
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-10">
+              Connect your favorite apps and services. Build powerful automations without code. Let AREA handle the repetitive tasks.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-4 mb-12">
               <Link href="/auth/register">
-                <Button size="lg">Créer un compte gratuit</Button>
+                <Button size="lg" className="bg-[#573280] hover:bg-[#23022E] text-white h-12 px-8 text-base">
+                  Start for free →
+                </Button>
               </Link>
               <a href="#how">
-                <Button size="lg" variant="outline">Voir comment ça marche</Button>
+                <Button size="lg" variant="outline" className="h-12 px-8 text-base border-gray-300 hover:border-[#573280] hover:text-[#573280]">
+                  See how it works
+                </Button>
               </a>
             </div>
-            <div className="mt-6 flex items-center gap-6 text-sm text-muted-foreground">
-              <div className="flex -space-x-2">
-                <div className="h-8 w-8 rounded-full bg-indigo-200" />
-                <div className="h-8 w-8 rounded-full bg-purple-200" />
-                <div className="h-8 w-8 rounded-full bg-pink-200" />
+            <div className="flex items-center justify-center gap-8 text-sm text-gray-500">
+              <div className="flex items-center gap-2">
+                <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                No credit card required
               </div>
-              <span>Déjà des équipes qui automatisent avec AREA</span>
+              <div className="flex items-center gap-2">
+                <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                Free forever plan
+              </div>
             </div>
           </div>
-          <div className="relative">
-            <div className="absolute -inset-6 bg-gradient-to-tr from-indigo-200/50 to-purple-200/50 blur-2xl rounded-3xl" />
-            <Card className="relative">
-              <CardHeader>
-                <CardTitle>Workflow visuel</CardTitle>
-                <CardDescription>Exemple de scénario: Gmail → Slack → Notion</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-3 items-center gap-4">
-                  <div className="rounded-lg border p-4 text-center">
-                    <div className="h-10 w-10 mx-auto rounded-md bg-red-500/80" />
-                    <p className="mt-2 text-sm">Gmail: Nouveau email</p>
+
+          {/* Workflow Visual */}
+          <div className="max-w-5xl mx-auto mt-16">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#573280]/20 via-[#ADA8B6]/20 to-[#573280]/20 blur-3xl" />
+              <div className="relative bg-white rounded-2xl shadow-2xl border border-gray-200 p-8">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
+                    <div className="flex gap-1.5">
+                      <div className="w-3 h-3 rounded-full bg-red-500" />
+                      <div className="w-3 h-3 rounded-full bg-yellow-500" />
+                      <div className="w-3 h-3 rounded-full bg-green-500" />
+                    </div>
+                    <span className="ml-4 text-sm font-medium text-gray-600">Workflow: Email to Slack</span>
                   </div>
-                  <div className="text-center text-2xl">→</div>
-                  <div className="rounded-lg border p-4 text-center">
-                    <div className="h-10 w-10 mx-auto rounded-md bg-indigo-500/80" />
-                    <p className="mt-2 text-sm">Slack: Envoyer un message</p>
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                    Active
                   </div>
                 </div>
-                <div className="mt-4 grid grid-cols-3 items-center gap-4 opacity-90">
-                  <div className="col-span-3 text-center text-muted-foreground text-xs">+ Sauvegarde dans Notion</div>
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
+                  <Card className="border-2 border-[#573280]/20 hover:border-[#573280] transition-all hover:shadow-lg">
+                    <CardContent className="p-6 text-center">
+                      <div className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center text-white text-2xl mb-3">
+                        ✉️
+                      </div>
+                      <p className="text-sm font-semibold text-gray-900">Gmail</p>
+                      <p className="text-xs text-gray-500 mt-1">New email</p>
+                    </CardContent>
+                  </Card>
+                  <div className="hidden md:flex justify-center">
+                    <svg className="w-8 h-8 text-[#573280]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </div>
+                  <Card className="border-2 border-[#573280]/20 hover:border-[#573280] transition-all hover:shadow-lg">
+                    <CardContent className="p-6 text-center">
+                      <div className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-[#573280] to-[#23022E] flex items-center justify-center text-white text-2xl mb-3">
+                        💬
+                      </div>
+                      <p className="text-sm font-semibold text-gray-900">Slack</p>
+                      <p className="text-xs text-gray-500 mt-1">Send message</p>
+                    </CardContent>
+                  </Card>
+                  <div className="hidden md:flex justify-center">
+                    <svg className="w-8 h-8 text-[#573280]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </div>
+                  <Card className="border-2 border-[#573280]/20 hover:border-[#573280] transition-all hover:shadow-lg">
+                    <CardContent className="p-6 text-center">
+                      <div className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-white text-2xl mb-3">
+                        📝
+                      </div>
+                      <p className="text-sm font-semibold text-gray-900">Notion</p>
+                      <p className="text-xs text-gray-500 mt-1">Create page</p>
+                    </CardContent>
+                  </Card>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* How it works */}
-      <section id="how" className="container mx-auto py-16 px-4">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold">Comment ça marche</h2>
-          <p className="mt-2 text-muted-foreground">Créez des automatisations en 3 étapes simples.</p>
-        </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {[
-            { title: 'Choisissez un déclencheur', desc: 'Nouveau mail, nouveau fichier, nouvel événement…' },
-            { title: 'Ajoutez des actions', desc: 'Envoyer un message, créer une tâche, déplacer un fichier…' },
-            { title: 'Activez et laissez tourner', desc: 'AREA surveille et exécute en continu.' },
-          ].map((step, i) => (
-            <Card key={i}>
-              <CardHeader>
-                <div className="h-10 w-10 rounded-md bg-indigo-600 text-white grid place-items-center font-semibold">{i + 1}</div>
-                <CardTitle className="mt-2 text-xl">{step.title}</CardTitle>
-                <CardDescription>{step.desc}</CardDescription>
-              </CardHeader>
-            </Card>
-          ))}
+      <section id="how" className="py-24 bg-gray-50">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900">How it works</h2>
+            <p className="mt-4 text-lg text-gray-600">Build powerful automations in 3 simple steps</p>
+          </div>
+          <div className="grid gap-8 md:grid-cols-3 max-w-6xl mx-auto">
+            {[
+              {
+                title: 'Choose a trigger',
+                desc: 'Select from hundreds of apps and events that start your workflow',
+                icon: '🎯',
+                color: 'from-[#573280] to-[#23022E]'
+              },
+              {
+                title: 'Add actions',
+                desc: 'Build your automation flow with drag-and-drop simplicity',
+                icon: '⚡',
+                color: 'from-[#ADA8B6] to-[#573280]'
+              },
+              {
+                title: 'Activate & relax',
+                desc: 'Let AREA monitor and execute your workflows 24/7',
+                icon: '🚀',
+                color: 'from-[#23022E] to-[#573280]'
+              },
+            ].map((step, i) => (
+              <div key={i} className="relative group">
+                <div className={`absolute inset-0 bg-gradient-to-br ${step.color} opacity-5 group-hover:opacity-10 transition-opacity rounded-2xl`} />
+                <Card className="relative border-2 border-gray-200 hover:border-[#573280] transition-all hover:shadow-xl">
+                  <CardHeader className="p-8">
+                    <div className={`h-16 w-16 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center text-3xl mb-4`}>
+                      {step.icon}
+                    </div>
+                    <div className="flex items-center gap-3 mb-2">
+                      <span className="text-sm font-bold text-[#573280]">Step {i + 1}</span>
+                    </div>
+                    <CardTitle className="text-2xl mb-3">{step.title}</CardTitle>
+                    <CardDescription className="text-base">{step.desc}</CardDescription>
+                  </CardHeader>
+                </Card>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Features */}
-      <section id="features" className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto">
-            <h2 className="text-3xl font-bold">Pensé pour la productivité</h2>
-            <p className="mt-2 text-muted-foreground">Rapide, simple et fiable pour vos flux critiques.</p>
+      <section id="features" className="py-24 bg-white">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <h2 className="text-4xl font-bold text-gray-900">Built for productivity</h2>
+            <p className="mt-4 text-lg text-gray-600">Fast, simple, and reliable for your critical workflows</p>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="grid gap-8 md:grid-cols-3 max-w-6xl mx-auto">
             {[
-              { t: 'Rapidité', d: 'Exécutions temps réel et files de traitement optimisées.' },
-              { t: 'Simplicité', d: 'Interface claire, modèles prêts à l’emploi et éditeur visuel.' },
-              { t: 'Fiabilité', d: 'Reprises automatiques, logs détaillés et alertes.' },
+              {
+                t: 'Lightning fast',
+                d: 'Real-time execution with optimized processing queues. Your automations run instantly.',
+                icon: (
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                )
+              },
+              {
+                t: 'Simple & intuitive',
+                d: 'Clean interface, ready-to-use templates, and visual editor. No coding required.',
+                icon: (
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+                  </svg>
+                )
+              },
+              {
+                t: 'Rock solid',
+                d: 'Automatic retries, detailed logs, and instant alerts. Your workflows never miss a beat.',
+                icon: (
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                )
+              },
             ].map((f, i) => (
-              <Card key={i}>
-                <CardHeader>
-                  <div className="h-10 w-10 rounded-md bg-indigo-100 text-indigo-700 grid place-items-center font-semibold">{i === 0 ? '⚡' : i === 1 ? '✨' : '✅'}</div>
-                  <CardTitle className="mt-2 text-xl">{f.t}</CardTitle>
-                  <CardDescription>{f.d}</CardDescription>
+              <Card key={i} className="border-2 border-gray-200 hover:border-[#573280] transition-all hover:shadow-xl group">
+                <CardHeader className="p-8">
+                  <div className="h-14 w-14 rounded-xl bg-[#573280]/10 group-hover:bg-[#573280] text-[#573280] group-hover:text-white flex items-center justify-center mb-4 transition-all">
+                    {f.icon}
+                  </div>
+                  <CardTitle className="text-2xl mb-3">{f.t}</CardTitle>
+                  <CardDescription className="text-base leading-relaxed">{f.d}</CardDescription>
                 </CardHeader>
               </Card>
             ))}
@@ -135,34 +241,67 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Logos */}
-      <section className="container mx-auto py-10 px-4">
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-6 items-center opacity-70">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-10 bg-muted rounded" />
-          ))}
+      {/* Integrations */}
+      <section className="py-16 bg-gray-50">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="text-center mb-10">
+            <p className="text-sm font-semibold text-[#573280] uppercase tracking-wide">Integrations</p>
+            <h3 className="mt-2 text-2xl font-bold text-gray-900">Connect with your favorite tools</h3>
+          </div>
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-6 items-center max-w-4xl mx-auto">
+            {['Gmail', 'Slack', 'Notion', 'Spotify', 'GitHub', 'Discord'].map((name, i) => (
+              <div key={i} className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow border border-gray-200 flex items-center justify-center">
+                <span className="text-sm font-medium text-gray-700">{name}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Testimonials */}
-      <section id="testimonials" className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto">
-            <h2 className="text-3xl font-bold">Ils gagnent des heures chaque semaine</h2>
-            <p className="mt-2 text-muted-foreground">AREA alimente les automatisations d’équipes ambitieuses.</p>
+      <section className="py-24 bg-white">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <h2 className="text-4xl font-bold text-gray-900">Loved by teams worldwide</h2>
+            <p className="mt-4 text-lg text-gray-600">Join thousands of teams saving hours every week with AREA</p>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {[1, 2].map((i) => (
-              <Card key={i}>
-                <CardHeader>
-                  <CardTitle className="text-lg">« AREA a simplifié nos opérations »</CardTitle>
-                  <CardDescription>Nous avons remplacé des scripts fragiles par des scénarios robustes.</CardDescription>
+          <div className="grid gap-8 md:grid-cols-2 max-w-5xl mx-auto">
+            {[
+              {
+                quote: "AREA transformed how we handle customer onboarding. What used to take hours now happens automatically.",
+                author: "Sarah Chen",
+                role: "Head of Operations",
+                company: "TechStart",
+                avatar: "bg-gradient-to-br from-[#573280] to-[#23022E]"
+              },
+              {
+                quote: "We replaced dozens of fragile scripts with robust AREA workflows. Our team can finally focus on what matters.",
+                author: "Marcus Rodriguez",
+                role: "Engineering Lead",
+                company: "DataFlow",
+                avatar: "bg-gradient-to-br from-[#ADA8B6] to-[#573280]"
+              }
+            ].map((testimonial, i) => (
+              <Card key={i} className="border-2 border-gray-200 hover:border-[#573280] transition-all">
+                <CardHeader className="p-8">
+                  <div className="flex gap-1 mb-4">
+                    {[...Array(5)].map((_, i) => (
+                      <svg key={i} className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    ))}
+                  </div>
+                  <CardDescription className="text-base text-gray-700 leading-relaxed mb-6">
+                    "{testimonial.quote}"
+                  </CardDescription>
                 </CardHeader>
-                <CardContent className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <div className="h-10 w-10 rounded-full bg-indigo-200" />
-                  <div>
-                    <div className="text-foreground">Alex, Ops @ Startup</div>
-                    <div>+10h économisées par semaine</div>
+                <CardContent className="px-8 pb-8">
+                  <div className="flex items-center gap-4">
+                    <div className={`h-12 w-12 rounded-full ${testimonial.avatar}`} />
+                    <div>
+                      <div className="font-semibold text-gray-900">{testimonial.author}</div>
+                      <div className="text-sm text-gray-600">{testimonial.role} @ {testimonial.company}</div>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -172,66 +311,145 @@ export default function Home() {
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="py-16 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto">
-            <h2 className="text-3xl font-bold">Tarifs simples</h2>
-            <p className="mt-2 text-muted-foreground">Commencez gratuitement, évoluez selon vos besoins.</p>
+      <section id="pricing" className="py-24 bg-gray-50">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <h2 className="text-4xl font-bold text-gray-900">Simple, transparent pricing</h2>
+            <p className="mt-4 text-lg text-gray-600">Start free, scale as you grow. No hidden fees.</p>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="grid gap-8 md:grid-cols-3 max-w-6xl mx-auto">
             {[
-              { name: 'Starter', price: 'Gratuit', cta: 'Créer un compte' },
-              { name: 'Pro', price: '29€ / mois', cta: 'Essai 14 jours' },
-              { name: 'Business', price: '49€ / mois', cta: 'Nous contacter' },
-            ].map((p, i) => (
-              <Card key={i} className={i === 1 ? 'border-indigo-300 ring-1 ring-indigo-200' : ''}>
-                <CardHeader>
-                  <CardTitle className="text-xl flex items-baseline justify-between">
-                    <span>{p.name}</span>
-                    <span className="text-lg font-normal text-muted-foreground">{p.price}</span>
-                  </CardTitle>
-                  <CardDescription>Tout le nécessaire pour {p.name.toLowerCase()}.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    <li>• Scénarios illimités</li>
-                    <li>• Connecteurs populaires</li>
-                    <li>• Logs & reprises</li>
-                  </ul>
-                  <div className="mt-6">
-                    <Link href={i === 2 ? '/auth/register' : '/auth/register'}>
-                      <Button className="w-full">{p.cta}</Button>
-                    </Link>
+              {
+                name: 'Starter',
+                price: 'Free',
+                period: 'forever',
+                cta: 'Get started',
+                features: ['100 tasks/month', 'Core integrations', 'Basic support', 'Community access']
+              },
+              {
+                name: 'Pro',
+                price: '$29',
+                period: 'per month',
+                cta: 'Start 14-day trial',
+                popular: true,
+                features: ['10,000 tasks/month', 'All integrations', 'Priority support', 'Advanced features', 'Team collaboration']
+              },
+              {
+                name: 'Enterprise',
+                price: 'Custom',
+                period: 'contact us',
+                cta: 'Contact sales',
+                features: ['Unlimited tasks', 'Dedicated support', 'SLA guarantee', 'Custom integrations', 'Advanced security']
+              },
+            ].map((plan, i) => (
+              <div key={i} className="relative">
+                {plan.popular && (
+                  <div className="absolute -top-4 left-0 right-0 flex justify-center">
+                    <span className="bg-gradient-to-r from-[#573280] to-[#23022E] text-white text-xs font-bold px-4 py-1 rounded-full">
+                      MOST POPULAR
+                    </span>
                   </div>
-                </CardContent>
-              </Card>
+                )}
+                <Card className={`h-full ${plan.popular ? 'border-[#573280] border-2 shadow-xl' : 'border-2 border-gray-200'}`}>
+                  <CardHeader className="p-8">
+                    <CardTitle className="text-2xl mb-2">{plan.name}</CardTitle>
+                    <div className="mb-6">
+                      <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
+                      <span className="text-gray-600 ml-2">/ {plan.period}</span>
+                    </div>
+                    <Link href="/auth/register">
+                      <Button
+                        className={`w-full h-12 ${plan.popular ? 'bg-[#573280] hover:bg-[#23022E]' : ''}`}
+                        variant={plan.popular ? 'default' : 'outline'}
+                      >
+                        {plan.cta}
+                      </Button>
+                    </Link>
+                  </CardHeader>
+                  <CardContent className="px-8 pb-8">
+                    <ul className="space-y-3">
+                      {plan.features.map((feature, j) => (
+                        <li key={j} className="flex items-start gap-3">
+                          <svg className="w-5 h-5 text-[#573280] mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                          </svg>
+                          <span className="text-gray-700">{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* Final CTA */}
-      <section className="container mx-auto px-4 py-16 text-center">
-        <h3 className="text-2xl md:text-3xl font-semibold">Prêt à supercharger vos workflows ?</h3>
-        <p className="mt-2 text-muted-foreground">Créez votre premier scénario en moins de 2 minutes.</p>
-        <div className="mt-6">
-          <Link href="/auth/register">
-            <Button size="lg">Commencer gratuitement</Button>
-          </Link>
+      <section className="py-24 bg-gradient-to-br from-[#573280] to-[#23022E] text-white">
+        <div className="container mx-auto px-4 lg:px-8 text-center">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6">Ready to automate your workflow?</h2>
+          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-10">
+            Join thousands of teams using AREA to save time and boost productivity
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link href="/auth/register">
+              <Button size="lg" className="bg-white text-[#573280] hover:bg-gray-100 h-14 px-10 text-lg">
+                Start free today →
+              </Button>
+            </Link>
+            <a href="#how">
+              <Button size="lg" variant="outline" className="h-14 px-10 text-lg border-2 border-white text-white hover:bg-white/10">
+                See how it works
+              </Button>
+            </a>
+          </div>
+          <p className="mt-6 text-white/70 text-sm">No credit card required • Free forever plan available</p>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t">
-        <div className="container mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded bg-indigo-600" />
-            <span>AREA © {new Date().getFullYear()}</span>
+      <footer className="bg-gray-900 text-gray-400 py-12">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="grid md:grid-cols-4 gap-8 mb-8">
+            <div>
+              <div className="text-xl font-bold text-white mb-4">AREA</div>
+              <p className="text-sm">Automate your workflow with the modern alternative to Zapier & n8n</p>
+            </div>
+            <div>
+              <h4 className="font-semibold text-white mb-4">Product</h4>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#features" className="hover:text-white transition-colors">Features</a></li>
+                <li><a href="#how" className="hover:text-white transition-colors">How it works</a></li>
+                <li><a href="#pricing" className="hover:text-white transition-colors">Pricing</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Integrations</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-white mb-4">Company</h4>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#" className="hover:text-white transition-colors">About</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Careers</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Contact</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-white mb-4">Legal</h4>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#" className="hover:text-white transition-colors">Privacy</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Terms</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Security</a></li>
+              </ul>
+            </div>
           </div>
-          <div className="flex gap-4">
-            <a href="#features">Fonctionnalités</a>
-            <a href="#pricing">Tarifs</a>
-            <Link href="/auth/login">Se connecter</Link>
+          <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
+            <p>© {new Date().getFullYear()} AREA. All rights reserved.</p>
+            <div className="flex gap-6">
+              <a href="#" className="hover:text-white transition-colors">Twitter</a>
+              <a href="#" className="hover:text-white transition-colors">GitHub</a>
+              <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
+            </div>
           </div>
         </div>
       </footer>
