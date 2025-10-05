@@ -1,12 +1,10 @@
 import popEvent from './queue.js';
 import { findReactionsByArea, getReactionSchema } from './utils.js';
 import validatePayload from './validate.js';
-import { reactionsRegistry } from './reactions/index.js';
-import type { ActionEvent } from '../types/events.js';
+import { reactionHandlers } from './reactions/index.js';
+import type { ActionResult, ReactionPayload } from '../types/events.js';
 import { initDb, initRedis } from '../app/connexion.js';
-import { isReactionEvent } from '../types/events.js';
-
-const POLL_IDLE_MS = 500;
+import Area from '../models/area.js';
 
 export async function runWorker() {
     await initDb();
@@ -19,70 +17,55 @@ export async function runWorker() {
         const eventStr = await popEvent(redis);
 
         if (!eventStr) {
-            await new Promise<void>(resolve => {
-                setTimeout(resolve, POLL_IDLE_MS);
-            });
             continue;
         }
 
-        console.log('Got event: ', eventStr);
+        console.log('Got event:', JSON.parse(eventStr));
 
-        let evt: ActionEvent;
+        let evt: ActionResult;
 
         try {
             evt = JSON.parse(eventStr);
         } catch {
-            console.warn('invalid JSON, skipping');
+            console.warn('Invalid JSON, skipping');
             continue;
         }
 
-        const reaction = await findReactionsByArea(evt.areaId);
-        const reactionCode = reaction?.get('reaction_code') as string;
-        const reactionPayload = reaction?.get('payload') as any;
-        const handler = reactionsRegistry[reactionCode];
+        const reaction = await findReactionsByArea(evt.area_id);
+        if (!reaction) {
+            console.warn('No reaction found for area', evt.area_id);
+            continue;
+        }
+
+        const reaction_code = reaction.get('reaction_code') as string;
+        const payload = reaction.get('payload') as any;
+        const handler = reactionHandlers[reaction_code];
 
         if (!handler) {
-            console.warn('unknown reaction code:', reactionCode);
+            console.warn('Unknown reaction code:', reaction_code);
             continue;
         }
 
-        if (isReactionEvent(evt)) {
-            const evtPayload = {
-                to: evt.payload.to,
-                subject: evt.payload.subject,
-                body: evt.payload.body
-            };
+        const schema = await getReactionSchema(reaction_code);
+        const { ok, errors } = validatePayload(schema, payload);
 
-            const schema = await getReactionSchema(reactionCode);
-            const { ok, errors } = validatePayload(schema, evtPayload);
-
-            if (!ok) {
-                console.warn('payload invalid for', reactionCode, errors);
-                continue;
-            }
-
-            console.log('Executing Reaction with payload from a test');
-
-            await handler(evtPayload);
-        } else {
-            const evtPayload = {
-                to: reactionPayload.to,
-                subject: reactionPayload.subject,
-                body: reactionPayload.body
-            };
-
-            const schema = await getReactionSchema(reactionCode);
-            const { ok, errors } = validatePayload(schema, evtPayload);
-
-            if (!ok) {
-                console.warn('payload invalid for', reactionCode, errors);
-                continue;
-            }
-
-            console.log('Executing Reaction with payload from the DB');
-
-            await handler(evtPayload);
+        if (!ok) {
+            console.warn('Payload invalid for', reaction_code, errors);
+            continue;
         }
+
+        const area = await Area.findByPk(evt.area_id);
+        if (!area) {
+            console.warn('Area not found for id', evt.area_id);
+            continue;
+        }
+
+        console.log('Executing reaction', reaction_code, 'for area', evt.area_id);
+        console.log('Payload:', payload);
+
+        const reactionPayload: ReactionPayload = { area_id: evt.area_id, reaction_code, user_id: area.user_id, payload };
+
+        await handler(reactionPayload);
     }
 }
 
