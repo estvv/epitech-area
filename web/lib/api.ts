@@ -19,6 +19,14 @@ export interface AuthResponse {
   token?: string;
 }
 
+export interface UserProfile {
+  id: number;
+  name: string;
+  email: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface ApiError {
   error: string;
 }
@@ -125,5 +133,56 @@ export class AuthUtils {
 
   static isAuthenticated(): boolean {
     return this.getToken() !== null;
+  }
+
+}
+
+// Client API pour les utilisateurs
+export class UserApi {
+  private static baseUrl = `${API_BASE_URL}/api/users`;
+
+  private static async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    const url = `${this.baseUrl}${endpoint}`;
+
+    const config: RequestInit = {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+      credentials: 'include', // Important pour envoyer les cookies
+      ...options,
+    };
+
+    try {
+      const response = await fetch(url, config);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new ApiException(
+          response.status,
+          data.error || 'Une erreur est survenue',
+          data
+        );
+      }
+
+      return data;
+    } catch (error) {
+      if (error instanceof ApiException) {
+        throw error;
+      }
+
+      throw new ApiException(
+        0,
+        'Erreur de connexion au serveur. Vérifiez votre connexion internet.',
+        error
+      );
+    }
+  }
+
+  static async getCurrentUser(): Promise<UserProfile> {
+    return this.request<UserProfile>('/me');
   }
 }

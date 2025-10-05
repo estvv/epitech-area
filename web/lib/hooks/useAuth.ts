@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react';
-import { AuthApi, AuthUtils, ApiException, LoginRequest, RegisterRequest } from '../api';
+import { useState, useEffect, useCallback } from 'react';
+import { AuthApi, AuthUtils, UserApi, ApiException, LoginRequest, RegisterRequest, UserProfile } from '../api';
 
 export interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
-  user: { id: number } | null;
+  user: UserProfile | null;
   error: string | null;
 }
 
@@ -15,6 +15,7 @@ export interface AuthActions {
   register: (userData: RegisterRequest) => Promise<boolean>;
   logout: () => Promise<void>;
   clearError: () => void;
+  fetchUser: () => Promise<void>;
 }
 
 export function useAuth(): AuthState & AuthActions {
@@ -25,15 +26,41 @@ export function useAuth(): AuthState & AuthActions {
     error: null,
   });
 
+  // Récupérer les informations de l'utilisateur
+  const fetchUser = useCallback(async (): Promise<void> => {
+    try {
+      const user = await UserApi.getCurrentUser();
+      setState(prev => ({
+        ...prev,
+        user,
+        isAuthenticated: true,
+        isLoading: false,
+      }));
+    } catch (error) {
+      // Si l'erreur est 401, le token est invalide
+      AuthUtils.removeToken();
+      setState(prev => ({
+        ...prev,
+        isAuthenticated: false,
+        user: null,
+        isLoading: false,
+      }));
+    }
+  }, []);
+
   // Vérifier l'authentification au chargement
   useEffect(() => {
     const token = AuthUtils.getToken();
-    setState(prev => ({
-      ...prev,
-      isAuthenticated: !!token,
-      isLoading: false,
-    }));
-  }, []);
+    if (token) {
+      fetchUser();
+    } else {
+      setState(prev => ({
+        ...prev,
+        isAuthenticated: false,
+        isLoading: false,
+      }));
+    }
+  }, [fetchUser]);
 
   const login = async (credentials: LoginRequest): Promise<boolean> => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
@@ -46,13 +73,8 @@ export function useAuth(): AuthState & AuthActions {
         AuthUtils.saveToken(response.token);
       }
 
-      setState(prev => ({
-        ...prev,
-        isAuthenticated: true,
-        user: { id: response.user_id },
-        isLoading: false,
-        error: null,
-      }));
+      // Récupérer les informations complètes de l'utilisateur
+      await fetchUser();
 
       return true;
     } catch (error) {
@@ -83,13 +105,8 @@ export function useAuth(): AuthState & AuthActions {
         AuthUtils.saveToken(response.token);
       }
 
-      setState(prev => ({
-        ...prev,
-        isAuthenticated: true,
-        user: { id: response.user_id },
-        isLoading: false,
-        error: null,
-      }));
+      // Récupérer les informations complètes de l'utilisateur
+      await fetchUser();
 
       return true;
     } catch (error) {
@@ -138,5 +155,6 @@ export function useAuth(): AuthState & AuthActions {
     register,
     logout,
     clearError,
+    fetchUser,
   };
 }

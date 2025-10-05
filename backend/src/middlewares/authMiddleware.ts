@@ -1,8 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET as string;
-
 interface AuthRequest extends Request {
     user?: any;
 }
@@ -24,6 +22,13 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
 
     if (!authcookie) {
         return res.status(401).json({ message: 'Access denied. No token provided.' });
+    }
+
+    const JWT_SECRET = process.env.JWT_SECRET;
+
+    if (!JWT_SECRET) {
+        console.error('JWT_SECRET is not defined in environment variables');
+        return res.status(500).json({ message: 'Server configuration error.' });
     }
 
     try {

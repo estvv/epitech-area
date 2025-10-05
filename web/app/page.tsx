@@ -1,14 +1,42 @@
+'use client'
+
 import Link from 'next/link'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { useAuth } from '@/lib/hooks/useAuth'
 
 export default function Home() {
+  const { isAuthenticated, user, logout } = useAuth()
+  const router = useRouter()
+
+  const handleLogout = async () => {
+    await logout()
+    router.push('/')
+  }
+
   return (
     <main className="relative bg-white">
       {/* Nav */}
       <header className="sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-white/80 bg-white/90 border-b border-gray-200">
         <div className="container mx-auto flex items-center justify-between py-4 px-4 lg:px-8">
           <Link href="/" className="flex items-center gap-3">
+            <Image
+              src="/Logo AREA.svg"
+              alt="AREA Logo"
+              width={40}
+              height={40}
+              className="h-10 w-10"
+            />
             <div className="text-2xl font-bold bg-gradient-to-r from-[#573280] to-[#23022E] bg-clip-text text-transparent">
               AREA
             </div>
@@ -19,12 +47,39 @@ export default function Home() {
             <a href="#pricing" className="text-gray-600 hover:text-[#573280] transition-colors">Pricing</a>
           </nav>
           <div className="flex items-center gap-3">
-            <Link href="/auth/login">
-              <Button variant="ghost" className="text-gray-700 hover:text-[#573280]">Sign in</Button>
-            </Link>
-            <Link href="/auth/register">
-              <Button className="bg-[#573280] hover:bg-[#23022E] text-white">Get started</Button>
-            </Link>
+            {isAuthenticated && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="flex items-center gap-2">
+                    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#573280] to-[#23022E] flex items-center justify-center text-white font-medium">
+                      {user.name.charAt(0).toUpperCase()}
+                    </div>
+                    <span className="hidden md:inline text-gray-700">{user.name}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{user.name}</p>
+                      <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600 cursor-pointer">
+                    Déconnexion
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Link href="/auth/login">
+                  <Button variant="ghost" className="text-gray-700 hover:text-[#573280]">Sign in</Button>
+                </Link>
+                <Link href="/auth/register">
+                  <Button className="bg-[#573280] hover:bg-[#23022E] text-white">Get started</Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -413,7 +468,16 @@ export default function Home() {
         <div className="container mx-auto px-4 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
-              <div className="text-xl font-bold text-white mb-4">AREA</div>
+              <div className="flex items-center gap-2 mb-4">
+                <Image
+                  src="/Logo AREA.svg"
+                  alt="AREA Logo"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 brightness-0 invert"
+                />
+                <span className="text-xl font-bold text-white">AREA</span>
+              </div>
               <p className="text-sm">Automate your workflow with the modern alternative to Zapier & n8n</p>
             </div>
             <div>

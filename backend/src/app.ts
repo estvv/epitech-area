@@ -1,4 +1,3 @@
-import dotenv from 'dotenv';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -11,8 +10,6 @@ import reactionRoutes from './routes/reactionRoutes.js';
 import areaRoutes from './routes/areaRoutes.js';
 import { connectRedis } from './client.js';
 import passport from './config/passport.js';
-
-dotenv.config();
 
 const app = express();
 

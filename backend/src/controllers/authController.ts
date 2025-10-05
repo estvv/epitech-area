@@ -32,7 +32,7 @@ export const userRegister = async (req: Request, res: Response) => {
             sameSite: 'lax',
             secure: process.env.NODE_ENV === 'production'
         });
-        res.status(201).json({ message: 'User registered successfully.', user_id: newUser.id });
+        res.status(201).json({ message: 'User registered successfully.', user_id: newUser.id, token });
     } catch (error) {
         console.error('Internal server error: ', error);
         res.status(500).json({ error: 'Internal server error.' });

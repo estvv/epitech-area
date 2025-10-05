@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -42,6 +43,15 @@ export default function LoginPage() {
     <div className="container mx-auto flex items-center justify-center min-h-screen p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <Image
+              src="/Logo AREA.svg"
+              alt="AREA Logo"
+              width={64}
+              height={64}
+              className="h-16 w-16"
+            />
+          </div>
           <CardTitle className="text-2xl font-bold">Connexion</CardTitle>
           <CardDescription>
             Connectez-vous à votre compte AREA
