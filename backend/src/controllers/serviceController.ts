@@ -52,7 +52,7 @@ export const serviceRefreshToken = async (req: any, res: any) => {
         return res.status(404).json({ error: `Service '${code}' not found` });
     }
     try {
-        // await service.refreshToken(req, res);
+        await service.refreshToken(req, res);
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }
