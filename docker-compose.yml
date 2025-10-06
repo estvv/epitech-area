@@ -92,6 +92,9 @@ services:
     environment:
       - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
       - REDIS_URL=redis://${REDIS_HOST}:6379
+      - GOOGLE_CLIENT_ID
+      - GOOGLE_CLIENT_SECRET
+      - GOOGLE_CALLBACK_URL
     command: >
       npx tsx src/worker/index.ts
 
@@ -108,6 +111,9 @@ services:
     environment:
       - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
       - REDIS_URL=redis://${REDIS_HOST}:6379
+      - GOOGLE_CLIENT_ID
+      - GOOGLE_CLIENT_SECRET
+      - GOOGLE_CALLBACK_URL
     command: >
       npx tsx src/watcher/index.ts
 
