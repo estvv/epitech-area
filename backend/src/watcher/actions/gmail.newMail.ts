@@ -2,8 +2,8 @@ import axios from 'axios';
 import type { ActionPayload } from '../../types/actions.js';
 import User from '../../models/user.js';
 import Key from '../../models/key.js';
-import refreshGoogleAccessToken from '../../utils/googleRefresh.js'
-import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '../../types/services.js'
+import refreshGoogleAccessToken from '../../utils/googleRefresh.js';
+import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '../../types/services.js';
 
 const seenCache = new Set<string>();
 

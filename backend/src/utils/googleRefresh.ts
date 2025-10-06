@@ -16,7 +16,7 @@ export async function refreshGoogleAccessToken(userId: number): Promise<string> 
     }
 
     if (!user.google_id) {
-        throw new Error('The user doesn\'t have a google id');
+        throw new Error("The user doesn't have a google id");
     }
 
     const now = Date.now();

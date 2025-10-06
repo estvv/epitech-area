@@ -16,7 +16,7 @@ export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O
 
         return { ...payload, result };
     };
-};
+}
 
 export const actionHandlers: Record<string, ActionFunc<any, any>> = {
     'gmail.newMail': createHandler(gmailNewMail)
