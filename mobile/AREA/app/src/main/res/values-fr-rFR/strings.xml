@@ -30,4 +30,7 @@
     <string name="auth_continue_with">Ou continuer avec</string>
     <string name="auth_oauth_google">Se connecter avec Google</string>
     <string name="auth_oauth_github">Se connecter avec GitHub</string>
+    <string name="auth_password_mismatch">Les mots de passe ne correspondent pas</string>
+
+    <string name="unknown_error">Erreur inconnue</string>
 </resources>

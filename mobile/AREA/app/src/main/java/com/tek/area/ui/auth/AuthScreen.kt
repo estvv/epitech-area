@@ -40,6 +40,21 @@ fun AuthScreen(
     var password by rememberSaveable { mutableStateOf("") }
     var confirmPassword by rememberSaveable { mutableStateOf("") }
 
+    val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\$")
+    val arePasswordMatching by remember(password, confirmPassword) {
+        derivedStateOf { password == confirmPassword && confirmPassword.isNotEmpty() }
+    }
+    val isRegisterFormValid by remember {
+        derivedStateOf {
+            emailRegex.matches(email) && arePasswordMatching && name.isNotEmpty() && password.isNotEmpty()
+        }
+    }
+    val isLoginFormValid by remember {
+        derivedStateOf {
+            emailRegex.matches(email) && password.isNotEmpty()
+        }
+    }
+
     val focusManager = LocalFocusManager.current
 
     Column(
@@ -137,7 +152,8 @@ fun AuthScreen(
                             imeAction = ImeAction.Next,
                             keyboardType = KeyboardType.Email
                         ),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        isError = if (isLogin) false else (!emailRegex.matches(email) && email.isNotEmpty()),
                     )
                     Spacer(Modifier.height(8.dp))
 
@@ -178,8 +194,18 @@ fun AuthScreen(
                                 imeAction = ImeAction.Done,
                                 keyboardType = KeyboardType.Password
                             ),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            isError = !arePasswordMatching,
+                            supportingText = {
+                                if (arePasswordMatching) {
+                                    Text("")
+                                } else {
+                                    Text(stringResource(R.string.auth_password_mismatch))
+                                }
+                            }
                         )
+                    } else {
+                        Spacer(Modifier.height(8.dp))
                     }
 
                     Column (modifier=Modifier.fillMaxWidth()) {
@@ -219,7 +245,8 @@ fun AuthScreen(
                                 // onRegister(email, password, name)
                             }
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = if (isLogin) isLoginFormValid else isRegisterFormValid
                     ) {
                         Text(if (isLogin)
                             stringResource(R.string.auth_sign_in)
