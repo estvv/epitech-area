@@ -5,8 +5,6 @@ export type ActionFunc<P = any, O = any> = (payload: ActionPayload<P>) => Promis
 
 export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O | null>): ActionFunc<P, O> {
     return async (payload: ActionPayload<P>) => {
-        console.log(payload);
-
         const result = await fn(payload);
 
         if (!result) {
