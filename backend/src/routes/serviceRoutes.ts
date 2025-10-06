@@ -14,7 +14,7 @@ import {
 const router = express.Router();
 
 // Services
-router.get('/', getServices);
+router.get('/', authenticateToken, getServices);
 router.get('/:code', authenticateToken, getServiceDetailById);
 router.get('/:code/actions', authenticateToken, getServiceActionsById);
 router.get('/:code/reactions', authenticateToken, getServiceReactionsById);
