@@ -11,6 +11,9 @@ export function createReactionHandler<P, O>(fn: (payload: ReactionPayload<P>) =>
             return null;
         }
 
+        console.log('Complete handler payload:', payload);
+        console.log('Handler result:', result);
+
         return { ...payload, result };
     };
 }
