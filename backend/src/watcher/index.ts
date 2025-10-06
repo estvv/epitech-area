@@ -1,7 +1,8 @@
-import { findActiveAreas, findActionsByArea } from './utils.js';
-import { actionHandlers } from './actions/index.js';
+import { actionHandlers } from './handler.js';
 import { initDb, initRedis } from '../app/connexion.js';
-import { ActionPayload } from '../types/events.js';
+import { ActionPayload } from '../types/actions.js';
+import { getActionSchema, findActiveAreas, findActionsByArea, validatePayload } from '../utils/schemas.js'
+import { pushEvent } from './queue.js'
 
 const POLL_MS = 5000;
 
@@ -33,12 +34,20 @@ export async function startWatcher() {
                     continue;
                 }
 
+                const schema = await getActionSchema(action_code);
+                const { ok, errors } = validatePayload(schema, payload);
+
+                if (!ok) {
+                    console.warn('Payload invalid for', action_code, errors);
+                    continue;
+                }
+
                 const actionPayload: ActionPayload = { area_id, action_code, user_id, payload };
 
                 const evt = await handler(actionPayload);
 
                 if (evt) {
-                    await redis.lPush('event_queue', JSON.stringify(evt));
+                    await pushEvent(redis, evt);
                     console.log('Watcher: pushed', action_code, 'for area', area_id, 'With payload', payload);
                 }
             }

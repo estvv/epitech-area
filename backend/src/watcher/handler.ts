@@ -1,10 +1,12 @@
-import { gmailNewMail } from './gmail.newMail.js';
-import { ActionPayload, ActionResult } from '../../types/events.js';
+import { gmailNewMail } from './actions/gmail.newMail.js';
+import { ActionPayload, ActionResult } from '../types/actions.js';
 
 export type ActionFunc<P = any, O = any> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 
 export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O | null>): ActionFunc<P, O> {
     return async (payload: ActionPayload<P>) => {
+        console.log(payload);
+
         const result = await fn(payload);
 
         if (!result) {
@@ -16,7 +18,7 @@ export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O
 
         return { ...payload, result };
     };
-}
+};
 
 export const actionHandlers: Record<string, ActionFunc<any, any>> = {
     'gmail.newMail': createHandler(gmailNewMail)

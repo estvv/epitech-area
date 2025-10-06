@@ -23,7 +23,7 @@
           "has_attachment": { "type": "boolean" },
           "mark_as_read": { "type": "boolean", "default": true }
         },
-        "required": []
+        "required": ["from"]
       },
       "output_schema": {
         "properties": {
@@ -67,25 +67,12 @@
       "name": "Receive/Sending mail",
       "description": "blabla",
       "is_enable": true
-    },
-    {
-      "id": 2,
-      "user_id": 1,
-      "name": "Receive/Sending mail with Configuration",
-      "description": "blabla",
-      "is_enable": true
     }
   ],
   "action": [
     {
       "id": 1,
       "area_id": 1,
-      "action_code": "gmail.newMail",
-      "payload": {}
-    },
-    {
-      "id": 2,
-      "area_id": 2,
       "action_code": "gmail.newMail",
       "payload": {
         "from": "areabogoss@gmail.com"
@@ -101,15 +88,6 @@
         "to": "areabogoss@gmail.com",
         "subject": "Test mail !",
         "body": "Ceci est un test pour l'AREA !\nSigné par un bogoss"
-      }
-    },
-    {
-      "id": 2,
-      "area_id": 2,
-      "reaction_code": "gmail.sendMail",
-      "payload": {
-        "to": "areabogoss@gmail.com",
-        "body": "WOW un mail sans object ?!"
       }
     }
   ]

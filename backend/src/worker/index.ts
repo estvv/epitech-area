@@ -1,8 +1,8 @@
 import popEvent from './queue.js';
-import { findReactionsByArea, getReactionSchema } from './utils.js';
-import validatePayload from './validate.js';
-import { reactionHandlers } from './reactions/index.js';
-import type { ActionResult, ReactionPayload } from '../types/events.js';
+import { getReactionSchema, findReactionsByArea, validatePayload } from '../utils/schemas.js'
+import { reactionHandlers } from './handler.js';
+import type { ReactionPayload } from '../types/reactions.js';
+import type { ActionResult } from '../types/actions.js';
 import { initDb, initRedis } from '../app/connexion.js';
 import Area from '../models/area.js';
 
