@@ -7,7 +7,7 @@ interface UserAttributes {
     name: string;
     email: string;
     password?: string | null;
-    googleId?: string | null;
+    google_id?: string | null;
 }
 
 export default class User extends Model<UserAttributes, Optional<UserAttributes, 'id'>> implements UserAttributes {
@@ -19,7 +19,7 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
 
     declare password?: string | null;
 
-    declare googleId?: string | null;
+    declare google_id?: string | null;
 
     static initModel(sequelize: Sequelize) {
         return User.init(
@@ -36,13 +36,16 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
                 email: {
                     type: DataTypes.STRING,
                     allowNull: false,
-                    unique: true
+                    unique: true,
+                    validate: {
+                        isEmail: true
+                    }
                 },
                 password: {
                     type: DataTypes.STRING,
                     allowNull: true
                 },
-                googleId: {
+                google_id: {
                     type: DataTypes.STRING,
                     allowNull: true,
                     unique: true
