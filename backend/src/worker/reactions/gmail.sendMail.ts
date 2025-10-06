@@ -2,8 +2,8 @@ import axios from 'axios';
 import type { ReactionPayload } from '../../types/reactions.js';
 import Key from '../../models/key.js';
 import User from '../../models/user.js';
-import refreshGoogleAccessToken from '../../utils/googleRefresh.js'
-import { GmailSendMailPayload, GmailSendMailResult } from '../../types/services.js'
+import refreshGoogleAccessToken from '../../utils/googleRefresh.js';
+import { GmailSendMailPayload, GmailSendMailResult } from '../../types/services.js';
 
 async function getGoogleKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);

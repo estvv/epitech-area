@@ -1,5 +1,5 @@
 import popEvent from './queue.js';
-import { getReactionSchema, findReactionsByArea, validatePayload } from '../utils/schemas.js'
+import { getReactionSchema, findReactionsByArea, validatePayload } from '../utils/schemas.js';
 import { reactionHandlers } from './handler.js';
 import type { ReactionPayload } from '../types/reactions.js';
 import type { ActionResult } from '../types/actions.js';

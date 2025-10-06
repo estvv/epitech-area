@@ -45,4 +45,3 @@ export type GmailMessage = {
     };
     snippet?: string;
 };
-

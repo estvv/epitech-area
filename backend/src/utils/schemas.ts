@@ -1,7 +1,7 @@
 import { Ajv } from 'ajv';
 import Area from '../models/area.js';
 import Action from '../models/action.js';
-import Reaction from '../models/reaction.js'
+import Reaction from '../models/reaction.js';
 import ActionCatalog from '../models/actionCatalog.js';
 import ReactionCatalog from '../models/reactionCatalog.js';
 

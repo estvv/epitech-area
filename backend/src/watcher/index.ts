@@ -1,8 +1,8 @@
 import { actionHandlers } from './handler.js';
 import { initDb, initRedis } from '../app/connexion.js';
 import { ActionPayload } from '../types/actions.js';
-import { getActionSchema, findActiveAreas, findActionsByArea, validatePayload } from '../utils/schemas.js'
-import { pushEvent } from './queue.js'
+import { getActionSchema, findActiveAreas, findActionsByArea, validatePayload } from '../utils/schemas.js';
+import { pushEvent } from './queue.js';
 
 const POLL_MS = 5000;
 
