@@ -1,5 +1,5 @@
-import type { ReactionPayload, ReactionResult } from '../../types/events.js';
-import { gmailSendMail } from './gmail.sendMail.js';
+import type { ReactionPayload, ReactionResult } from '../types/reactions.js';
+import { gmailSendMail } from './reactions/gmail.sendMail.js';
 
 export type ReactionFunc<P = any, O = any> = (payload: ReactionPayload<P>) => Promise<ReactionResult<O> | null>;
 

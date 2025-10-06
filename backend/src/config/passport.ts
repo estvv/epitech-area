@@ -11,13 +11,13 @@ passport.use(
         },
         async (accessToken, refreshToken, profile, done) => {
             try {
-                let user = await User.findOne({ where: { googleId: profile.id } });
+                let user = await User.findOne({ where: { google_id: profile.id } });
                 if (!user) {
                     console.log('Creating new user for Google OAuth');
                     user = await User.create({
                         name: profile.emails?.[0]?.value ?? '',
                         email: profile.emails?.[0]?.value ?? '',
-                        googleId: profile.id
+                        google_id: profile.id
                     });
                     console.log('New user created:', user.id);
                 }

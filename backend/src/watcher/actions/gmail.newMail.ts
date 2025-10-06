@@ -1,33 +1,9 @@
 import axios from 'axios';
-import querystring from 'querystring';
-import type { ActionPayload } from '../../types/events.js';
+import type { ActionPayload } from '../../types/actions.js';
 import User from '../../models/user.js';
 import Key from '../../models/key.js';
-
-export type GmailNewMailPayload = {
-    only_unread?: boolean;
-    from?: string;
-    subject_contains?: string;
-    body_contains?: string;
-    has_attachment?: boolean;
-    mark_as_read?: boolean;
-};
-
-export type GmailNewMailResult = {
-    from: string;
-    subject: string;
-    body: string;
-};
-
-type GmailMessage = {
-    id: string;
-    threadId: string;
-    internalDate?: string;
-    payload?: {
-        headers?: Array<{ name: string; value: string }>;
-    };
-    snippet?: string;
-};
+import refreshGoogleAccessToken from '../../utils/googleRefresh.js'
+import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '../../types/services.js'
 
 const seenCache = new Set<string>();
 
@@ -62,61 +38,6 @@ function header(headers: Array<{ name: string; value: string }> | undefined, key
     const rdm = headers?.find(h => h.name.toLowerCase() === key.toLowerCase());
 
     return rdm?.value;
-}
-
-async function refreshIfNeeded(userId: number): Promise<string> {
-    const user = await User.findByPk(userId);
-
-    if (!user) {
-        throw new Error('User not found');
-    }
-
-    const key = await user.getKey('google');
-
-    if (!key) {
-        throw new Error('No Google key found for this user');
-    }
-
-    if (!user.googleId) {
-        throw new Error('The user doesn\'t have a google id');
-    }
-
-    const now = Date.now();
-    const expiresAt = key.expires_at ? new Date(key.expires_at).getTime() : 0;
-
-    if (key.api_key && expiresAt - now > 60_000) {
-        return key.api_key;
-    }
-
-    console.log(`Access token expired or missing for user ${userId}, refreshing...`);
-
-    const response = await axios.post(
-        'https://oauth2.googleapis.com/token',
-        querystring.stringify({
-            grant_type: 'refresh_token',
-            refresh_token: key.refresh_key,
-            client_id: user.googleId,
-            client_secret: process.env.GOOGLE_CLIENT_SECRET
-        }),
-        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
-    );
-
-    const { access_token, expires_in } = response.data;
-
-    await user.updateKeys('google', {
-        api_key: access_token,
-        refresh_key: key.refresh_key,
-        expires_in
-    });
-
-    console.log(`Refreshed Google token for user ${userId}`);
-
-    const expiresIn = 3600;
-    key.api_key = access_token;
-    key.expires_at = new Date(Date.now() + expiresIn * 1000);
-    await key.save();
-
-    return access_token;
 }
 
 async function gmailListIds(accessToken: string, q: string): Promise<string[]> {
@@ -158,7 +79,7 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
         return null;
     }
 
-    const accessToken = await refreshIfNeeded(payload.user_id);
+    const accessToken = await refreshGoogleAccessToken(payload.user_id);
     const q = buildQuery(payload.payload);
     const ids = await gmailListIds(accessToken, q);
 
