@@ -20,7 +20,7 @@ router.get('/:code/actions', authenticateToken, getServiceActionsById);
 router.get('/:code/reactions', authenticateToken, getServiceReactionsById);
 router.get('/:code/login', serviceLogin);
 router.get('/:code/callback', serviceCallback);
-router.get('/:code/refresh_token', authenticateToken, serviceRefreshToken);
+router.get('/:code/refresh_token', serviceRefreshToken);
 router.get('/:code/logout', authenticateToken, serviceLogout);
 
 export default router;
