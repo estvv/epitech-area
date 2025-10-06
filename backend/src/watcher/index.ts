@@ -18,6 +18,9 @@ export async function startWatcher() {
 
         // eslint-disable-next-line no-restricted-syntax
         for (const area of areas) {
+            if (area.is_enabled === false) {
+                continue;
+            }
             const area_id = area.get('id') as number;
             const user_id = area.get('user_id') as number;
 
