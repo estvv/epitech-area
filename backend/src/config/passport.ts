@@ -15,7 +15,7 @@ passport.use(
                 if (!user) {
                     console.log('Creating new user for Google OAuth');
                     user = await User.create({
-                        name: profile.displayName,
+                        name: profile.emails?.[0]?.value ?? '',
                         email: profile.emails?.[0]?.value ?? '',
                         googleId: profile.id
                     });

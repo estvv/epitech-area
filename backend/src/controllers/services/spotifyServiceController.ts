@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import querystring from 'querystring';
 import dotenv from 'dotenv';
 import axios from 'axios';
+import { authenticateToken } from '../../middlewares/authMiddleware.js';
 import { IService } from '../../types/services.js';
 import User from '../../models/user.js';
 
@@ -15,14 +16,16 @@ const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI as string;
 export default class SpotifyService implements IService {
     // eslint-disable-next-line class-methods-use-this
     async login(req: Request, res: Response): Promise<void> {
-        const params = querystring.stringify({
-            response_type: 'code',
-            client_id: CLIENT_ID,
-            scope: SCOPE,
-            redirect_uri: REDIRECT_URI
+        authenticateToken(req, res, async () => {
+            const params = querystring.stringify({
+                response_type: 'code',
+                client_id: CLIENT_ID,
+                scope: SCOPE,
+                redirect_uri: REDIRECT_URI
+            });
+            console.log('Spotify Login successful');
+            res.redirect(`https://accounts.spotify.com/authorize?${params}`);
         });
-        console.log('Spotify Login successful');
-        res.redirect(`https://accounts.spotify.com/authorize?${params}`);
     }
 
     // eslint-disable-next-line

@@ -1,0 +1,108 @@
+name: Deploy on VPS
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+env:
+  MIRROR_REPO: "EpitechPGE3-2025/G-DEV-500-LYN-5-1-area-1"
+  ANSIBLE_REPO: "Epitech-Lyon-AREA/ansible_deployment"
+  SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+  ANSIBLE_VAULT_KEY: ${{ secrets.ANSIBLE_VAULT_KEY }}
+  VPS_IPV4_ADDRESS: ${{ secrets.VPS_IPV4_ADDRESS }}
+
+jobs:
+  abort_if_not_mirror:
+    name: Abort if this is not the mirror repo
+    runs-on: self-hosted
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+
+    steps:
+      - id: check
+        run: |
+          if [ "${GITHUB_REPOSITORY}" = "${MIRROR_REPO}" ]; then
+            echo "skip=false" >> $GITHUB_OUTPUT
+          else
+            echo "skip=true" >> $GITHUB_OUTPUT
+            echo "❌ Aborting workflow: this is not the mirror repo."
+          fi
+
+  deploy:
+    name: Deploy with Ansible
+    needs: abort_if_not_mirror
+    if: needs.abort_if_not_mirror.outputs.skip == 'false'
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repo (app)
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+          # Remove old entries
+          ssh-keygen -R github.com || true
+          ssh-keygen -R "${VPS_IPV4_ADDRESS}" || true
+
+          # Add fresh keys
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          ssh-keyscan "${VPS_IPV4_ADDRESS}" >> ~/.ssh/known_hosts
+
+      - name: Checkout Ansible repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ANSIBLE_REPO }}
+          path: ansible
+          ssh-key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+
+      - name: Install Ansible dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pip
+          python3 -m pip install --upgrade pip
+          python3 -m pip install ansible docker packaging
+          
+      - name: Add ~/.local/bin to PATH
+        run: |
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Write Ansible Vault key
+        run: |
+          echo "${ANSIBLE_VAULT_KEY}" > ~/.ansible_vault.key
+          chmod 600 ~/.ansible_vault.key
+
+      - name: Run Ansible playbook (branch specific)
+        run: |
+          cd ansible
+          ansible-galaxy collection install -r requirements.yml
+          if [ "${GITHUB_REF##*/}" = "develop" ]; then
+            ansible-playbook -i inventories/dev dev.yml \
+              --private-key ~/.ssh/id_rsa \
+              --vault-password-file ~/.ansible_vault.key
+          elif [ "${GITHUB_REF##*/}" = "main" ]; then
+            ansible-playbook -i inventories/prod prod.yml \
+              --private-key ~/.ssh/id_rsa \
+              --vault-password-file ~/.ansible_vault.key
+          else
+            echo "Unknown branch, skipping..."
+          fi
+
+      - name: Deploy Caddy
+        run: |
+          cd ansible
+          if [ "${GITHUB_REF##*/}" = "develop" ]; then
+            ansible-playbook -i inventories/dev caddy.yml \
+              --private-key ~/.ssh/id_rsa \
+              --vault-password-file ~/.ansible_vault.key
+          elif [ "${GITHUB_REF##*/}" = "main" ]; then
+            ansible-playbook -i inventories/prod caddy.yml \
+              --private-key ~/.ssh/id_rsa \
+              --vault-password-file ~/.ansible_vault.key
+          fi
