@@ -85,28 +85,28 @@
       "user_id": 1,
       "name": "Receive/Sending mail without cfg",
       "description": "",
-      "is_enable": true
+      "is_enabled": true
     },
     {
       "id": 2,
       "user_id": 1,
       "name": "Receive/Sending mail with body",
       "description": "",
-      "is_enable": true
+      "is_enabled": true
     },
     {
       "id": 3,
       "user_id": 1,
       "name": "Receive/Sending mail with subject",
       "description": "",
-      "is_enable": true
+      "is_enabled": true
     },
     {
       "id": 4,
       "user_id": 1,
       "name": "Receive/Sending mail with subject and body",
       "description": "",
-      "is_enable": true
+      "is_enabled": true
     }
   ],
   "action": [

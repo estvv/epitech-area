@@ -51,8 +51,8 @@
           "properties": {
             "id": { "type": "string" },
             "summary": { "type": "string" },
-            "start": { "type": "string", "format": "date-time" },
-            "end": { "type": "string", "format": "date-time" },
+            "start": { "type": "string", "format": "date" },
+            "end": { "type": "string", "format": "date" },
             "htmlLink": { "type": "string" }
           },
           "required": ["id", "summary", "start", "end"],
@@ -75,11 +75,13 @@
         "payload_schema": {
           "properties": {
             "city": { "type": "string" },
-            "time": { "type": "string", "format": "date-time" }
+            "country": { "type": "string" },
+            "time": { "type": "string", "format": "date" }
           },
           "required": ["city"],
           "example": {
             "city": "Paris",
+            "country": "France",
             "time": "2025-10-05T18:00:00Z"
           }
         },
@@ -260,8 +262,8 @@
           "properties": {
             "summary": { "type": "string" },
             "description": { "type": "string" },
-            "start": { "type": "string", "format": "date-time" },
-            "end": { "type": "string", "format": "date-time" },
+            "start": { "type": "string", "format": "date" },
+            "end": { "type": "string", "format": "date" },
             "location": { "type": "string" }
           },
           "required": ["summary", "start", "end"],
@@ -294,7 +296,7 @@
           "properties": {
             "id": { "type": "string" },
             "title": { "type": "string" },
-            "due_date": { "type": "string", "format": "date-time" },
+            "due_date": { "type": "string", "format": "date" },
             "notes": { "type": "string" }
           },
           "required": ["title"],
@@ -310,7 +312,7 @@
             "id": { "type": "string" },
             "title": { "type": "string" },
             "status": { "type": "string" },
-            "due_date": { "type": "string", "format": "date-time" },
+            "due_date": { "type": "string", "format": "date" },
             "web_link": { "type": "string" }
           },
           "required": ["id", "title"],
@@ -334,7 +336,7 @@
           "properties": {
             "id": { "type": "string" },
             "title": { "type": "string" },
-            "due_date": { "type": "string", "format": "date-time" },
+            "due_date": { "type": "string", "format": "date" },
             "notes": { "type": "string" }
           },
           "required": ["title"],
@@ -350,7 +352,7 @@
             "id": { "type": "string" },
             "title": { "type": "string" },
             "status": { "type": "string" },
-            "due_date": { "type": "string", "format": "date-time" },
+            "due_date": { "type": "string", "format": "date" },
             "web_link": { "type": "string" }
           },
           "required": ["id", "title"],
