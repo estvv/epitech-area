@@ -4,8 +4,15 @@ import { Strategy as GitHubStrategy } from 'passport-github2';
 import { Request } from 'express';
 import { Profile } from 'passport';
 import User from '../models/user.js';
-import Key from '@/models/key.js';
-import Service from '@/models/service.js';
+import Key from '../models/key.js';
+import Service from '../models/service.js';
+
+if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET || !process.env.GOOGLE_CALLBACK_URL) {
+    throw new Error("GitHub OAuth environment variables missing.");
+}
+if (!process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_CLIENT_SECRET || !process.env.GITHUB_CALLBACK_URL) {
+    throw new Error("GitHub OAuth environment variables missing.");
+}
 
 passport.use(
     new GoogleStrategy(
@@ -41,13 +48,12 @@ passport.use(
     )
 );
 
-
 passport.use(
   new GitHubStrategy(
     {
-      clientID: process.env.GITHUB_CLIENT_ID!,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
-      callbackURL: process.env.GITHUB_CALLBACK_URL!,
+      clientID: process.env.GITHUB_CLIENT_ID,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET,
+      callbackURL: process.env.GITHUB_CALLBACK_URL,
       passReqToCallback: true,
       scope: ["repo", "user"],
     },
@@ -55,6 +61,11 @@ passport.use(
       try {
         const user = req.user;
         const service = await Service.findOne({where: {name : "github"}});
+
+        console.log('== GitHub OAuth ==');
+        console.log('Access Token:', accessToken);
+        console.log('Refresh Token:', refreshToken);
+        console.log('Profile:', profile);
 
         if (!user) {
             return done(null, false, { message: "User must be logged in to connect GitHub" });
@@ -76,6 +87,7 @@ passport.use(
                 refresh_key : refreshToken
             });
         }
+        console.log('GitHub OAuth successful');
         return done(null, user);
       } catch (err) {
         return done(err);
