@@ -1,6 +1,11 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+import { Strategy as GitHubStrategy } from 'passport-github2';
+import { Request } from 'express';
+import { Profile } from 'passport';
 import User from '../models/user.js';
+import Key from '@/models/key.js';
+import Service from '@/models/service.js';
 
 passport.use(
     new GoogleStrategy(
@@ -34,6 +39,49 @@ passport.use(
             }
         }
     )
+);
+
+
+passport.use(
+  new GitHubStrategy(
+    {
+      clientID: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+      callbackURL: process.env.GITHUB_CALLBACK_URL!,
+      passReqToCallback: true,
+      scope: ["repo", "user"],
+    },
+    async (req: any, accessToken: string, refreshToken: string, profile: Profile, done: any) => {
+      try {
+        const user = req.user;
+        const service = await Service.findOne({where: {name : "github"}});
+
+        if (!user) {
+            return done(null, false, { message: "User must be logged in to connect GitHub" });
+        }
+        if (!service) {
+            return done(null, false, { message: "github service not found." });
+        }
+
+        // Update service key if already exists
+        if (user.getKey(service?.code)) {
+            user.updateKeys(service?.code, { api_key: accessToken, refresh_key: refreshToken, expires_in: 3600 })
+        } else {
+            // Create new service key if no related key is present
+            await Key.create({
+                user_id : user?.id,
+                service_code : service?.code,
+                api_key : accessToken,
+                expires_at : new Date(2099, 0, 1),
+                refresh_key : refreshToken
+            });
+        }
+        return done(null, user);
+      } catch (err) {
+        return done(err);
+      }
+    }
+  )
 );
 
 export default passport;

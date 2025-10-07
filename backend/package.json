@@ -15,6 +15,7 @@
     "lint": "eslint \"src/**/*.ts\""
   },
   "dependencies": {
+    "@redis/client": "1.6.0",
     "ajv": "^8.17.1",
     "axios": "^1.12.2",
     "bcrypt": "^6.0.0",
@@ -29,10 +30,10 @@
     "knex": "^3.1.0",
     "nodemailer": "^7.0.6",
     "passport": "^0.7.0",
+    "passport-github2": "^0.1.12",
     "passport-google-oauth20": "^2.0.0",
     "pg": "^8.11.0",
     "redis": "^5.8.2",
-    "@redis/client": "1.6.0",
     "sequelize": "^6.37.7",
     "swagger-ui-express": "^5.0.1",
     "yamljs": "^0.3.0"
@@ -42,10 +43,12 @@
     "@types/cookie-parser": "^1.4.9",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
+    "@types/express-session": "^1.18.2",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.5.2",
     "@types/nodemailer": "^7.0.1",
     "@types/passport": "^1.0.17",
+    "@types/passport-github2": "^1.2.9",
     "@types/passport-google-oauth20": "^2.0.16",
     "@types/swagger-ui-express": "^4.1.8",
     "@types/yamljs": "^0.2.34",
