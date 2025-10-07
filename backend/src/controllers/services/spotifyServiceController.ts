@@ -30,97 +30,101 @@ export default class SpotifyService implements IService {
 
     // eslint-disable-next-line
     async callback(req: Request, res: Response): Promise<void> {
-        if (typeof req.query.code !== 'string') {
-            res.status(400).json({ error: 'Missing code parameter' });
-            return;
-        }
-        const { code } = req.query;
-
-        try {
-            const response = await axios.post(
-                'https://accounts.spotify.com/api/token',
-                querystring.stringify({
-                    grant_type: 'authorization_code',
-                    code,
-                    redirect_uri: REDIRECT_URI,
-                    client_id: CLIENT_ID,
-                    client_secret: CLIENT_SECRET
-                }),
-                { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
-            );
-            const { access_token, refresh_token, expires_in } = response.data;
-            const userType = req.user as { userId: number; email: string } | undefined;
-
-            if (!userType?.userId) {
-                res.status(401).json({ error: 'User not authenticated' });
+        authenticateToken(req, res, async () => {
+            if (typeof req.query.code !== 'string') {
+                res.status(400).json({ error: 'Missing code parameter' });
                 return;
             }
-            console.log('User ID from JWT:', userType.userId);
-            console.log('Spotify OAuth successful');
-            console.log('Access Token:', access_token);
-            console.log('Refresh Token:', refresh_token);
-            console.log('Expires In:', expires_in);
+            const { code } = req.query;
 
-            const user = await User.findByPk(userType.userId);
-            if (!user) {
-                res.status(404).json({ error: 'User not found, could not update keys' });
-                return;
-            }
-            await user?.updateKeys('spotify', { api_key: access_token, refresh_key: refresh_token, expires_in });
-            console.log('Updated user keys for Spotify');
+            try {
+                const response = await axios.post(
+                    'https://accounts.spotify.com/api/token',
+                    querystring.stringify({
+                        grant_type: 'authorization_code',
+                        code,
+                        redirect_uri: REDIRECT_URI,
+                        client_id: CLIENT_ID,
+                        client_secret: CLIENT_SECRET
+                    }),
+                    { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+                );
+                const { access_token, refresh_token, expires_in } = response.data;
+                const userType = req.user as { userId: number; email: string } | undefined;
 
-            res.json({ access_token, refresh_token, expires_in });
-        } catch (err) {
-            if (err instanceof Error) {
-                res.status(500).json({ error: err.message });
-            } else {
-                res.status(500).json({ error: String(err) });
+                if (!userType?.userId) {
+                    res.status(401).json({ error: 'User not authenticated' });
+                    return;
+                }
+                console.log('User ID from JWT:', userType.userId);
+                console.log('Spotify OAuth successful');
+                console.log('Access Token:', access_token);
+                console.log('Refresh Token:', refresh_token);
+                console.log('Expires In:', expires_in);
+
+                const user = await User.findByPk(userType.userId);
+                if (!user) {
+                    res.status(404).json({ error: 'User not found, could not update keys' });
+                    return;
+                }
+                await user?.updateKeys('spotify', { api_key: access_token, refresh_key: refresh_token, expires_in });
+                console.log('Updated user keys for Spotify');
+
+                res.json({ access_token, refresh_token, expires_in });
+            } catch (err) {
+                if (err instanceof Error) {
+                    res.status(500).json({ error: err.message });
+                } else {
+                    res.status(500).json({ error: String(err) });
+                }
             }
-        }
+        });
     }
 
     // eslint-disable-next-line
     async refreshToken(req: Request, res: Response): Promise<void> {
-        const userType = req.user as User | undefined;
-        const userId = userType?.id;
+        authenticateToken(req, res, async () => {
+            const userType = req.user as { userId: number; email: string } | undefined;
+            const userId = userType?.userId;
 
-        if (!userId) {
-            res.status(401).json({ error: 'Unauthorized: user not logged in.' });
-            return;
-        }
-        console.log('User ID for token refresh:', userId);
+            if (!userId) {
+                res.status(401).json({ error: 'Unauthorized: user not logged in.' });
+                return;
+            }
+            console.log('User ID for token refresh:', userId);
 
-        const user = await User.findByPk(userId);
-        const userKey = await user?.getKey('spotify');
-        const userRefreshToken = userKey?.refresh_key;
+            const user = await User.findByPk(userId);
+            const userKey = await user?.getKey('spotify');
+            const userRefreshToken = userKey?.refresh_key;
 
-        if (!userRefreshToken) {
-            res.status(400).json({ error: 'No refresh token found for user' });
-            return;
-        }
+            if (!userRefreshToken) {
+                res.status(400).json({ error: 'No refresh token found for user' });
+                return;
+            }
 
-        try {
-            const response = await axios.post(
-                'https://accounts.spotify.com/api/token',
-                querystring.stringify({
-                    grant_type: 'refresh_token',
-                    refresh_token: userRefreshToken,
-                    client_id: CLIENT_ID,
-                    client_secret: CLIENT_SECRET
-                }),
-                { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
-            );
-            const { access_token, expires_in } = response.data;
+            try {
+                const response = await axios.post(
+                    'https://accounts.spotify.com/api/token',
+                    querystring.stringify({
+                        grant_type: 'refresh_token',
+                        refresh_token: userRefreshToken,
+                        client_id: CLIENT_ID,
+                        client_secret: CLIENT_SECRET
+                    }),
+                    { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+                );
+                const { access_token, expires_in } = response.data;
 
-            console.log('New Access Token:', access_token);
-            console.log('Expires In:', expires_in);
+                console.log('New Access Token:', access_token);
+                console.log('Expires In:', expires_in);
 
-            await user?.updateKeys('spotify', { api_key: access_token, refresh_key: userRefreshToken, expires_in });
+                await user?.updateKeys('spotify', { api_key: access_token, refresh_key: userRefreshToken, expires_in });
 
-            res.json({ access_token, expires_in });
-        } catch (err) {
-            res.status(500).json({ error: String(err) });
-        }
+                res.json({ access_token, expires_in });
+            } catch (err) {
+                res.status(500).json({ error: String(err) });
+            }
+        });
     }
 
     // eslint-disable-next-line

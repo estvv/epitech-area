@@ -6,3 +6,53 @@ export interface IService {
     callback(req: Request, res: Response): Promise<void>;
     refreshToken(req: Request, res: Response): Promise<void>;
 }
+
+// Google
+export type GmailSendMailPayload = {
+    from?: string;
+    to: string;
+    subject?: string;
+    body?: string;
+};
+
+export type GmailSendMailResult = {
+    to: string;
+    subject: string;
+    body: string;
+};
+
+export type GmailNewMailPayload = {
+    from?: string;
+    subject_contains?: string;
+    body_contains?: string;
+    mark_as_read?: boolean;
+};
+
+export type GmailNewMailResult = {
+    from: string;
+    subject: string;
+    body: string;
+};
+
+export type GmailMessage = {
+    id: string;
+    threadId: string;
+    internalDate?: string;
+    payload?: {
+        headers?: Array<{ name: string; value: string }>;
+    };
+    snippet?: string;
+};
+
+export interface GoogleCalendarEventPayload {
+    summary: string;
+    description?: string;
+    start: string;
+    end: string;
+    location?: string;
+}
+
+export interface GoogleCalendarEventResult {
+    id: string;
+    htmlLink: any;
+}

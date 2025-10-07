@@ -5,6 +5,7 @@ import querystring from 'querystring';
 import jwt from 'jsonwebtoken';
 import { IService } from '../../types/services.js';
 import User from '../../models/user.js';
+import { getUserIdFromExpiredToken } from '../../middlewares/authMiddleware.js';
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!;
@@ -18,7 +19,7 @@ export default class GoogleService implements IService {
                 'profile',
                 'email',
                 'https://www.googleapis.com/auth/calendar',
-                'https://www.googleapis.com/auth/gmail.readonly',
+                'https://www.googleapis.com/auth/gmail.modify',
                 'https://www.googleapis.com/auth/gmail.send'
             ],
             accessType: 'offline',
@@ -32,7 +33,8 @@ export default class GoogleService implements IService {
     async callback(req: Request, res: Response): Promise<void> {
         passport.authenticate('google', { session: false, failureRedirect: REDIRECT_URI }, (err, user) => {
             if (err || !user) {
-                return res.status(401).json({ error: 'Authentication failed.' });
+                res.status(401).json({ error: 'Authentication failed.' });
+                return;
             }
 
             const token = jwt.sign({ userId: (user as User).id, email: (user as User).email }, process.env.JWT_SECRET!, { expiresIn: '1h' });
@@ -50,11 +52,12 @@ export default class GoogleService implements IService {
 
     // eslint-disable-next-line
     async refreshToken(req: Request, res: Response): Promise<void> {
-        const userType = req.user as User | undefined;
-        const userId = userType?.id;
+        const userId = getUserIdFromExpiredToken(req);
 
         if (!userId) {
+            console.log('userId not found:', userId);
             res.status(401).json({ error: 'Unauthorized: user not logged in.' });
+            return;
         }
 
         console.log('User ID for token refresh:', userId);

@@ -1,29 +1,72 @@
-import nodemailer from 'nodemailer';
+import axios from 'axios';
+import type { ReactionPayload } from '../../types/reactions.js';
+import Key from '../../models/key.js';
+import User from '../../models/user.js';
+import refreshGoogleAccessToken from '../../utils/googleRefresh.js';
+import { GmailSendMailPayload, GmailSendMailResult } from '../../types/services.js';
 
-export async function GmailSendMail(payload: any) {
-    console.log(`Reaction: sending mail to ${payload.to}`);
+async function getGoogleKey(userId: number): Promise<Key | null> {
+    const user = await User.findByPk(userId);
 
-    const { to } = payload;
-    const subject = payload.subject ?? '(no subject)';
-    const body = payload.body ?? '';
+    if (!user) {
+        return null;
+    }
 
-    console.log(`[reaction] gmail.sendMail → to=${to}, subject=${subject}`);
-
-    const testAccount = await nodemailer.createTestAccount();
-    const transporter = nodemailer.createTransport({
-        host: 'smtp.ethereal.email',
-        port: 587,
-        auth: { user: testAccount.user, pass: testAccount.pass }
-    });
-
-    const info = await transporter.sendMail({
-        from: '"Area Worker" <test@example.com>',
-        to,
-        subject,
-        text: `${body}`
-    });
-
-    console.log('Mail is sent: ', nodemailer.getTestMessageUrl(info));
+    return await user.getKey('google');
 }
 
-export default GmailSendMail;
+function encodeMail(from: string, to: string, subject: string, body: string): string {
+    const headers = [
+        `From: ${from}`,
+        `To: ${to}`,
+        `Subject: ${subject}`,
+        `MIME-Version: 1.0`,
+        `Content-Type: text/plain; charset=UTF-8`,
+        `Content-Transfer-Encoding: base64`
+    ].join('\r\n');
+
+    const message = `${headers}\r\n\r\n${Buffer.from(body, 'utf8').toString('base64')}`;
+    const base64url = Buffer.from(message, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/u, '');
+
+    return base64url;
+}
+
+export async function gmailSendMail(payload: ReactionPayload<GmailSendMailPayload>): Promise<GmailSendMailResult | null> {
+    const key = await getGoogleKey(payload.user_id);
+
+    if (!key) {
+        console.log('Cannot get Google key');
+        return null;
+    }
+
+    const { to, subject, body, from } = payload.payload;
+
+    if (!to || !subject || !body) {
+        throw new Error('Missing required fields: to, subject, or body');
+    }
+
+    const fromEmail = from ?? 'unknown';
+    const raw = encodeMail(fromEmail, to, subject, body);
+
+    const accessToken = await refreshGoogleAccessToken(payload.user_id);
+
+    try {
+        await axios.post(
+            'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',
+            { raw },
+            {
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+
+        return { to, subject, body };
+    } catch (err: any) {
+        console.error('Failed to send Gmail message:', err.response?.data || err.message);
+        return null;
+    }
+}
+
+export default gmailSendMail;
