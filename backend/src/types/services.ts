@@ -22,11 +22,9 @@ export type GmailSendMailResult = {
 };
 
 export type GmailNewMailPayload = {
-    only_unread?: boolean;
     from?: string;
     subject_contains?: string;
     body_contains?: string;
-    has_attachment?: boolean;
     mark_as_read?: boolean;
 };
 
@@ -45,3 +43,16 @@ export type GmailMessage = {
     };
     snippet?: string;
 };
+
+export interface GoogleCalendarEventPayload {
+    summary: string;
+    description?: string;
+    start: string;
+    end: string;
+    location?: string;
+}
+
+export interface GoogleCalendarEventResult {
+    id: string;
+    htmlLink: any;
+}

@@ -104,16 +104,13 @@
       "schemas": {
         "payload_schema": {
           "properties": {
-            "only_unread": { "type": "boolean", "default": true },
             "from": { "type": "string" },
             "subject_contains": { "type": "string" },
             "body_contains": { "type": "string" },
-            "has_attachment": { "type": "boolean" },
             "mark_as_read": { "type": "boolean", "default": true }
           },
           "required": [],
           "example": {
-            "only_unread": true,
             "mark_as_read": true,
             "from": "email@gmail.com"
           }
@@ -141,15 +138,12 @@
       "schemas": {
         "payload_schema": {
           "properties": {
-            "only_unread": { "type": "boolean", "default": true },
             "from": { "type": "string" },
             "subject_contains": { "type": "string" },
-            "body_contains": { "type": "string" },
-            "has_attachment": { "type": "boolean" }
+            "body_contains": { "type": "string" }
           },
           "required": [],
           "example": {
-            "only_unread": true,
             "from": "email@outlook.com"
           }
         },
@@ -265,8 +259,10 @@
         "payload_schema": {
           "properties": {
             "summary": { "type": "string" },
+            "description": { "type": "string" },
             "start": { "type": "string", "format": "date-time" },
-            "end": { "type": "string", "format": "date-time" }
+            "end": { "type": "string", "format": "date-time" },
+            "location": { "type": "string" }
           },
           "required": ["summary", "start", "end"],
           "example": {

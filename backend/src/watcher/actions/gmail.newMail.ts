@@ -5,7 +5,28 @@ import Key from '../../models/key.js';
 import refreshGoogleAccessToken from '../../utils/googleRefresh.js';
 import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '../../types/services.js';
 
-const seenCache = new Set<string>();
+const seenCache = new Map<number, string>();
+
+function mailMatchesSchema(mail: GmailNewMailResult, schema: GmailNewMailPayload): boolean {
+    if (schema.from && !mail.from.includes(schema.from)) {
+        return false;
+    }
+    if (schema.subject_contains && !mail.subject.includes(schema.subject_contains)) {
+        return false;
+    }
+    if (schema.body_contains && !mail.body.includes(schema.body_contains)) {
+        return false;
+    }
+    return true;
+}
+
+async function modifyMessageReadStatus(accessToken: string, messageId: string) {
+    await axios.post(
+        `https://gmail.googleapis.com/gmail/v1/users/me/messages/${messageId}/modify`,
+        { removeLabelIds: ['UNREAD'] },
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+}
 
 async function getGoogleKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);
@@ -16,20 +37,18 @@ async function getGoogleKey(userId: number): Promise<Key | null> {
     return user.getKey('google');
 }
 
-function buildQuery(payload: any): string {
+function buildQuery(payload: GmailNewMailPayload): string {
     const parts: string[] = [];
 
-    if (payload?.only_unread !== false) {
-        parts.push('is:unread');
-    }
-    if (payload?.from) {
+    parts.push('is:unread');
+    if (payload.from) {
         parts.push(`from:${payload.from}`);
     }
-    if (payload?.subjectContains) {
-        parts.push(`subject:${JSON.stringify(payload.subjectContains)}`);
+    if (payload?.subject_contains) {
+        parts.push(`subject:${JSON.stringify(payload.subject_contains)}`);
     }
-    if (payload?.label) {
-        parts.push(`label:${JSON.stringify(payload.label)}`);
+    if (payload?.body_contains) {
+        parts.push(`"${payload.body_contains}"`);
     }
     return parts.join(' ').trim();
 }
@@ -87,29 +106,45 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
         return null;
     }
 
+    if (payload.payload.mark_as_read === undefined) {
+        // eslint-disable-next-line no-param-reassign
+        payload.payload.mark_as_read = false;
+    }
+
     let firstMail: GmailNewMailResult | null = null;
 
-    await Promise.all(
-        ids.map(async id => {
-            if (firstMail || seenCache.has(id)) {
-                return;
-            }
+    // eslint-disable-next-line no-restricted-syntax
+    for (const id of ids) {
+        const lastSeenId = seenCache.get(payload.area_id);
 
-            const msg = await gmailGet(accessToken, id);
+        if (lastSeenId === id) {
+            continue;
+        }
 
-            if (!msg) {
-                return;
-            }
+        const msg = await gmailGet(accessToken, id);
+        if (!msg) {
+            continue;
+        }
 
-            const from = header(msg.payload?.headers, 'From') || 'Unknown';
-            const subject = header(msg.payload?.headers, 'Subject') || 'Empty';
-            const body = msg.snippet || 'Empty';
+        const mail: GmailNewMailResult = {
+            from: header(msg.payload?.headers, 'From') || 'Unknown',
+            subject: header(msg.payload?.headers, 'Subject') || 'Empty',
+            body: msg.snippet || 'Empty'
+        };
 
-            seenCache.add(id);
+        if (!mailMatchesSchema(mail, payload.payload)) {
+            continue;
+        }
 
-            firstMail = { from, subject, body };
-        })
-    );
+        seenCache.set(payload.area_id, id);
+
+        if (payload.payload.mark_as_read !== false) {
+            await modifyMessageReadStatus(accessToken, id);
+        }
+
+        firstMail = mail;
+        break;
+    }
 
     return firstMail;
 }
