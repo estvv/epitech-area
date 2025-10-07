@@ -37,8 +37,7 @@ export function useAuth(): AuthState & AuthActions {
         isLoading: false,
       }));
     } catch (error) {
-      // Si l'erreur est 401, le token est invalide
-      AuthUtils.removeToken();
+      // Si l'erreur est 401, l'utilisateur n'est pas connecté
       setState(prev => ({
         ...prev,
         isAuthenticated: false,
@@ -49,30 +48,18 @@ export function useAuth(): AuthState & AuthActions {
   }, []);
 
   // Vérifier l'authentification au chargement
+  // On essaie de récupérer l'utilisateur directement (le cookie sera envoyé automatiquement)
   useEffect(() => {
-    const token = AuthUtils.getToken();
-    if (token) {
-      fetchUser();
-    } else {
-      setState(prev => ({
-        ...prev,
-        isAuthenticated: false,
-        isLoading: false,
-      }));
-    }
+    fetchUser();
   }, [fetchUser]);
 
   const login = async (credentials: LoginRequest): Promise<boolean> => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
 
     try {
-      const response = await AuthApi.login(credentials);
+      await AuthApi.login(credentials);
 
-      // Sauvegarder le token si fourni
-      if (response.token) {
-        AuthUtils.saveToken(response.token);
-      }
-
+      // Le cookie est automatiquement sauvegardé par le navigateur
       // Récupérer les informations complètes de l'utilisateur
       await fetchUser();
 
@@ -98,13 +85,9 @@ export function useAuth(): AuthState & AuthActions {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
 
     try {
-      const response = await AuthApi.register(userData);
+      await AuthApi.register(userData);
 
-      // Sauvegarder le token si fourni
-      if (response.token) {
-        AuthUtils.saveToken(response.token);
-      }
-
+      // Le cookie est automatiquement sauvegardé par le navigateur
       // Récupérer les informations complètes de l'utilisateur
       await fetchUser();
 
@@ -134,8 +117,8 @@ export function useAuth(): AuthState & AuthActions {
     } catch (error) {
       console.error('Erreur lors de la déconnexion:', error);
     } finally {
-      // Nettoyer l'état local même si la requête échoue
-      AuthUtils.removeToken();
+      // Le cookie est supprimé côté serveur
+      // Nettoyer l'état local
       setState({
         isAuthenticated: false,
         isLoading: false,

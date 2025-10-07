@@ -141,6 +141,30 @@ const loaders: Record<string, (rows: any[]) => Promise<void>> = {
     reaction: loadReactions
 };
 
+/**
+ * Réinitialise les séquences PostgreSQL après le chargement des fixtures
+ * Cela évite l'erreur "duplicate key value violates unique constraint"
+ */
+async function resetSequences() {
+    console.log('Resetting PostgreSQL sequences...');
+
+    const tables = ['area', 'action', 'reaction', 'user', 'service', 'action_catalog', 'reaction_catalog'];
+
+    for (const table of tables) {
+        try {
+            const tableName = table === 'user' ? '"user"' : table;
+            await sequelize.query(
+                `SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE(MAX(id), 1)) FROM ${tableName};`
+            );
+            console.log(`  ✓ Sequence reset for table: ${table}`);
+        } catch (error) {
+            console.error(`  ✗ Error resetting sequence for table ${table}:`, error);
+        }
+    }
+
+    console.log('Sequences reset completed.');
+}
+
 async function main() {
     await sequelize.authenticate();
     const data = JSON.parse(readFileSync('../fixtures/fixtures.dev.json', 'utf8')) as Fixtures;
@@ -160,6 +184,9 @@ async function main() {
     }
 
     console.log('...Fixtures loaded.');
+
+    // Réinitialiser les séquences pour éviter les problèmes d'auto-increment
+    await resetSequences();
 }
 
 main()

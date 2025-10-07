@@ -45,6 +45,16 @@ export default function Home() {
             <a href="#features" className="text-gray-600 hover:text-[#573280] transition-colors">Features</a>
             <a href="#how" className="text-gray-600 hover:text-[#573280] transition-colors">How it works</a>
             <a href="#pricing" className="text-gray-600 hover:text-[#573280] transition-colors">Pricing</a>
+            {isAuthenticated && (
+              <>
+                <Link href="/areas" className="text-gray-600 hover:text-[#573280] transition-colors font-semibold">
+                  Mes workflows
+                </Link>
+                <Link href="/workflow" className="text-gray-600 hover:text-[#573280] transition-colors font-semibold">
+                  Créer un workflow
+                </Link>
+              </>
+            )}
           </nav>
           <div className="flex items-center gap-3">
             {isAuthenticated && user ? (
