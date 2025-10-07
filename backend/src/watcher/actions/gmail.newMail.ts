@@ -5,7 +5,8 @@ import Key from '../../models/key.js';
 import refreshGoogleAccessToken from '../../utils/googleRefresh.js';
 import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '../../types/services.js';
 
-const seenCache = new Map<number, string>();
+const globalSeen = new Set<string>();
+const seenCache = new Map<string, string>();
 
 function mailMatchesSchema(mail: GmailNewMailResult, schema: GmailNewMailPayload): boolean {
     if (schema.from && !mail.from.includes(schema.from)) {
@@ -59,7 +60,7 @@ function header(headers: Array<{ name: string; value: string }> | undefined, key
     return rdm?.value;
 }
 
-async function gmailListIds(accessToken: string, q: string): Promise<string[]> {
+async function gmailListIds(accessToken: string, q: string): Promise<any> {
     try {
         const params: Record<string, string> = { maxResults: '5' };
         if (q) params.q = q;
@@ -89,7 +90,6 @@ export async function gmailGet(accessToken: string, id: string): Promise<GmailMe
         return null;
     }
 }
-
 export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>): Promise<GmailNewMailResult | null> {
     const key = await getGoogleKey(payload.user_id);
 
@@ -112,11 +112,15 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
     }
 
     let firstMail: GmailNewMailResult | null = null;
+    const cacheKey = `${payload.user_id}:${payload.area_id}`;
 
     // eslint-disable-next-line no-restricted-syntax
     for (const id of ids) {
-        const lastSeenId = seenCache.get(payload.area_id);
+        if (globalSeen.has(id)) {
+            continue;
+        }
 
+        const lastSeenId = seenCache.get(cacheKey);
         if (lastSeenId === id) {
             continue;
         }
@@ -136,7 +140,8 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
             continue;
         }
 
-        seenCache.set(payload.area_id, id);
+        seenCache.set(cacheKey, id);
+        globalSeen.add(id);
 
         if (payload.payload.mark_as_read !== false) {
             await modifyMessageReadStatus(accessToken, id);

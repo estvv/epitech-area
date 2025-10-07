@@ -5,6 +5,7 @@ import type { ReactionPayload } from '../types/reactions.js';
 import type { ActionResult } from '../types/actions.js';
 import { initDb, initRedis } from '../app/connexion.js';
 import Area from '../models/area.js';
+import replacePlaceholders from '../utils/replaceVariables.js';
 
 export async function runWorker() {
     await initDb();
@@ -61,9 +62,13 @@ export async function runWorker() {
         }
 
         console.log('Executing reaction', reaction_code, 'for area', evt.area_id);
-        console.log('Payload:', payload);
+        console.log('Payload unchanged:', payload);
 
-        const reactionPayload: ReactionPayload = { area_id: evt.area_id, reaction_code, user_id: area.user_id, payload };
+        const payload_updated = replacePlaceholders(payload, evt.result);
+
+        console.log('Payload updated', payload_updated);
+
+        const reactionPayload: ReactionPayload = { area_id: evt.area_id, reaction_code, user_id: area.user_id, payload: payload_updated };
 
         await handler(reactionPayload);
     }
