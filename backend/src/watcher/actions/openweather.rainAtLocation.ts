@@ -4,7 +4,7 @@ import User from '../../models/user.js';
 import Key from '../../models/key.js';
 import { OpenweatherPayload, OpenweatherResult } from '../../types/services.js';
 
-const seenCache = new Map<number, number>();
+const seenCache = new Map<number, { raining: boolean; lastCheck: number }>();
 
 async function getOpenWeatherKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);
@@ -32,9 +32,9 @@ export async function openweatherRainAtLocation(payload: ActionPayload<Openweath
     }
 
     const now = Date.now();
-    const lastSeen = seenCache.get(payload.area_id);
+    const lastState = seenCache.get(payload.area_id) || { raining: false, lastCheck: 0 };
 
-    if (lastSeen && now - lastSeen < 10 * 60 * 1000) {
+    if (now - lastState.lastCheck < 10 * 60 * 1000) {
         return null;
     }
 
@@ -46,20 +46,14 @@ export async function openweatherRainAtLocation(payload: ActionPayload<Openweath
         const res = await axios.get(url);
         // eslint-disable-next-line prefer-destructuring
         const data = res.data;
-
         const hasRain =
             (data.weather && Array.isArray(data.weather) && data.weather.some((w: any) => w.main.toLowerCase().includes('rain'))) ||
             data.rain !== undefined;
 
-        const result: OpenweatherResult = {
-            city,
-            country,
-            precipitation: hasRain
-        };
+        seenCache.set(payload.area_id, { raining: hasRain, lastCheck: now });
 
-        if (hasRain) {
-            seenCache.set(payload.area_id, now);
-            return result;
+        if (hasRain && hasRain !== lastState.raining) {
+            return { city, country, precipitation: true };
         }
 
         return null;
