@@ -17,3 +17,6 @@ node_modules/
 test-front/
 
 *.pem
+
+#
+fixtures/fixtures.dev.secret.json
