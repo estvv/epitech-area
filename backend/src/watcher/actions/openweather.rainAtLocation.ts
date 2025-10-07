@@ -4,7 +4,7 @@ import User from '../../models/user.js';
 import Key from '../../models/key.js';
 import { OpenweatherPayload, OpenweatherResult } from '../../types/services.js';
 
-const seenCache = new Map<number, {raining: boolean, lastCheck: number}>();
+const seenCache = new Map<number, { raining: boolean; lastCheck: number }>();
 
 async function getOpenWeatherKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);
@@ -46,7 +46,9 @@ export async function openweatherRainAtLocation(payload: ActionPayload<Openweath
         const res = await axios.get(url);
         // eslint-disable-next-line prefer-destructuring
         const data = res.data;
-        const hasRain = (data.weather && Array.isArray(data.weather) && data.weather.some((w: any) => w.main.toLowerCase().includes('rain'))) || data.rain !== undefined;
+        const hasRain =
+            (data.weather && Array.isArray(data.weather) && data.weather.some((w: any) => w.main.toLowerCase().includes('rain'))) ||
+            data.rain !== undefined;
 
         seenCache.set(payload.area_id, { raining: hasRain, lastCheck: now });
 
