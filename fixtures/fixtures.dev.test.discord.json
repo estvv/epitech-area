@@ -1,0 +1,107 @@
+{
+  "service": [
+    {
+      "code": "gmail",
+      "name": "Gmail"
+    },
+    {
+      "code": "discord",
+      "name": "Discord"
+    }
+  ],
+  "action_catalog": [
+    {
+      "code": "gmail.newMail",
+      "service_code": "gmail",
+      "auth": "oauth2",
+      "description": "Receiving mail",
+      "payload_schema": {
+        "properties": {
+          "from": { "type": "string" },
+          "subject_contains": { "type": "string" },
+          "body_contains": { "type": "string" },
+          "mark_as_read": { "type": "boolean", "default": true }
+        },
+        "required": [],
+        "example": {
+          "mark_as_read": true,
+          "from": "email@gmail.com"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "from": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["from", "subject", "body"],
+        "example": {
+          "from": "email@gmail.com",
+          "subject": "Subject example",
+          "body": "Body example"
+        }
+      }
+    }
+  ],
+  "reaction_catalog": [
+    {
+      "code": "discord.sendMessage",
+      "service_code": "discord",
+      "auth": "webhook",
+      "description": "Sending a message to a Discord channel",
+      "payload_schema": {
+        "properties": {
+          "url": { "type": "string" },
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      }
+    }
+  ],
+  "user": [
+  ],
+  "key": [
+  ],
+  "area": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "name": "got mail / Send a message to discord",
+      "description": "Sending a message to a Discord channel when you receive a mail",
+      "is_enabled": true
+    }
+  ],
+  "action": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "action_code": "gmail.newMail",
+      "payload": {}
+    }
+  ],
+  "reaction": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "reaction_code": "discord.sendMessage",
+      "payload": {
+        "url": "https://discord.com/api/webhooks/1425041672642756649/mr8eQbR4t8u1qYe3n1u6a_tRy7eliad5ZDl0Js3-caSKbF1r0LowuQFzXnbeqfOSPUvP",
+        "content": "You got mail from {from} !"
+      }
+    }
+  ]
+}
