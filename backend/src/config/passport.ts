@@ -76,14 +76,17 @@ passport.use(
 
         // Update service key if already exists
         if (user.getKey(service?.code)) {
-            user.updateKeys(service?.code, { api_key: accessToken, refresh_key: refreshToken, expires_in: 3600 })
+            user.updateKeys(service?.code, { api_key: accessToken, refresh_key: refreshToken, expires_in: 315360000 })
         } else {
             // Create new service key if no related key is present
+            let expirationDate: Date = new Date()
+            expirationDate.setFullYear(expirationDate.getFullYear() + 10)
+
             await Key.create({
                 user_id : user?.id,
                 service_code : service?.code,
                 api_key : accessToken,
-                expires_at : new Date(2099, 0, 1),
+                expires_at : expirationDate,
                 refresh_key : refreshToken
             });
         }
