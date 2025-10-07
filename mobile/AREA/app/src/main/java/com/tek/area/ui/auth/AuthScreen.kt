@@ -42,7 +42,7 @@ fun AuthScreen(
 
     val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\$")
     val arePasswordMatching by remember(password, confirmPassword) {
-        derivedStateOf { password == confirmPassword && confirmPassword.isNotEmpty() }
+        derivedStateOf { password == confirmPassword || confirmPassword.isEmpty() }
     }
     val isRegisterFormValid by remember {
         derivedStateOf {
