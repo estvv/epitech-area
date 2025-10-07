@@ -1,4 +1,5 @@
 import { gmailNewMail } from './actions/gmail.newMail.js';
+import { openweatherRainAtLocation } from './actions/openweather.rainAtLocation.js';
 import { ActionPayload, ActionResult } from '../types/actions.js';
 
 export type ActionFunc<P = any, O = any> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
@@ -19,7 +20,8 @@ export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O
 }
 
 export const actionHandlers: Record<string, ActionFunc<any, any>> = {
-    'gmail.newMail': createHandler(gmailNewMail)
+    'gmail.newMail': createHandler(gmailNewMail),
+    'openweather.rainAtLocation': createHandler(openweatherRainAtLocation)
 };
 
 export default actionHandlers;
