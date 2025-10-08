@@ -36,6 +36,8 @@ export default class GithubService implements IService {
             const token = jwt.sign({ userId: (user as AuthenticatedUser).id, email: (user as AuthenticatedUser).email }, process.env.JWT_SECRET!, {
                 expiresIn: '1year'
             });
+            const refresh_token = null;
+            const expires_in = 345600;
 
             res.cookie('authcookie', token, {
                 maxAge: 4 * 60 * 60 * 1000,
@@ -44,7 +46,11 @@ export default class GithubService implements IService {
                 secure: process.env.NODE_ENV === 'production'
             });
 
-            res.json({ message: 'GitHub login successful', userId: (user as AuthenticatedUser).id });
+            res.json({
+                token,
+                refresh_token,
+                expires_in
+            });
         })(req, res);
     }
 
