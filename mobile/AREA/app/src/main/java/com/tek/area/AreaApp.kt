@@ -8,9 +8,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.tek.area.data.preferences.AuthPreferences
 import com.tek.area.data.preferences.OnboardingPreferences
 import com.tek.area.navigation.AppScreen
 import com.tek.area.ui.auth.AuthScreen
+import com.tek.area.ui.common.LoadingScreen
+import com.tek.area.ui.home.HomeScreen
 import com.tek.area.ui.onboarding.OnboardingScreen
 
 @Composable
@@ -19,7 +22,7 @@ fun AreaApp() {
 
     val context = LocalContext.current
     val mainViewModel: MainViewModel = viewModel(
-        factory = MainViewModelFactory(OnboardingPreferences(context))
+        factory = MainViewModelFactory(OnboardingPreferences(context), AuthPreferences(context))
     )
 
     val startState by mainViewModel.startState.collectAsState()
@@ -32,7 +35,7 @@ fun AreaApp() {
     }
 
     if (startDestination == "loading") {
-        // LoadingScreen()
+        LoadingScreen()
     } else {
         NavHost(navController = navController, startDestination = startDestination) {
             composable(route = AppScreen.Onboarding.route) {
@@ -55,7 +58,9 @@ fun AreaApp() {
                 )
             }
 
-            composable(route = AppScreen.Home.route) {}
+            composable(route = AppScreen.Home.route) {
+                HomeScreen()
+            }
         }
     }
 }

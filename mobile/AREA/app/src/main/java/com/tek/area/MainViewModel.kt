@@ -2,11 +2,11 @@ package com.tek.area
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tek.area.data.preferences.AuthPreferences
 import com.tek.area.data.preferences.OnboardingPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import androidx.lifecycle.ViewModelProvider
 
 sealed interface AppStartState {
     object Loading : AppStartState
@@ -15,18 +15,9 @@ sealed interface AppStartState {
     object Authenticated : AppStartState
 }
 
-class MainViewModelFactory(private val onboardingPreferences: OnboardingPreferences) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(MainViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return MainViewModel(onboardingPreferences) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
-    }
-}
-
 class MainViewModel(
-    private val onboardingPreferences: OnboardingPreferences
+    private val onboardingPreferences: OnboardingPreferences,
+    private val authPreferences: AuthPreferences
 ) : ViewModel() {
 
     private val _startState = MutableStateFlow<AppStartState>(AppStartState.Loading)
@@ -40,8 +31,10 @@ class MainViewModel(
         viewModelScope.launch {
             if (!onboardingPreferences.isOnboardingCompleted()) {
                 _startState.value = AppStartState.NeedsOnboarding
-            } else {
+            } else if (!authPreferences.isLoggedIn()) {
                 _startState.value = AppStartState.NeedsAuthentication
+            } else {
+                _startState.value = AppStartState.Authenticated
             }
         }
     }
