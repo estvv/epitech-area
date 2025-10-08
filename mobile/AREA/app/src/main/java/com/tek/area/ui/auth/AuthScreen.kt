@@ -24,13 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.tek.area.R
 
 @Composable
-fun AuthScreen(
-//    onLogin: () -> Unit,
-//    onRegister: () -> Unit,
-//    onSignInWithGoogle: () -> Unit = {},
-//    onSignInWithGithub: () -> Unit = {}
-// TODO: Add parameters for callbacks
-) {
+fun AuthScreen(onLoginSuccess: () -> Unit) {
     var isLogin by rememberSaveable { mutableStateOf(true) }
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var rememberMe by rememberSaveable { mutableStateOf(false) }
@@ -209,7 +203,6 @@ fun AuthScreen(
                     }
 
                     Column (modifier=Modifier.fillMaxWidth()) {
-                        Spacer(Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (isLogin) {
                                 Checkbox(
@@ -236,14 +229,7 @@ fun AuthScreen(
                     Spacer(Modifier.height(12.dp))
                     Button(
                         onClick = {
-                            // TODO: Validate + call API
-                            if (isLogin) {
-                                null
-                                // onLogin(email, password, rememberMe)
-                            } else {
-                                null
-                                // onRegister(email, password, name)
-                            }
+                            onLoginSuccess()
                         },
                         modifier = Modifier.fillMaxWidth(),
                         enabled = if (isLogin) isLoginFormValid else isRegisterFormValid
