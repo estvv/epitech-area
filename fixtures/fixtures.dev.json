@@ -89,8 +89,8 @@
         "properties": {
           "summary": { "type": "string" },
           "description": { "type": "string" },
-          "start": { "type": "string", "format": "date-time" },
-          "end": { "type": "string", "format": "date-time" },
+          "start": { "type": "string", "format": "date" },
+          "end": { "type": "string", "format": "date" },
           "location": { "type": "string" }
         },
         "required": ["summary", "start", "end"],
@@ -121,14 +121,14 @@
       "user_id": 1,
       "name": "Receive/Sending mail without cfg",
       "description": "",
-      "is_enable": false
+      "is_enabled": false
     },
     {
       "id": 2,
       "user_id": 1,
       "name": "Receive mail/Create calendar event to friday",
       "description": "",
-      "is_enable": true
+      "is_enabled": true
     }
   ],
   "action": [
