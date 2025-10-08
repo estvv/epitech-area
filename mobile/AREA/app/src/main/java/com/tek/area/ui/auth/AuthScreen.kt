@@ -363,6 +363,15 @@ fun AuthScreen(
                         ) {
                             Text(stringResource(R.string.auth_oauth_github))
                         }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            // onClick = onSignInWithMicrosoft(),
+                            onClick = {},
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.auth_oauth_microsoft))
+                        }
+
 
                         Spacer(Modifier.height(12.dp))
                         TextButton(onClick = { isLogin = !isLogin }) {

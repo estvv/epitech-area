@@ -33,6 +33,7 @@
     <string name="auth_continue_with">Or continue with</string>
     <string name="auth_oauth_google">Sign in with Google</string>
     <string name="auth_oauth_github">Sign in with GitHub</string>
+    <string name="auth_oauth_microsoft">Sign in with Microsoft</string>
     <string name="auth_password_mismatch">Passwords do not match</string>
 
     <string name="unknown_error">Unknown error</string>
