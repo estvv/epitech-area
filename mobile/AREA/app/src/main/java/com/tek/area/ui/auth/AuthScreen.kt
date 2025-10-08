@@ -388,3 +388,14 @@ fun AuthScreen(
         }
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+fun AuthScreenPreview() {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        AuthScreen({})
+    }
+}
