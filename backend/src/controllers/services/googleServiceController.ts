@@ -49,6 +49,8 @@ export default class GoogleService implements IService {
             });
 
             res.json({
+                message: 'Google authentication successful',
+                user_id: (user as User).id,
                 token,
                 refresh_token,
                 expires_in

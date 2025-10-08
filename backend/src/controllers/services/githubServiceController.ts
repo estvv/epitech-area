@@ -47,6 +47,8 @@ export default class GithubService implements IService {
             });
 
             res.json({
+                message: 'GitHub authentication successful',
+                user_id: (user as AuthenticatedUser).id,
                 token,
                 refresh_token,
                 expires_in
