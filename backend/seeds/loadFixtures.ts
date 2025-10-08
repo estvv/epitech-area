@@ -163,10 +163,6 @@ const loaders: Record<string, (rows: any[]) => Promise<void>> = {
     key: loadKeys
 };
 
-/**
- * Réinitialise les séquences PostgreSQL après le chargement des fixtures
- * Cela évite l'erreur "duplicate key value violates unique constraint"
- */
 async function resetSequences() {
     console.log('Resetting PostgreSQL sequences...');
 
@@ -205,8 +201,7 @@ async function main() {
 
     console.log('...Fixtures loaded.');
 
-    // Réinitialiser les séquences pour éviter les problèmes d'auto-increment
-    await resetSequences();
+    // await resetSequences();
 }
 
 main()
