@@ -1,5 +1,6 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+import { Strategy as MicrosoftStrategy } from 'passport-microsoft';
 import User from '../models/user.js';
 
 passport.use(
@@ -30,6 +31,44 @@ passport.use(
                 done(null, user);
             } catch (err) {
                 console.error('Error during Google OAuth:', err);
+                done(err, false);
+            }
+        }
+    )
+);
+
+passport.use(
+    new MicrosoftStrategy(
+        {
+            clientID: process.env.MICROSOFT_CLIENT_ID!,
+            clientSecret: process.env.MICROSOFT_CLIENT_SECRET!,
+            callbackURL: process.env.MICROSOFT_CALLBACK_URL!,
+            scope: ['openid', 'profile', 'email', 'offline_access', 'Mail.ReadWrite', 'Mail.Send', 'Calendars.ReadWrite']
+        },
+        async (accessToken: string, refreshToken: string, profile: any, done: any) => {
+            try {
+                let user = await User.findOne({ where: { microsoft_id: profile.id } });
+
+                if (!user) {
+                    console.log('Creating new user for Microsoft OAuth');
+                    user = await User.create({
+                        name: profile.displayName ?? '',
+                        email: profile.emails?.[0]?.value ?? '',
+                        microsoft_id: profile.id
+                    });
+                    console.log('New Microsoft user created:', user.id);
+                }
+
+                console.log('Microsoft OAuth successful');
+                await user.updateKeys('microsoft', {
+                    api_key: accessToken,
+                    refresh_key: refreshToken,
+                    expires_in: 3600
+                });
+
+                done(null, user);
+            } catch (err) {
+                console.error('Error during Microsoft OAuth:', err);
                 done(err, false);
             }
         }

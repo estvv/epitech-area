@@ -5,10 +5,12 @@ import AvailableActions from '../models/actionCatalog.js';
 import AvailableReactions from '../models/reactionCatalog.js';
 import SpotifyService from './services/spotifyServiceController.js';
 import GoogleService from './services/googleServiceController.js';
+import MicrosoftService from './services/microsoftServiceController.js';
 
 const services: Record<string, IService> = {
     spotify: new SpotifyService(),
-    google: new GoogleService()
+    google: new GoogleService(),
+    microsoft: new MicrosoftService()
 };
 
 function getService(serviceName: string): IService | null {
