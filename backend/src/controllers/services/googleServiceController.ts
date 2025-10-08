@@ -102,11 +102,11 @@ export default class GoogleService implements IService {
 
     // eslint-disable-next-line
     async logout(req: Request, res: Response): Promise<void> {
-        const userType = req.user as { userId: number; email: string } | undefined;
-        const userId = userType?.userId;
+        const userId = getUserIdFromExpiredToken(req);
 
         if (!userId) {
             res.status(401).json({ error: 'Unauthorized: user not logged in.' });
+            return;
         }
 
         try {

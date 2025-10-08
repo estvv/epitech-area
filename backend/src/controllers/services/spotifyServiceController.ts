@@ -23,7 +23,7 @@ export default class SpotifyService implements IService {
                 scope: SCOPE,
                 redirect_uri: REDIRECT_URI
             });
-            console.log('Spotify Login successful');
+            console.log('Spotify Login initiated');
             res.redirect(`https://accounts.spotify.com/authorize?${params}`);
         });
     }
