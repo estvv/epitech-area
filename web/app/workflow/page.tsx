@@ -19,7 +19,7 @@ const WorkflowBuilder = dynamic<{
   onNodesChange?: (nodes: any[]) => void
   onEdgesChange?: (edges: any[]) => void
 }>(
-  () => import('@/components/WorkflowBuilder'),
+  () => import('@/components/WorkflowBuilder').then((mod) => mod.default),
   {
     ssr: false,
     loading: () => (

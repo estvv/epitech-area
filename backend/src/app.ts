@@ -13,9 +13,25 @@ import passport from './config/passport.js';
 
 const app = express();
 
+// CORS pour accepter plusieurs origines en dév j'vais plusieurs pb y a des trucs qui tournait chez moi
+const allowedOrigins = [
+    process.env.SECURE_FRONTEND_URL,
+    'http://localhost:3000',
+    'http://localhost:3001'
+].filter(Boolean);
+
 app.use(
     cors({
-        origin: process.env.SECURE_FRONTEND_URL,
+        origin: (origin, callback) => {
+            if (!origin) return callback(null, true);
+
+            if (allowedOrigins.includes(origin)) {
+                callback(null, true);
+            } else {
+                console.warn(`CORS: Origin ${origin} not allowed`);
+                callback(new Error('Not allowed by CORS'));
+            }
+        },
         credentials: true
     })
 );
