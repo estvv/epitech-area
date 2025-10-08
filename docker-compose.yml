@@ -71,13 +71,13 @@ services:
   ########################################
   # APK Builder (Mobile)
   ########################################
-  apk_builder:
-    build: ./mobile
-    container_name: area_apk_builder
-    volumes:
-      - gradle_cache:/gradle_cache
-      - android_sdk:/sdk
-      - ./mobile/apk:/output
+  # apk_builder:
+  #   build: ./mobile
+  #   container_name: area_apk_builder
+  #   volumes:
+  #     - gradle_cache:/gradle_cache
+  #     - android_sdk:/sdk
+  #     - ./mobile/apk:/output
 
   ########################################
   # Worker
@@ -116,6 +116,21 @@ services:
       - GOOGLE_CALLBACK_URL
     command: >
       npx tsx src/watcher/index.ts
+
+  frontend:
+    build: ./frontend
+    container_name: next_frontend
+    restart: always
+    depends_on:
+      - backend
+    environment:
+      - PORT=${FRONT_PORT}
+      - SECURE_BACKEND_URL=${SECURE_BACKEND_URL}
+    ports:
+      - "${FRONT_PORT}:${FRONT_PORT}"
+    volumes:
+      - ./frontend/src:/app/src # TODO: remove in production
+      - ./frontend/public:/app/public
 
 ########################################
 # Volumes

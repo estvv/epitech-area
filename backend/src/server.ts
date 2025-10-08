@@ -1,20 +1,3 @@
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// chargement du .env avant imports
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-
-// check si les var sont chargées
-console.log('Environment check:');
-console.log('- JWT_SECRET:', process.env.JWT_SECRET ? '✓ Defined' : '✗ Missing');
-console.log('- DB_URL:', process.env.DB_URL ? '✓ Defined' : '✗ Missing');
-console.log('- PORT:', process.env.BACKEND_PORT || process.env.PORT || 8080);
-
-
 import fs from 'fs';
 import https from 'https';
 import http from 'http';
@@ -31,7 +14,7 @@ const startServer = async () => {
         await models.sequelize.sync({ alter: true });
         console.log('Database connection successful');
 
-        if (process.env.NODE_ENV === 'production') {
+        if (process.env.NODE_ENV === 'development') {
             const certs = {
                 key: fs.readFileSync('./certs/localhost-key.pem'),
                 cert: fs.readFileSync('./certs/localhost.pem')

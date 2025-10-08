@@ -32,3 +32,6 @@ dist/
 
 # ssl certif
 backend/certs/*.pem
+
+#
+fixtures/fixtures.dev.secret.json
