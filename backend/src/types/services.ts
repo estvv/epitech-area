@@ -57,6 +57,18 @@ export interface GoogleCalendarEventResult {
     htmlLink: any;
 }
 
+export interface GoogleCalendarPermissionsPayload {
+    calendarId: string;
+    targetEmail: string;
+    newRole: string;
+}
+
+export interface GoogleCalendarPermissionsResult {
+    calendarId: string;
+    targetEmail: string;
+    newRole: string;
+}
+
 // OpenWeather
 export type OpenweatherPayload = {
     city: string;
