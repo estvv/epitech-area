@@ -67,6 +67,9 @@ services:
       - GOOGLE_CLIENT_ID
       - GOOGLE_CLIENT_SECRET
       - GOOGLE_CALLBACK_URL
+      - GITHUB_CLIENT_ID
+      - GITHUB_CLIENT_SECRET
+      - GITHUB_CALLBACK_URL
 
   ########################################
   # APK Builder (Mobile)
@@ -117,20 +120,23 @@ services:
     command: >
       npx tsx src/watcher/index.ts
 
-  frontend:
-    build: ./frontend
-    container_name: next_frontend
-    restart: always
-    depends_on:
-      - backend
-    environment:
-      - PORT=${FRONT_PORT}
-      - SECURE_BACKEND_URL=${SECURE_BACKEND_URL}
-    ports:
-      - "${FRONT_PORT}:${FRONT_PORT}"
-    volumes:
-      - ./frontend/src:/app/src # TODO: remove in production
-      - ./frontend/public:/app/public
+  ########################################
+  # Frontend
+  ########################################
+  # frontend:
+  #   build: ./frontend
+  #   container_name: next_frontend
+  #   restart: always
+  #   depends_on:
+  #     - backend
+  #   environment:
+  #     - PORT=${FRONTEND_PORT}
+  #     - SECURE_BACKEND_URL=${SECURE_BACKEND_URL}
+  #   ports:
+  #     - "${FRONTEND_PORT}:${FRONTEND_PORT}"
+  #   volumes:
+  #     - ./frontend/src:/app/src # TODO: remove in production
+  #     - ./frontend/public:/app/public
 
 ########################################
 # Volumes

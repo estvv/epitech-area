@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node dist/server.js",
-    "dev": "tsx src/server.ts",
+    "dev": "tsx --env-file=../.env src/server.ts",
     "build": "tsc",
     "format": "prettier --write \"**/*.{ts,js}\"",
     "syncDB": "tsx --env-file=../.env src/syncDB.ts",
@@ -16,6 +16,7 @@
     "lint": "eslint \"src/**/*.ts\""
   },
   "dependencies": {
+    "@redis/client": "1.6.0",
     "ajv": "^8.17.1",
     "axios": "^1.12.2",
     "bcrypt": "^6.0.0",
@@ -24,16 +25,15 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.2",
     "express": "^5.1.0",
-    "express-session": "^1.18.2",
     "fs": "^0.0.1-security",
     "jsonwebtoken": "^9.0.2",
     "knex": "^3.1.0",
     "nodemailer": "^7.0.6",
     "passport": "^0.7.0",
+    "passport-github2": "^0.1.12",
     "passport-google-oauth20": "^2.0.0",
     "pg": "^8.11.0",
     "redis": "^5.8.2",
-    "@redis/client": "1.6.0",
     "sequelize": "^6.37.7",
     "swagger-ui-express": "^5.0.1",
     "yamljs": "^0.3.0"
@@ -47,6 +47,7 @@
     "@types/node": "^24.5.2",
     "@types/nodemailer": "^7.0.1",
     "@types/passport": "^1.0.17",
+    "@types/passport-github2": "^1.2.9",
     "@types/passport-google-oauth20": "^2.0.16",
     "@types/swagger-ui-express": "^4.1.8",
     "@types/yamljs": "^0.2.34",

@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useAuth } from '@/lib/hooks/useAuth'
+import { ServiceApi } from '@/lib/api'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -29,8 +30,8 @@ export default function LoginPage() {
 
   const handleGoogleLogin = () => {
     console.log('Google login initiated')
-    // authentification Google
-    alert('Connexion Google (à implémenter)')
+    const loginUrl = ServiceApi.getServiceLoginUrl('google');
+    window.location.href = loginUrl;
   }
 
   const handleDiscordLogin = () => {

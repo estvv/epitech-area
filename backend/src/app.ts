@@ -1,6 +1,9 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import systemRoutes from './routes/systemRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -11,18 +14,13 @@ import areaRoutes from './routes/areaRoutes.js';
 import { connectRedis } from './client.js';
 import passport from './config/passport.js';
 
+const filename = fileURLToPath(import.meta.url);
+const dir = dirname(filename);
+
+dotenv.config({ path: resolve(dir, '../../.env') });
+
 const app = express();
 
-<<<<<<< Updated upstream
-=======
-// CORS pour accepter plusieurs origines en dév j'vais plusieurs pb y a des trucs qui tournait chez moi
-const allowedOrigins = [
-    process.env.SECURE_FRONTEND_URL,
-    'http://localhost:8888',
-    'http://localhost:3001'
-].filter(Boolean);
-
->>>>>>> Stashed changes
 app.use(
     cors({
         origin: process.env.SECURE_FRONTEND_URL,

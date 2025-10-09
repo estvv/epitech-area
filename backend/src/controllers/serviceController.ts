@@ -3,12 +3,14 @@ import { IService } from '../types/services.js';
 import Service from '../models/service.js';
 import AvailableActions from '../models/actionCatalog.js';
 import AvailableReactions from '../models/reactionCatalog.js';
+import GithubService from './services/githubServiceController.js';
 import SpotifyService from './services/spotifyServiceController.js';
 import GoogleService from './services/googleServiceController.js';
 
 const services: Record<string, IService> = {
     spotify: new SpotifyService(),
-    google: new GoogleService()
+    google: new GoogleService(),
+    github: new GithubService()
 };
 
 function getService(serviceName: string): IService | null {
@@ -102,11 +104,45 @@ export const getServiceActionsById = async (req: any, res: any) => {
     try {
         const { code } = req.params;
 
-        const serv = await AvailableActions.findAll({
+        const service = await Service.findOne({
+            where: { code }
+        });
+
+        if (!service) {
+            return res.status(404).json({ message: 'Service not found' });
+        }
+
+        const actions = await AvailableActions.findAll({
             where: { service_code: code }
         });
 
-        res.status(200).json(serv);
+        // Transform actions to match frontend expectations
+        const transformedActions = actions.map((action: any, index: number) => {
+            // Extract name from code (e.g., "gmail.newMail" -> "New Mail")
+            const namePart = action.code.split('.').pop() || action.code;
+            const name = namePart
+                .replace(/([A-Z])/g, ' $1')
+                .replace(/^./, (str: string) => str.toUpperCase())
+                .trim();
+
+            return {
+                id: index + 1, // Generate a temporary ID
+                code: action.code,
+                name: action.description || name,
+                description: action.description,
+                service_id: service.code,
+                service: {
+                    id: service.code,
+                    code: service.code,
+                    name: service.name
+                },
+                icon: '⚡',
+                payload_schema: action.payload_schema,
+                output_schema: action.output_schema
+            };
+        });
+
+        res.status(200).json(transformedActions);
     } catch (error) {
         res.status(500).json({ message: 'Error fetching actions service' });
         console.error('Error fetching actions service:', error);
@@ -117,11 +153,45 @@ export const getServiceReactionsById = async (req: any, res: any) => {
     try {
         const { code } = req.params;
 
-        const serv = await AvailableReactions.findAll({
+        const service = await Service.findOne({
+            where: { code }
+        });
+
+        if (!service) {
+            return res.status(404).json({ message: 'Service not found' });
+        }
+
+        const reactions = await AvailableReactions.findAll({
             where: { service_code: code }
         });
 
-        res.status(200).json(serv);
+        // Transform reactions to match frontend expectations
+        const transformedReactions = reactions.map((reaction: any, index: number) => {
+            // Extract name from code (e.g., "gmail.sendMail" -> "Send Mail")
+            const namePart = reaction.code.split('.').pop() || reaction.code;
+            const name = namePart
+                .replace(/([A-Z])/g, ' $1')
+                .replace(/^./, (str: string) => str.toUpperCase())
+                .trim();
+
+            return {
+                id: index + 1, // Generate a temporary ID
+                code: reaction.code,
+                name: reaction.description || name,
+                description: reaction.description,
+                service_id: service.code,
+                service: {
+                    id: service.code,
+                    code: service.code,
+                    name: service.name
+                },
+                icon: '⚡',
+                payload_schema: reaction.payload_schema,
+                output_schema: reaction.output_schema
+            };
+        });
+
+        res.status(200).json(transformedReactions);
     } catch (error) {
         res.status(500).json({ message: 'Error fetching reactions service' });
         console.error('Error fetching reactions service:', error);

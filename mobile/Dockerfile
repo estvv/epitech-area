@@ -28,5 +28,5 @@ CMD echo "sdk.dir=$ANDROID_HOME" > local.properties && \
     GRADLE_USER_HOME=/gradle_cache ./gradlew assembleRelease \
     --info --stacktrace --no-daemon --build-cache && \
     mkdir -p $OUT_DIR && \
-    cp app/build/outputs/apk/release/app-*.apk $OUT_DIR && \
+    cp app/build/outputs/apk/release/app-release-unsigned.apk $OUT_DIR && \
     ls -lh $OUT_DIR

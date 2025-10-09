@@ -14,17 +14,17 @@ export function getUserIdFromExpiredToken(req: Request): number | undefined {
 
     if (!decoded || !decoded.userId) return undefined;
 
-    return decoded.userId; // userId from payload, regardless of expiry
+    return decoded.userId;
 }
 
-export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
+export async function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) {
     const { authcookie } = req.cookies;
 
     if (!authcookie) {
         return res.status(401).json({ message: 'Access denied. No token provided.' });
     }
 
-    const JWT_SECRET = process.env.JWT_SECRET;
+    const JWT_SECRET: string | undefined = process.env.JWT_SECRET || undefined;
 
     if (!JWT_SECRET) {
         console.error('JWT_SECRET is not defined in environment variables');
@@ -38,6 +38,4 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
         console.error('authenticateToken token verification failed: ', error);
         return res.status(401).json({ message: 'Invalid token.' });
     }
-};
-
-export default authenticateToken;
+}
