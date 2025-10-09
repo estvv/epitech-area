@@ -17,7 +17,7 @@ export function getUserIdFromExpiredToken(req: Request): number | undefined {
     return decoded.userId; // userId from payload, regardless of expiry
 }
 
-export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
+export async function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) {
     const { authcookie } = req.cookies;
 
     if (!authcookie) {
@@ -38,6 +38,4 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
         console.error('authenticateToken token verification failed: ', error);
         return res.status(401).json({ message: 'Invalid token.' });
     }
-};
-
-export default authenticateToken;
+}

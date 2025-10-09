@@ -3,12 +3,14 @@ import { IService } from '../types/services.js';
 import Service from '../models/service.js';
 import AvailableActions from '../models/actionCatalog.js';
 import AvailableReactions from '../models/reactionCatalog.js';
+import GithubService from './services/githubServiceController.js';
 import SpotifyService from './services/spotifyServiceController.js';
 import GoogleService from './services/googleServiceController.js';
 
 const services: Record<string, IService> = {
     spotify: new SpotifyService(),
-    google: new GoogleService()
+    google: new GoogleService(),
+    github: new GithubService()
 };
 
 function getService(serviceName: string): IService | null {

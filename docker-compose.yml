@@ -67,17 +67,20 @@ services:
       - GOOGLE_CLIENT_ID
       - GOOGLE_CLIENT_SECRET
       - GOOGLE_CALLBACK_URL
+      - GITHUB_CLIENT_ID
+      - GITHUB_CLIENT_SECRET
+      - GITHUB_CALLBACK_URL
 
   ########################################
   # APK Builder (Mobile)
   ########################################
-  # apk_builder:
-  #   build: ./mobile
-  #   container_name: area_apk_builder
-  #   volumes:
-  #     - gradle_cache:/gradle_cache
-  #     - android_sdk:/sdk
-  #     - ./mobile/apk:/output
+  apk_builder:
+    build: ./mobile
+    container_name: area_apk_builder
+    volumes:
+      - gradle_cache:/gradle_cache
+      - android_sdk:/sdk
+      - ./mobile/apk:/output
 
   ########################################
   # Worker
