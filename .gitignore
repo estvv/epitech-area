@@ -1,22 +1,28 @@
-# IDEs
+
 .vscode
 .vscode/
 .idea/
 
-# macOS
 .DS_Store
 
-# Environment variables
+# env variables
 .env
 .env.local
 
-# node_modules
-node_modules/
+
+*/node_modules/
 
 # Dev environment
 test-front/
 
 *.pem
 
-#
+.next/
+dist/
+*.tsbuildinfo
+
+*.log
+
+.DS_Store
+
 fixtures/fixtures.dev.secret.json

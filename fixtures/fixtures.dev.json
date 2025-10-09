@@ -116,55 +116,9 @@
   "user": [
   ],
   "area": [
-    {
-      "id": 1,
-      "user_id": 1,
-      "name": "Receive/Sending mail without cfg",
-      "description": "",
-      "is_enabled": false
-    },
-    {
-      "id": 2,
-      "user_id": 1,
-      "name": "Receive mail/Create calendar event to friday",
-      "description": "",
-      "is_enabled": true
-    }
   ],
   "action": [
-    {
-      "id": 1,
-      "area_id": 1,
-      "action_code": "gmail.newMail",
-      "payload": {}
-    },
-    {
-      "id": 2,
-      "area_id": 2,
-      "action_code": "gmail.newMail",
-      "payload": {}
-    }
   ],
   "reaction": [
-    {
-      "id": 1,
-      "area_id": 1,
-      "reaction_code": "gmail.sendMail",
-      "payload": {
-        "to": "areabogoss@gmail.com",
-        "subject": "Test mail !",
-        "body": "Ceci est un test pour l'AREA !\nSigné par un bogoss"
-      }
-    },
-    {
-      "id": 2,
-      "area_id": 2,
-      "reaction_code": "google.calendar.addEvent",
-      "payload": {
-        "summary": "Project Meeting",
-        "start": "2025-10-03T10:00:00Z",
-        "end": "2025-10-03T11:00:00Z"
-      }
-    }
   ]
 }

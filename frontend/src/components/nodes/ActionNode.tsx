@@ -1,0 +1,65 @@
+'use client'
+
+import { memo } from 'react'
+import { Handle, Position, NodeProps } from 'reactflow'
+import { Settings, X } from 'lucide-react'
+
+const ActionNode = ({ data, id }: NodeProps) => {
+  const colorClasses = {
+    blue: 'bg-blue-500',
+    green: 'bg-green-500',
+    red: 'bg-red-500',
+    yellow: 'bg-yellow-500',
+  }
+
+  const bgColorClasses = {
+    blue: 'bg-blue-50 border-blue-200',
+    green: 'bg-green-50 border-green-200',
+    red: 'bg-red-50 border-red-200',
+    yellow: 'bg-yellow-50 border-yellow-200',
+  }
+
+  const color = data.color || 'blue'
+
+  return (
+    <div className={`px-4 py-3 shadow-lg rounded-lg border-2 ${bgColorClasses[color as keyof typeof bgColorClasses]} min-w-[200px]`}>
+      <Handle
+        type="target"
+        position={Position.Left}
+        className="w-3 h-3 !bg-[#573280]"
+      />
+
+      <div className="flex items-start gap-3">
+        <div className={`w-10 h-10 rounded-lg ${colorClasses[color as keyof typeof colorClasses]} flex items-center justify-center text-white text-xl flex-shrink-0`}>
+          {data.icon}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <h3 className="text-sm font-semibold text-gray-900 truncate">{data.service}</h3>
+            <button className="text-gray-400 hover:text-gray-600 transition-colors">
+              <Settings className="w-4 h-4" />
+            </button>
+          </div>
+          <p className="text-xs text-gray-600 truncate">{data.action}</p>
+          <div className="mt-2 flex items-center gap-1">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+              Trigger
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <Handle
+        type="source"
+        position={Position.Right}
+        className="w-3 h-3 !bg-[#573280]"
+      />
+    </div>
+  )
+}
+
+export default memo(ActionNode)
+
+
+
+

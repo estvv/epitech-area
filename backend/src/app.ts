@@ -1,7 +1,9 @@
-import dotenv from 'dotenv';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import systemRoutes from './routes/systemRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -12,7 +14,10 @@ import areaRoutes from './routes/areaRoutes.js';
 import { connectRedis } from './client.js';
 import passport from './config/passport.js';
 
-dotenv.config();
+const filename = fileURLToPath(import.meta.url);
+const dir = dirname(filename);
+
+dotenv.config({ path: resolve(dir, '../../.env') });
 
 const app = express();
 

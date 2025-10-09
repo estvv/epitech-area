@@ -26,6 +26,7 @@ export default class GoogleService implements IService {
             prompt: 'consent',
             session: false
         })(req, res, next);
+
         console.log('Google Login initiated');
     }
 
@@ -37,9 +38,6 @@ export default class GoogleService implements IService {
                 return;
             }
             const token = jwt.sign({ userId: (user as User).id, email: (user as User).email }, process.env.JWT_SECRET!, { expiresIn: '1h' });
-            const userKey = await (user as User).getKey('google');
-            const refresh_token = userKey?.refresh_key ?? null;
-            const expires_in = 3600;
 
             res.cookie('authcookie', token, {
                 maxAge: 4 * 60 * 60 * 1000,
@@ -48,13 +46,7 @@ export default class GoogleService implements IService {
                 secure: process.env.NODE_ENV === 'production'
             });
 
-            res.json({
-                message: 'Google authentication successful',
-                user_id: (user as User).id,
-                token,
-                refresh_token,
-                expires_in
-            });
+            res.redirect(process.env.SECURE_FRONTEND_URL!);
         })(req, res);
     }
 
