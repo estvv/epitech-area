@@ -6,9 +6,6 @@ export const getUserProfile = async (req: any, res: any) => {
     try {
         const userId = req.user?.userId;
 
-        console.log(req);
-        console.log(req.user);
-
         if (!userId) {
             return res.status(401).json({ error: 'Unauthorized' });
         }
