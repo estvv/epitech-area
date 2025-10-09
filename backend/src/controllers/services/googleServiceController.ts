@@ -43,7 +43,7 @@ export default class GoogleService implements IService {
                 maxAge: 4 * 60 * 60 * 1000,
                 httpOnly: true,
                 sameSite: 'lax',
-                secure: true
+                secure: process.env.NODE_ENV === 'production'
             });
 
             res.redirect(process.env.SECURE_FRONTEND_URL!);
