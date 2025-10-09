@@ -114,7 +114,6 @@ async function loadUsers(rows: NonNullable<Fixtures['user']>) {
 async function loadAreas(rows: NonNullable<Fixtures['area']>) {
     for (const a of rows) {
         await Area.upsert({
-            id: a.id,
             user_id: a.user_id,
             name: a.name,
             description: a.description,
@@ -128,7 +127,6 @@ async function loadActions(rows: NonNullable<Fixtures['action']>) {
     await Promise.all(
         rows.map(a =>
             Action.upsert({
-                id: a.id,
                 area_id: a.area_id,
                 action_code: a.action_code,
                 payload: a.payload ?? {}
@@ -142,7 +140,6 @@ async function loadReactions(rows: NonNullable<Fixtures['reaction']>) {
     await Promise.all(
         rows.map(r =>
             Reaction.upsert({
-                id: r.id,
                 area_id: r.area_id,
                 reaction_code: r.reaction_code,
                 payload: r.payload ?? {}

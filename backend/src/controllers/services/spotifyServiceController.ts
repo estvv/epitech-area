@@ -50,19 +50,19 @@ export default class SpotifyService implements IService {
                     { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
                 );
                 const { access_token, refresh_token, expires_in } = response.data;
-                const userType = req.user as { userId: number; email: string } | undefined;
+                const userType = req.user as { user_id: number; email: string } | undefined;
 
-                if (!userType?.userId) {
+                if (!userType?.user_id) {
                     res.status(401).json({ error: 'User not authenticated' });
                     return;
                 }
-                console.log('User ID from JWT:', userType.userId);
+                console.log('User ID from JWT:', userType.user_id);
                 console.log('Spotify OAuth successful');
                 console.log('Access Token:', access_token);
                 console.log('Refresh Token:', refresh_token);
                 console.log('Expires In:', expires_in);
 
-                const user = await User.findByPk(userType.userId);
+                const user = await User.findByPk(userType.user_id);
                 if (!user) {
                     res.status(404).json({ error: 'User not found, could not update keys' });
                     return;
@@ -84,16 +84,16 @@ export default class SpotifyService implements IService {
     // eslint-disable-next-line
     async refreshToken(req: Request, res: Response): Promise<void> {
         authenticateToken(req, res, async () => {
-            const userType = req.user as { userId: number; email: string } | undefined;
-            const userId = userType?.userId;
+            const userType = req.user as { user_id: number; email: string } | undefined;
+            const user_id = userType?.user_id;
 
-            if (!userId) {
+            if (!user_id) {
                 res.status(401).json({ error: 'Unauthorized: user not logged in.' });
                 return;
             }
-            console.log('User ID for token refresh:', userId);
+            console.log('User ID for token refresh:', user_id);
 
-            const user = await User.findByPk(userId);
+            const user = await User.findByPk(user_id);
             const userKey = await user?.getKey('spotify');
             const userRefreshToken = userKey?.refresh_key;
 
@@ -129,16 +129,16 @@ export default class SpotifyService implements IService {
 
     // eslint-disable-next-line
     async logout(req: Request, res: Response): Promise<void> {
-        const userType = req.user as { userId: number; email: string } | undefined;
-        const userId = userType?.userId;
+        const userType = req.user as { user_id: number; email: string } | undefined;
+        const user_id = userType?.user_id;
 
-        if (!userId) {
+        if (!user_id) {
             res.status(401).json({ error: 'Unauthorized: user not logged in.' });
             return;
         }
 
         try {
-            const user = await User.findByPk(userId);
+            const user = await User.findByPk(user_id);
             if (!user) {
                 res.status(404).json({ error: 'User not found.' });
                 return;

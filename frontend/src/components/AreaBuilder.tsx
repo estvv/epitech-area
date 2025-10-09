@@ -15,6 +15,7 @@ import ReactFlow, {
   Panel,
   ReactFlowInstance,
 } from 'reactflow'
+
 import 'reactflow/dist/style.css'
 
 import ActionNode from './nodes/ActionNode'
@@ -29,28 +30,26 @@ const nodeTypes: NodeTypes = {
 const initialNodes: Node[] = []
 const initialEdges: Edge[] = []
 
-interface WorkflowBuilderProps {
+interface AreaBuilderProps {
   actions: Action[]
   reactions: Reaction[]
   onNodesChange?: (nodes: any[]) => void
   onEdgesChange?: (edges: any[]) => void
 }
 
-export default function WorkflowBuilder({ actions, reactions, onNodesChange: onNodesChangeProp, onEdgesChange: onEdgesChangeProp }: WorkflowBuilderProps) {
+export default function AreaBuilder({ actions, reactions, onNodesChange: onNodesChangeProp, onEdgesChange: onEdgesChangeProp }: AreaBuilderProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const [nodeId, setNodeId] = useState(1)
   const reactFlowWrapper = useRef<HTMLDivElement>(null)
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null)
 
-  // Notifier les changements de nodes au parent
   useEffect(() => {
     if (onNodesChangeProp) {
       onNodesChangeProp(nodes)
     }
   }, [nodes, onNodesChangeProp])
 
-  // Notifier les changements d'edges au parent
   useEffect(() => {
     if (onEdgesChangeProp) {
       onEdgesChangeProp(edges)
@@ -109,14 +108,12 @@ export default function WorkflowBuilder({ actions, reactions, onNodesChange: onN
           type: droppedData.type,
           position,
           data: {
-            ...droppedData.action || droppedData.reaction,
-            color: droppedData.color,
-            service: droppedData.action?.service?.name || droppedData.reaction?.service?.name,
-            action: droppedData.action?.name,
-            reaction: droppedData.reaction?.name,
-            icon: droppedData.action?.icon || droppedData.reaction?.icon || '⚡',
-            // Stocker le code pour l'envoi au backend
-            code: droppedData.action?.code || droppedData.reaction?.code,
+            ...droppedData.reaction || droppedData.action,
+            color: droppedData.color || 'purple',
+            service: droppedData.reaction?.service?.name || droppedData.action?.service?.name,
+            name: droppedData.reaction?.name || droppedData.action?.name,
+            icon: droppedData.reaction?.icon || droppedData.action?.icon || '⚡',
+            code: droppedData.reaction?.code || droppedData.action?.code,
           },
         }
 
@@ -152,21 +149,20 @@ export default function WorkflowBuilder({ actions, reactions, onNodesChange: onN
         <Controls />
         <Panel position="top-left" className="bg-white/90 backdrop-blur-sm p-3 rounded-lg shadow-lg">
           <div className="text-sm text-gray-600">
-            <p className="font-semibold text-gray-900 mb-1">💡 Guide rapide</p>
-            <p>• Glissez-déposez les actions et réactions</p>
-            <p>• Connectez-les en traçant des liens</p>
-            <p>• Sauvegardez votre workflow</p>
+            <p className="font-semibold text-gray-900 mb-1">💡 Tutorial</p>
+            <p>• Drag and Drop Actions & Reactions</p>
+            <p>• Connect them</p>
+            <p>• Save it !</p>
           </div>
         </Panel>
-        {nodes.length === 0 && (
+        {/* {nodes.length === 0 && (
           <Panel position="top-center" className="bg-[#573280]/10 backdrop-blur-sm p-4 rounded-lg">
             <p className="text-[#573280] font-medium">
-              👈 Commencez par glisser-déposer une action depuis la barre latérale
+              👈 Start to use it by dragging an Action and a Reaction
             </p>
           </Panel>
-        )}
+        )} */}
       </ReactFlow>
     </div>
   )
 }
-

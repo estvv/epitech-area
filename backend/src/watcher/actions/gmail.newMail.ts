@@ -94,7 +94,6 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
     const key = await getGoogleKey(payload.user_id);
 
     if (!key) {
-        console.error("Can't find a google key for the user with id", payload.user_id);
         return null;
     }
 

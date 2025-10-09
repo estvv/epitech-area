@@ -10,11 +10,11 @@ export function getUserIdFromExpiredToken(req: Request): number | undefined {
 
     if (!authcookie) return undefined;
 
-    const decoded = jwt.decode(authcookie) as { userId?: number } | null;
+    const decoded = jwt.decode(authcookie) as { user_id?: number } | null;
 
-    if (!decoded || !decoded.userId) return undefined;
+    if (!decoded || !decoded.user_id) return undefined;
 
-    return decoded.userId;
+    return decoded.user_id;
 }
 
 export async function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) {

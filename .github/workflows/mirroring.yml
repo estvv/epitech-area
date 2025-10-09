@@ -23,7 +23,7 @@ jobs:
         run: |
           if [ "${GITHUB_REPOSITORY}" = "${MIRROR_REPO}" ]; then
             echo "skip=true" >> $GITHUB_OUTPUT
-            echo "❌ Aborting workflow: this is the mirror repo."
+            echo "Aborting workflow: this is the mirror repo."
           else
             echo "skip=false" >> $GITHUB_OUTPUT
           fi

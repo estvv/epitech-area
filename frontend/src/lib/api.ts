@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.SECURE_BACKEND_URL || 'https://localhost:8888';
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://localhost:8888';
 
 export interface LoginRequest {
   email: string;

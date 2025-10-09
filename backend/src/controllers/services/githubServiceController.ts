@@ -33,7 +33,7 @@ export default class GithubService implements IService {
                 return;
             }
 
-            const token = jwt.sign({ userId: (user as AuthenticatedUser).id, email: (user as AuthenticatedUser).email }, process.env.JWT_SECRET!, {
+            const token = jwt.sign({ user_id: (user as AuthenticatedUser).id, email: (user as AuthenticatedUser).email }, process.env.JWT_SECRET!, {
                 expiresIn: '1year'
             });
             const refresh_token = null;
@@ -63,15 +63,15 @@ export default class GithubService implements IService {
 
     // eslint-disable-next-line class-methods-use-this
     async logout(req: Request, res: Response): Promise<void> {
-        const userId = getUserIdFromExpiredToken(req);
+        const user_id = getUserIdFromExpiredToken(req);
 
-        if (!userId) {
+        if (!user_id) {
             res.status(401).json({ error: 'Unauthorized: user not logged in.' });
             return;
         }
 
         try {
-            const user = await User.findByPk(userId);
+            const user = await User.findByPk(user_id);
             if (!user) {
                 res.status(404).json({ error: 'User not found.' });
                 return;

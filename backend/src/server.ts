@@ -1,6 +1,5 @@
 import fs from 'fs';
 import https from 'https';
-import http from 'http';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
