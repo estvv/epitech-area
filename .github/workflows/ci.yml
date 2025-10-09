@@ -60,4 +60,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: area-mobile-apk
-          path: /tmp/mobile/apk
+          path: /tmp/mobile/apk/app-release-unsigned.apk
