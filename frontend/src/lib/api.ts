@@ -1,7 +1,5 @@
-// Configuration de l'API
 const API_BASE_URL = process.env.SECURE_BACKEND_URL || 'https://localhost:8888';
 
-// Types pour les requêtes d'authentification
 export interface LoginRequest {
   email: string;
   password: string;
@@ -31,26 +29,17 @@ export interface ApiError {
   error: string;
 }
 
-// Classe pour gérer les erreurs API
 export class ApiException extends Error {
-  constructor(
-    public status: number,
-    public message: string,
-    public data?: any
-  ) {
+  constructor(public status: number, public message: string, public data?: any) {
     super(message);
     this.name = 'ApiException';
   }
 }
 
-// Client API pour l'authentification
 export class AuthApi {
   private static baseUrl = `${API_BASE_URL}/api/auth`;
 
-  private static async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
+  private static async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
 
     const config: RequestInit = {
@@ -58,7 +47,7 @@ export class AuthApi {
         'Content-Type': 'application/json',
         ...options.headers,
       },
-      credentials: 'include', // les cookies
+      credentials: 'include',
       ...options,
     };
 
@@ -67,11 +56,7 @@ export class AuthApi {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new ApiException(
-          response.status,
-          data.error || 'Une erreur est survenue',
-          data
-        );
+        throw new ApiException(response.status, data.error || 'An error occured.', data);
       }
 
       return data;
@@ -79,13 +64,7 @@ export class AuthApi {
       if (error instanceof ApiException) {
         throw error;
       }
-
-      // Erreur réseau ou autre
-      throw new ApiException(
-        0,
-        'Erreur de connexion au serveur. Vérifiez votre connexion internet.',
-        error
-      );
+      throw new ApiException(0, 'Connexion error.', error);
     }
   }
 
@@ -110,41 +89,10 @@ export class AuthApi {
   }
 }
 
-// gestion des tokens
-export class AuthUtils {
-  static saveToken(token: string) {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('auth_token', token);
-    }
-  }
-
-  static getToken(): string | null {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('auth_token');
-    }
-    return null;
-  }
-
-  static removeToken() {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('auth_token');
-    }
-  }
-
-  static isAuthenticated(): boolean {
-    return this.getToken() !== null;
-  }
-
-}
-
-// Client API pour les utilisateurs
 export class UserApi {
   private static baseUrl = `${API_BASE_URL}/api/users`;
 
-  private static async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
+  private static async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
 
     const config: RequestInit = {
@@ -152,7 +100,7 @@ export class UserApi {
         'Content-Type': 'application/json',
         ...options.headers,
       },
-      credentials: 'include', // Important pour envoyer les cookies
+      credentials: 'include',
       ...options,
     };
 
@@ -163,7 +111,7 @@ export class UserApi {
       if (!response.ok) {
         throw new ApiException(
           response.status,
-          data.error || 'Une erreur est survenue',
+          data.error || 'An error occured.',
           data
         );
       }
@@ -176,7 +124,7 @@ export class UserApi {
 
       throw new ApiException(
         0,
-        'Erreur de connexion au serveur. Vérifiez votre connexion internet.',
+        'Connexion error. Vérifiez votre connexion internet.',
         error
       );
     }
@@ -242,14 +190,10 @@ export interface CreateAreaReactionRequest {
   payload: any;
 }
 
-// Client API pour les services
 export class ServiceApi {
   private static baseUrl = `${API_BASE_URL}/api/services`;
 
-  private static async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
+  private static async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
 
     const config: RequestInit = {
@@ -266,11 +210,7 @@ export class ServiceApi {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new ApiException(
-          response.status,
-          data.error || 'Une erreur est survenue',
-          data
-        );
+        throw new ApiException(response.status, data.error || 'An error occured.', data);
       }
 
       return data;
@@ -279,11 +219,7 @@ export class ServiceApi {
         throw error;
       }
 
-      throw new ApiException(
-        0,
-        'Erreur de connexion au serveur.',
-        error
-      );
+      throw new ApiException(0, 'Connexion error.', error);
     }
   }
 
@@ -308,14 +244,10 @@ export class ServiceApi {
   }
 }
 
-// Client API pour les areas
 export class AreaApi {
   private static baseUrl = `${API_BASE_URL}/api/areas`;
 
-  private static async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
+  private static async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
 
     const config: RequestInit = {
@@ -332,11 +264,7 @@ export class AreaApi {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new ApiException(
-          response.status,
-          data.error || 'Une erreur est survenue',
-          data
-        );
+        throw new ApiException(response.status, data.error || 'An error occured.', data);
       }
 
       return data;
@@ -345,11 +273,7 @@ export class AreaApi {
         throw error;
       }
 
-      throw new ApiException(
-        0,
-        'Erreur de connexion au serveur.',
-        error
-      );
+      throw new ApiException(0, 'Connexion error.', error);
     }
   }
 
@@ -393,20 +317,14 @@ export class AreaApi {
     });
   }
 
-  static async createAreaAction(
-    areaId: number,
-    data: CreateAreaActionRequest
-  ): Promise<any> {
+  static async createAreaAction(areaId: number, data: CreateAreaActionRequest): Promise<any> {
     return this.request<any>(`/${areaId}/actions`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
-  static async createAreaReaction(
-    areaId: number,
-    data: CreateAreaReactionRequest
-  ): Promise<any> {
+  static async createAreaReaction(areaId: number, data: CreateAreaReactionRequest): Promise<any> {
     return this.request<any>(`/${areaId}/reactions`, {
       method: 'POST',
       body: JSON.stringify(data),

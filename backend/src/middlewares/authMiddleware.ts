@@ -14,7 +14,7 @@ export function getUserIdFromExpiredToken(req: Request): number | undefined {
 
     if (!decoded || !decoded.userId) return undefined;
 
-    return decoded.userId; // userId from payload, regardless of expiry
+    return decoded.userId;
 }
 
 export async function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) {

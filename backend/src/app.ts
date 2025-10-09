@@ -1,6 +1,9 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import systemRoutes from './routes/systemRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -11,24 +14,16 @@ import areaRoutes from './routes/areaRoutes.js';
 import { connectRedis } from './client.js';
 import passport from './config/passport.js';
 
-const app = express();
+const filename = fileURLToPath(import.meta.url);
+const dir = dirname(filename);
 
-const allowedOrigins = [process.env.SECURE_FRONTEND_URL, 'http://localhost:8888', 'http://localhost:3001'].filter(Boolean);
+dotenv.config({ path: resolve(dir, '../../.env') });
+
+const app = express();
 
 app.use(
     cors({
-        origin: (origin, callback) => {
-            if (!origin) {
-                return callback(null, true);
-            }
-
-            if (allowedOrigins.includes(origin)) {
-                callback(null, true);
-            } else {
-                console.warn(`CORS: Origin ${origin} not allowed`);
-                callback(new Error('Not allowed by CORS'));
-            }
-        },
+        origin: process.env.SECURE_FRONTEND_URL,
         credentials: true
     })
 );

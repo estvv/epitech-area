@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react';
-import { AuthApi, AuthUtils, UserApi, ApiException, LoginRequest, RegisterRequest, UserProfile } from '../api';
+import { AuthApi, UserApi, ApiException, LoginRequest, RegisterRequest, UserProfile } from '../api';
 
 export interface AuthState {
   isAuthenticated: boolean;
@@ -26,7 +26,6 @@ export function useAuth(): AuthState & AuthActions {
     error: null,
   });
 
-  // Récupérer les informations de l'utilisateur
   const fetchUser = useCallback(async (): Promise<void> => {
     try {
       const user = await UserApi.getCurrentUser();
@@ -37,7 +36,6 @@ export function useAuth(): AuthState & AuthActions {
         isLoading: false,
       }));
     } catch (error) {
-      // Si l'erreur est 401, l'utilisateur n'est pas connecté
       setState(prev => ({
         ...prev,
         isAuthenticated: false,
@@ -47,8 +45,6 @@ export function useAuth(): AuthState & AuthActions {
     }
   }, []);
 
-  // Vérifier l'authentification au chargement
-  // On essaie de récupérer l'utilisateur directement (le cookie sera envoyé automatiquement)
   useEffect(() => {
     fetchUser();
   }, [fetchUser]);
