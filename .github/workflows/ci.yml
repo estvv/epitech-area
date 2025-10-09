@@ -28,7 +28,7 @@ jobs:
       - name: Verify TypeScript formatting with Prettier
         working-directory: ./backend
         run: npm run check
-        
+
       - name: Verify TypeScript code quality with ESLint
         working-directory: ./backend
         run: npm run lint
@@ -54,7 +54,11 @@ jobs:
       - name: Build Android APK inside Docker
         working-directory: ./mobile
         run: |
-          docker run --rm -v /tmp/mobile/apk:/output area-mobile:test
+          docker run --rm \
+          -v /tmp/mobile/apk:/output \
+          -v gradle_cache:/gradle_cache \
+          -v android_sdk:/sdk \
+          area-mobile:test
 
       - name: Upload generated APK artifact
         uses: actions/upload-artifact@v4
