@@ -42,7 +42,7 @@ export default class GoogleService implements IService {
             res.cookie('authcookie', token, {
                 maxAge: 4 * 60 * 60 * 1000,
                 httpOnly: true,
-                sameSite: 'none',
+                sameSite: 'lax',
                 secure: process.env.NODE_ENV === 'production'
             });
 
@@ -124,7 +124,7 @@ export default class GoogleService implements IService {
 
             res.clearCookie('authcookie', {
                 httpOnly: true,
-                sameSite: 'none',
+                sameSite: 'lax',
                 secure: process.env.NODE_ENV === 'production'
             });
 
