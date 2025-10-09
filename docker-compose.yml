@@ -4,7 +4,6 @@ services:
   ########################################
   database:
     image: postgres:16
-    container_name: area_postgres_db
     restart: always
     ports:
       - "${DB_PORT}:5432"
@@ -26,7 +25,6 @@ services:
   ########################################
   redis:
     image: redis:7
-    container_name: area_redis
     restart: always
     ports:
       - "${REDIS_PORT}:6379"
@@ -42,7 +40,6 @@ services:
   ########################################
   backend:
     build: ./backend
-    container_name: area_express_backend
     restart: always
     depends_on:
       database:
@@ -76,7 +73,6 @@ services:
   ########################################
   apk_builder:
     build: ./mobile
-    container_name: area_apk_builder
     volumes:
       - gradle_cache:/gradle_cache
       - android_sdk:/sdk
@@ -87,7 +83,6 @@ services:
   ########################################
   worker:
     build: ./backend
-    container_name: area_worker
     restart: always
     depends_on:
       redis:
@@ -106,7 +101,6 @@ services:
   ########################################
   watcher:
     build: ./backend
-    container_name: area_watcher
     restart: always
     depends_on:
       redis:
