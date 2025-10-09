@@ -13,7 +13,7 @@ const dir = dirname(filename);
 
 dotenv.config({ path: resolve(dir, '../../.env') });
 
-const PORT = process.env.PORT || 8080; // à cause d'achille -> PORT est BACKEND_PORT mais il est chiant
+const PORT = process.env.BACKEND_PORT || process.env.PORT || 8080;
 
 setupSwagger(app);
 
