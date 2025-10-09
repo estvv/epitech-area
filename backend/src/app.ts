@@ -13,11 +13,7 @@ import passport from './config/passport.js';
 
 const app = express();
 
-const allowedOrigins = [
-    process.env.SECURE_FRONTEND_URL,
-    'http://localhost:8888',
-    'http://localhost:3001'
-].filter(Boolean);
+const allowedOrigins = [process.env.SECURE_FRONTEND_URL, 'http://localhost:8888', 'http://localhost:3001'].filter(Boolean);
 
 app.use(
     cors({

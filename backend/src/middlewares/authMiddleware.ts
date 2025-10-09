@@ -24,7 +24,7 @@ export async function authenticateToken(req: AuthRequest, res: Response, next: N
         return res.status(401).json({ message: 'Access denied. No token provided.' });
     }
 
-    const JWT_SECRET = process.env.JWT_SECRET;
+    const JWT_SECRET: string | undefined = process.env.JWT_SECRET || undefined;
 
     if (!JWT_SECRET) {
         console.error('JWT_SECRET is not defined in environment variables');
