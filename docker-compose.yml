@@ -74,13 +74,13 @@ services:
   ########################################
   # APK Builder (Mobile)
   ########################################
-  # apk_builder:
-  #   build: ./mobile
-  #   container_name: area_apk_builder
-  #   volumes:
-  #     - gradle_cache:/gradle_cache
-  #     - android_sdk:/sdk
-  #     - ./mobile/apk:/output
+  apk_builder:
+    build: ./mobile
+    container_name: area_apk_builder
+    volumes:
+      - gradle_cache:/gradle_cache
+      - android_sdk:/sdk
+      - ./mobile/apk:/output
 
   ########################################
   # Worker
