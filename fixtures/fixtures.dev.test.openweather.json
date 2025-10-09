@@ -1,0 +1,123 @@
+{
+  "service": [
+    {
+      "code": "gmail",
+      "name": "Gmail"
+    },
+    {
+      "code": "google",
+      "name": "Google"
+    },
+    {
+      "code": "googleCalendar",
+      "name": "Google Calendar"
+    },
+    {
+      "code": "openweather",
+      "name": "Open Weather"
+    }
+  ],
+  "action_catalog": [
+    {
+      "code": "openweather.rainAtLocation",
+      "service_code": "openweather",
+      "auth": "apiKey",
+      "description": "Trigger if it is raining in a given city",
+      "payload_schema": {
+        "properties": {
+          "city": { "type": "string" },
+          "country": { "type": "string" },
+          "time": { "type": "string", "format": "date" }
+        },
+        "required": ["city"],
+        "example": {
+          "city": "Paris",
+          "country": "FR",
+          "timestamp": "2025-10-05T18:00:00Z"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "city": { "type": "string" },
+          "precipitation": { "type": "boolean" }
+        },
+        "required": ["city", "country"],
+        "example": {
+          "city": "Paris",
+          "country": "FR",
+          "precipitation": true
+        }
+      }
+    }
+  ],
+  "reaction_catalog": [
+    {
+      "code": "gmail.sendMail",
+      "service_code": "gmail",
+      "auth": "oauth2",
+      "description": "Sending mail",
+      "payload_schema": {
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["to"],
+        "example": {
+          "to": "random@email.com",
+          "subject": "random subject",
+          "body": "random body"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["to", "subject", "body"],
+        "example": {
+          "to": "random@email.com",
+          "subject": "random subject",
+          "body": "random body"
+        }
+      }
+    }
+  ],
+  "user": [
+  ],
+  "key": [
+  ],
+  "area": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "name": "Is raining at / Send a mail",
+      "description": "",
+      "is_enabled": true
+    }
+  ],
+  "action": [
+    {
+      "id": 1,
+      "area_id": 3,
+      "action_code": "openweather.rainAtLocation",
+      "payload": {
+        "city": "Cancun",
+        "country": "Mexico"
+      }
+    }
+  ],
+  "reaction": [
+    {
+      "id": 1,
+      "area_id": 3,
+      "reaction_code": "gmail.sendMail",
+      "payload": {
+        "to": "areabogoss@gmail.com",
+        "subject": "Attention !",
+        "body": "Il pleut à {city} !"
+      }
+    }
+  ]
+}

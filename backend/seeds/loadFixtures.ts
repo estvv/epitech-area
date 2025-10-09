@@ -7,6 +7,7 @@ import User from '../src/models/user';
 import Area from '../src/models/area';
 import Action from '../src/models/action';
 import Reaction from '../src/models/reaction';
+import Key from '../src/models/key';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -17,7 +18,7 @@ const __dirname = dirname(__filename);
 
 dotenv.config({ path: resolve(__dirname, './../../.env') });
 
-const sequelize = new Sequelize(process.env.DB_URL as string, {
+const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:5432/${process.env.DB_NAME}`, {
     logging: false
 });
 
@@ -28,6 +29,7 @@ User.initModel(sequelize);
 Area.initModel(sequelize);
 Action.initModel(sequelize);
 Reaction.initModel(sequelize);
+Key.initModel(sequelize);
 
 type JsonAny = Record<string, unknown>;
 
@@ -35,11 +37,25 @@ type Fixtures = {
     service: Array<{ code: string; name: string }>;
     action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
     reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
-    user: Array<{ id: number; name: string; email: string; password: string }>;
+    user: Array<{ id: number; name: string; email: string; password: string; google_id: string }>;
     area: Array<{ id: number; user_id: number; name: string; is_enabled: boolean; description: string }>;
     action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
     reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
+    key: Array<{ id: number; user_id: number; service_code: string; api_key: string; expires_at: Date; refresh_key: string }>;
 };
+
+async function loadKeys(rows: NonNullable<Fixtures['key']>) {
+    for (const row of rows) {
+        await Key.upsert({
+            user_id: row.user_id,
+            service_code: row.service_code,
+            api_key: row.api_key,
+            expires_at: row.expires_at,
+            refresh_key: row.refresh_key
+        });
+    }
+    console.log('Keys loaded.');
+}
 
 async function loadServices(rows: NonNullable<Fixtures['service']>) {
     for (const row of rows) {
@@ -79,12 +95,17 @@ async function loadReactionCatalog(rows: NonNullable<Fixtures['action_catalog']>
 
 async function loadUsers(rows: NonNullable<Fixtures['user']>) {
     for (const u of rows) {
-        const hashedPassword = await bcrypt.hash(u.password, 10);
+        let hashedPassword = '';
+
+        if (u.password != '') {
+            hashedPassword = await bcrypt.hash(u.password, 10);
+        }
 
         await User.upsert({
+            name: u.name,
             email: u.email,
             password: hashedPassword,
-            name: u.name
+            google_id: u.google_id
         });
     }
     console.log('Users loaded.');
@@ -138,40 +159,17 @@ const loaders: Record<string, (rows: any[]) => Promise<void>> = {
     user: loadUsers,
     area: loadAreas,
     action: loadActions,
-    reaction: loadReactions
+    reaction: loadReactions,
+    key: loadKeys
 };
-
-/**
- * Réinitialise les séquences PostgreSQL après le chargement des fixtures
- * Cela évite l'erreur "duplicate key value violates unique constraint"
- */
-async function resetSequences() {
-    console.log('Resetting PostgreSQL sequences...');
-
-    const tables = ['area', 'action', 'reaction', 'user', 'service', 'action_catalog', 'reaction_catalog'];
-
-    for (const table of tables) {
-        try {
-            const tableName = table === 'user' ? '"user"' : table;
-            await sequelize.query(
-                `SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE(MAX(id), 1)) FROM ${tableName};`
-            );
-            console.log(`  ✓ Sequence reset for table: ${table}`);
-        } catch (error) {
-            console.error(`  ✗ Error resetting sequence for table ${table}:`, error);
-        }
-    }
-
-    console.log('Sequences reset completed.');
-}
 
 async function main() {
     await sequelize.authenticate();
-    const data = JSON.parse(readFileSync('../fixtures/fixtures.dev.json', 'utf8')) as Fixtures;
+    const data = JSON.parse(readFileSync(`../fixtures/${process.env.FIXTURES_FILENAME}`, 'utf8')) as Fixtures;
 
     console.log('Fixtures loading...');
 
-    for (const section of ['service', 'action_catalog', 'reaction_catalog', 'user', 'area', 'action', 'reaction']) {
+    for (const section of ['service', 'action_catalog', 'reaction_catalog', 'user', 'area', 'action', 'reaction', 'key']) {
         const rows = data[section];
 
         if (rows && Array.isArray(rows) && rows.length) {
@@ -184,9 +182,6 @@ async function main() {
     }
 
     console.log('...Fixtures loaded.');
-
-    // Réinitialiser les séquences pour éviter les problèmes d'auto-increment
-    await resetSequences();
 }
 
 main()

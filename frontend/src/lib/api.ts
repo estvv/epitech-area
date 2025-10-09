@@ -1,5 +1,5 @@
 // Configuration de l'API
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+const API_BASE_URL = process.env.SECURE_BACKEND_URL || 'https://localhost:8888';
 
 // Types pour les requêtes d'authentification
 export interface LoginRequest {
@@ -301,6 +301,10 @@ export class ServiceApi {
 
   static async getServiceReactions(code: string): Promise<Reaction[]> {
     return this.request<Reaction[]>(`/${code}/reactions`);
+  }
+
+  static getServiceLoginUrl(code: string): string {
+    return `${this.baseUrl}/${code}/login`;
   }
 }
 

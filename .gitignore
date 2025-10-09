@@ -10,17 +10,12 @@
 .env.local
 
 
-node_modules/
+*/node_modules/
 
 # Dev environment
 test-front/
 
 *.pem
-
-*/node_modules/
-
-.env
-.env.local
 
 .next/
 dist/
@@ -30,5 +25,4 @@ dist/
 
 .DS_Store
 
-# ssl certif
-backend/certs/*.pem
+fixtures/fixtures.dev.secret.json

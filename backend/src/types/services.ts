@@ -56,3 +56,27 @@ export interface GoogleCalendarEventResult {
     id: string;
     htmlLink: any;
 }
+
+// OpenWeather
+export type OpenweatherPayload = {
+    city: string;
+    country: string;
+    timestamp?: string;
+};
+
+export type OpenweatherResult = {
+    city: string;
+    country: string;
+    precipitation: boolean;
+};
+
+// Discord
+export type DiscordSendMessagePayload = {
+    url: string;
+    content: string;
+};
+
+export type DiscordSendMessageResult = {
+    url: string;
+    content: string;
+};
