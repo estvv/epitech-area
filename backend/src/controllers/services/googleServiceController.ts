@@ -37,12 +37,12 @@ export default class GoogleService implements IService {
                 res.status(401).json({ error: 'Authentication failed.' });
                 return;
             }
-            const token = jwt.sign({ userId: (user as User).id, email: (user as User).email }, process.env.JWT_SECRET!, { expiresIn: '1h' });
+            const token = jwt.sign({ user_id: (user as User).id, email: (user as User).email }, process.env.JWT_SECRET!, { expiresIn: '1h' });
 
             res.cookie('authcookie', token, {
                 maxAge: 4 * 60 * 60 * 1000,
                 httpOnly: true,
-                sameSite: 'lax',
+                sameSite: 'none',
                 secure: process.env.NODE_ENV === 'production'
             });
 
@@ -52,18 +52,18 @@ export default class GoogleService implements IService {
 
     // eslint-disable-next-line
     async refreshToken(req: Request, res: Response): Promise<void> {
-        const userId = getUserIdFromExpiredToken(req);
+        const user_id = getUserIdFromExpiredToken(req);
 
-        if (!userId) {
-            console.log('userId not found:', userId);
+        if (!user_id) {
+            console.log('user_id not found:', user_id);
             res.status(401).json({ error: 'Unauthorized: user not logged in.' });
             return;
         }
 
-        console.log('User ID for token refresh:', userId);
+        console.log('User ID for token refresh:', user_id);
 
         try {
-            const user = await User.findByPk(userId);
+            const user = await User.findByPk(user_id);
             const userKey = await user?.getKey('google');
             const userRefreshToken = userKey?.refresh_key;
 
@@ -102,15 +102,15 @@ export default class GoogleService implements IService {
 
     // eslint-disable-next-line
     async logout(req: Request, res: Response): Promise<void> {
-        const userId = getUserIdFromExpiredToken(req);
+        const user_id = getUserIdFromExpiredToken(req);
 
-        if (!userId) {
+        if (!user_id) {
             res.status(401).json({ error: 'Unauthorized: user not logged in.' });
             return;
         }
 
         try {
-            const user = await User.findByPk(userId);
+            const user = await User.findByPk(user_id);
             if (!user) {
                 res.status(404).json({ error: 'User not found.' });
                 return;
@@ -124,7 +124,7 @@ export default class GoogleService implements IService {
 
             res.clearCookie('authcookie', {
                 httpOnly: true,
-                sameSite: 'lax',
+                sameSite: 'none',
                 secure: process.env.NODE_ENV === 'production'
             });
 

@@ -6,6 +6,10 @@ import { Settings, X } from 'lucide-react'
 
 const ReactionNode = ({ data, id }: NodeProps) => {
   const colorClasses = {
+    blue: 'bg-blue-500',
+    green: 'bg-green-500',
+    red: 'bg-red-500',
+    yellow: 'bg-yellow-500',
     purple: 'bg-purple-500',
     indigo: 'bg-indigo-500',
     pink: 'bg-pink-500',
@@ -13,11 +17,16 @@ const ReactionNode = ({ data, id }: NodeProps) => {
   }
 
   const bgColorClasses = {
+    blue: 'bg-blue-50 border-blue-200',
+    green: 'bg-green-50 border-green-200',
+    red: 'bg-red-50 border-red-200',
+    yellow: 'bg-yellow-50 border-yellow-200',
     purple: 'bg-purple-50 border-purple-200',
     indigo: 'bg-indigo-50 border-indigo-200',
     pink: 'bg-pink-50 border-pink-200',
     orange: 'bg-orange-50 border-orange-200',
   }
+
 
   const color = data.color || 'purple'
 
@@ -43,7 +52,7 @@ const ReactionNode = ({ data, id }: NodeProps) => {
           <p className="text-xs text-gray-600 truncate">{data.reaction}</p>
           <div className="mt-2 flex items-center gap-1">
             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
-              Action
+              Reaction
             </span>
           </div>
         </div>

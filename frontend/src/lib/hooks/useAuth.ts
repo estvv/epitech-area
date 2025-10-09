@@ -19,29 +19,14 @@ export interface AuthActions {
 }
 
 export function useAuth(): AuthState & AuthActions {
-  const [state, setState] = useState<AuthState>({
-    isAuthenticated: false,
-    isLoading: true,
-    user: null,
-    error: null,
-  });
+  const [state, setState] = useState<AuthState>({ isAuthenticated: false, isLoading: true, user: null, error: null });
 
   const fetchUser = useCallback(async (): Promise<void> => {
     try {
       const user = await UserApi.getCurrentUser();
-      setState(prev => ({
-        ...prev,
-        user,
-        isAuthenticated: true,
-        isLoading: false,
-      }));
+      setState(prev => ({ ...prev, user, isAuthenticated: true, isLoading: false }));
     } catch (error) {
-      setState(prev => ({
-        ...prev,
-        isAuthenticated: false,
-        user: null,
-        isLoading: false,
-      }));
+      setState(prev => ({ ...prev, isAuthenticated: false, user: null, isLoading: false }));
     }
   }, []);
 
@@ -55,23 +40,13 @@ export function useAuth(): AuthState & AuthActions {
     try {
       await AuthApi.login(credentials);
 
-      // Le cookie est automatiquement sauvegardé par le navigateur
-      // Récupérer les informations complètes de l'utilisateur
       await fetchUser();
 
       return true;
     } catch (error) {
-      const errorMessage = error instanceof ApiException
-        ? error.message
-        : 'Erreur de connexion';
+      const errorMessage = error instanceof ApiException ? error.message : 'Connexion error.';
 
-      setState(prev => ({
-        ...prev,
-        isAuthenticated: false,
-        user: null,
-        isLoading: false,
-        error: errorMessage,
-      }));
+      setState(prev => ({ ...prev, isAuthenticated: false, user: null, isLoading: false, error: errorMessage }));
 
       return false;
     }
@@ -82,25 +57,13 @@ export function useAuth(): AuthState & AuthActions {
 
     try {
       await AuthApi.register(userData);
-
-      // Le cookie est automatiquement sauvegardé par le navigateur
-      // Récupérer les informations complètes de l'utilisateur
       await fetchUser();
 
       return true;
     } catch (error) {
-      const errorMessage = error instanceof ApiException
-        ? error.message
-        : 'Erreur lors de l\'inscription';
+      const errorMessage = error instanceof ApiException ? error.message : 'Register error.';
 
-      setState(prev => ({
-        ...prev,
-        isAuthenticated: false,
-        user: null,
-        isLoading: false,
-        error: errorMessage,
-      }));
-
+      setState(prev => ({ ...prev, isAuthenticated: false, user: null, isLoading: false, error: errorMessage }));
       return false;
     }
   };
@@ -111,16 +74,9 @@ export function useAuth(): AuthState & AuthActions {
     try {
       await AuthApi.logout();
     } catch (error) {
-      console.error('Erreur lors de la déconnexion:', error);
+      console.error('Disconnexion error.', error);
     } finally {
-      // Le cookie est supprimé côté serveur
-      // Nettoyer l'état local
-      setState({
-        isAuthenticated: false,
-        isLoading: false,
-        user: null,
-        error: null,
-      });
+      setState({ isAuthenticated: false, isLoading: false, user: null, error: null });
     }
   };
 
@@ -128,12 +84,5 @@ export function useAuth(): AuthState & AuthActions {
     setState(prev => ({ ...prev, error: null }));
   };
 
-  return {
-    ...state,
-    login,
-    register,
-    logout,
-    clearError,
-    fetchUser,
-  };
+  return { ...state, login, register, logout, clearError, fetchUser };
 }

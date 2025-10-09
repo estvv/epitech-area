@@ -47,11 +47,11 @@ export default function Home() {
             <a href="#pricing" className="text-gray-600 hover:text-[#573280] transition-colors">Pricing</a>
             {isAuthenticated && (
               <>
-                <Link href="/areas" className="text-gray-600 hover:text-[#573280] transition-colors font-semibold">
-                  Mes workflows
+                <Link href="/areas/workspace" className="text-gray-600 hover:text-[#573280] transition-colors font-semibold">
+                  My AREAs
                 </Link>
-                <Link href="/workflow" className="text-gray-600 hover:text-[#573280] transition-colors font-semibold">
-                  Créer un workflow
+                <Link href="/areas" className="text-gray-600 hover:text-[#573280] transition-colors font-semibold">
+                  Create AREAs
                 </Link>
               </>
             )}

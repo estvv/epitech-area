@@ -34,14 +34,13 @@ export default function RegisterPage() {
     e.preventDefault()
     clearError()
 
-    // Validation basique
     if (formData.password !== formData.confirmPassword) {
-      alert('Les mots de passe ne correspondent pas')
+      alert('Password aren\'t marching.')
       return
     }
 
     if (formData.password.length < 6) {
-      alert('Le mot de passe doit contenir au moins 6 caractères')
+      alert('Password needs to at least have 6 characters.')
       return
     }
 
@@ -60,7 +59,6 @@ export default function RegisterPage() {
 
   const handleGoogleRegister = () => {
     console.log('Google registration initiated')
-
     alert('Inscription Google (à implémenter)')
   }
 
@@ -74,18 +72,10 @@ export default function RegisterPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <Image
-              src="/Logo AREA.svg"
-              alt="AREA Logo"
-              width={64}
-              height={64}
-              className="h-16 w-16"
-            />
+            <Image src="/Logo AREA.svg" alt="AREA Logo" width={64} height={64} className="h-16 w-16"/>
           </div>
-          <CardTitle className="text-2xl font-bold">Inscription</CardTitle>
-          <CardDescription>
-            Créez votre compte AREA
-          </CardDescription>
+          <CardTitle className="text-2xl font-bold">Register</CardTitle>
+          <CardDescription>Create account</CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
@@ -96,16 +86,8 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="firstName">Prénom</Label>
-                <Input
-                  id="firstName"
-                  name="firstName"
-                  type="text"
-                  placeholder="Prénom"
-                  value={formData.firstName}
-                  onChange={handleInputChange}
-                  required
-                />
+                <Label htmlFor="firstName">First name</Label>
+                <Input id="firstName" name="firstName" type="text" placeholder="Prénom" value={formData.firstName} onChange={handleInputChange} required/>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lastName">Nom</Label>

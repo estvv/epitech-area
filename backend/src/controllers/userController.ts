@@ -4,14 +4,14 @@ import handlingError from '../utils/handlingErrors.js';
 
 export const getUserProfile = async (req: any, res: any) => {
     try {
-        const userId = req.user?.userId;
+        const user_id = req.user?.user_id;
 
-        if (!userId) {
+        if (!user_id) {
             return res.status(401).json({ error: 'Unauthorized' });
         }
 
         const user = await User.findOne({
-            where: { id: userId }
+            where: { id: user_id }
         });
 
         if (!user) {
@@ -26,16 +26,16 @@ export const getUserProfile = async (req: any, res: any) => {
 
 export const updateUserProfile = async (req: any, res: any) => {
     try {
-        const userId = req.user?.userId;
+        const user_id = req.user?.user_id;
 
-        if (!userId) {
+        if (!user_id) {
             return res.status(401).json({ error: 'Unauthorized' });
         }
 
         const { name, email, password } = req.body;
 
         const user = await User.findOne({
-            where: { id: userId }
+            where: { id: user_id }
         });
 
         if (!user) {

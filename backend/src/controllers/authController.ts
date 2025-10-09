@@ -7,12 +7,16 @@ export const userRegister = async (req: Request, res: Response) => {
     try {
         const { name, email, password } = req.body;
 
+        console.log("REGISTER BODY:", req.body);
+
         if (!name || !email || !password) {
+            console.log("wtf");
             return res.status(400).json({ error: 'Name, email and password are required.' });
         }
 
         const userExists = await User.findOne({ where: { email } });
         if (userExists) {
+            console.log("wtf2");
             return res.status(409).json({ error: 'User already exists.' });
         }
 
@@ -29,7 +33,7 @@ export const userRegister = async (req: Request, res: Response) => {
         res.cookie('authcookie', token, {
             maxAge: 4 * 60 * 60 * 1000,
             httpOnly: true,
-            sameSite: 'lax',
+            sameSite: 'none',
             secure: process.env.NODE_ENV === 'production'
         });
         res.status(201).json({ message: 'User registered successfully.', user_id: newUser.id, token });

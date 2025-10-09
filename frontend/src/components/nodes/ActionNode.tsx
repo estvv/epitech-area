@@ -10,6 +10,10 @@ const ActionNode = ({ data, id }: NodeProps) => {
     green: 'bg-green-500',
     red: 'bg-red-500',
     yellow: 'bg-yellow-500',
+    purple: 'bg-purple-500',
+    indigo: 'bg-indigo-500',
+    pink: 'bg-pink-500',
+    orange: 'bg-orange-500',
   }
 
   const bgColorClasses = {
@@ -17,6 +21,10 @@ const ActionNode = ({ data, id }: NodeProps) => {
     green: 'bg-green-50 border-green-200',
     red: 'bg-red-50 border-red-200',
     yellow: 'bg-yellow-50 border-yellow-200',
+    purple: 'bg-purple-50 border-purple-200',
+    indigo: 'bg-indigo-50 border-indigo-200',
+    pink: 'bg-pink-50 border-pink-200',
+    orange: 'bg-orange-50 border-orange-200',
   }
 
   const color = data.color || 'blue'
@@ -43,7 +51,7 @@ const ActionNode = ({ data, id }: NodeProps) => {
           <p className="text-xs text-gray-600 truncate">{data.action}</p>
           <div className="mt-2 flex items-center gap-1">
             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
-              Trigger
+              Action
             </span>
           </div>
         </div>
