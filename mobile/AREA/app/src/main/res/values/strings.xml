@@ -1,3 +1,40 @@
 <resources>
-    <string name="app_name">AREA</string>
+    <!-- App -->
+    <string name="app_name" translatable="false">AREA</string>
+    <string name="app_slogan" translatable="false">Automate your digital life</string>
+
+    <!-- Onboarding slides -->
+    <string name="onboarding_title_1">Welcome to AREA</string>
+    <string name="onboarding_desc_1">Automate your digital life by connecting your favorite services and creating powerful workflows.</string>
+
+    <string name="onboarding_title_2">Connect Services</string>
+    <string name="onboarding_desc_2">Link your accounts from Gmail, Discord, GitHub, and many more services to get started.</string>
+
+    <string name="onboarding_title_3">Create Automations</string>
+    <string name="onboarding_desc_3">Set up \'If This Then That\' rules to automate tasks and save time in your daily workflow.</string>
+
+    <!-- Navigation -->
+    <string name="nav_back">Back</string>
+    <string name="nav_next">Next</string>
+    <string name="nav_get_started">Get Started</string>
+
+    <!-- Authentication -->
+    <string name="auth_welcome_back">Welcome Back</string>
+    <string name="auth_username">Username</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_confirm_password">Confirm Password</string>
+    <string name="auth_remember_me">Remember me</string>
+    <string name="auth_show_password">Show password</string>
+    <string name="auth_create_account">Create Account</string>
+    <string name="auth_sign_in">Sign In</string>
+    <string name="auth_no_account">Don\'t have an account? Sign Up</string>
+    <string name="auth_have_account">Already have an account? Sign In</string>
+    <string name="auth_continue_with">Or continue with</string>
+    <string name="auth_oauth_google">Sign in with Google</string>
+    <string name="auth_oauth_github">Sign in with GitHub</string>
+    <string name="auth_oauth_microsoft">Sign in with Microsoft</string>
+    <string name="auth_password_mismatch">Passwords do not match</string>
+
+    <string name="unknown_error">Unknown error</string>
 </resources>
