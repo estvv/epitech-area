@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ArrowLeft, Play, Save, Loader2, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
-import { ServiceApi, Action, Reaction, Service } from '@/lib/api'
+import { ServiceApi, Service } from '@/lib/api/service'
+import { Action } from '@/lib/api/action'
+import { Reaction } from '@/lib/api/reaction'
 import { Alert } from '@/components/ui/alert'
 
 const AreaBuilder = dynamic<{actions: Action[], reactions: Reaction[], onNodesChange?: (nodes: any[]) => void, onEdgesChange?: (edges: any[]) => void }>(

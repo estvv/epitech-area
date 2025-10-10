@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react';
-import { AuthApi, UserApi, ApiException, LoginRequest, RegisterRequest, UserProfile } from '../api';
+import { AuthApi, LoginRequest, RegisterRequest,  } from '@/lib/api/auth';
+import { UserApi, UserProfile } from '@/lib/api/user'
+import { ApiException } from '@/lib/api/api'
 
 export interface AuthState {
   isAuthenticated: boolean;

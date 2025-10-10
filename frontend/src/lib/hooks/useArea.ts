@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import { Node, Edge } from 'reactflow'
-import { AreaApi, CreateAreaRequest } from '@/lib/api'
+import { AreaApi, CreateAreaRequest } from '@/lib/api/area'
 
 export interface AreaData {
   name: string

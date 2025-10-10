@@ -31,11 +31,7 @@ const ActionNode = ({ data, id }: NodeProps) => {
 
   return (
     <div className={`px-4 py-3 shadow-lg rounded-lg border-2 ${bgColorClasses[color as keyof typeof bgColorClasses]} min-w-[200px]`}>
-      <Handle
-        type="target"
-        position={Position.Left}
-        className="w-3 h-3 !bg-[#573280]"
-      />
+      <Handle type="target" position={Position.Left} className="w-3 h-3 !bg-[#573280]"/>
 
       <div className="flex items-start gap-3">
         <div className={`w-10 h-10 rounded-lg ${colorClasses[color as keyof typeof colorClasses]} flex items-center justify-center text-white text-xl flex-shrink-0`}>
@@ -45,7 +41,7 @@ const ActionNode = ({ data, id }: NodeProps) => {
           <div className="flex items-center justify-between gap-2 mb-1">
             <h3 className="text-sm font-semibold text-gray-900 truncate">{data.service}</h3>
             <button className="text-gray-400 hover:text-gray-600 transition-colors">
-              <Settings className="w-4 h-4" />
+              <Settings className="w-4 h-4"/>
             </button>
           </div>
           <p className="text-xs text-gray-600 truncate">{data.action}</p>
@@ -57,11 +53,7 @@ const ActionNode = ({ data, id }: NodeProps) => {
         </div>
       </div>
 
-      <Handle
-        type="source"
-        position={Position.Right}
-        className="w-3 h-3 !bg-[#573280]"
-      />
+      <Handle type="source" position={Position.Right} className="w-3 h-3 !bg-[#573280]"/>
     </div>
   )
 }
