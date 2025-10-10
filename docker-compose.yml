@@ -90,7 +90,7 @@ services:
       context: ./backend
       target: dev
       args:
-        TARGET: src/watcher/index.ts
+        TARGET: src/worker/index.ts
     restart: always
     depends_on:
       redis:
@@ -108,6 +108,8 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+    volumes:
+      - ./backend/src:/app/src
 
   ########################################
   # Watcher
