@@ -42,7 +42,7 @@ export const userRegister = async (req: Request, res: Response) => {
             emailConfirmationTokenExpiry
         });
 
-        const confirmUrl = `${process.env.SECURE_BACKEND_URL}/api/auth/confirm_email?token=${emailConfirmationToken}`;
+        const confirmUrl = `${process.env.SECURE_BACKEND_URL}/api/auth/confirm-email?token=${emailConfirmationToken}`;
         const mailOptions = {
             from: process.env.AREA_EMAIL,
             to: newUser.email,
@@ -165,7 +165,7 @@ export const resendConfirmationEmail = async (req: Request, res: Response) => {
 
         await user.save();
 
-        const confirmUrl = `${process.env.SECURE_BACKEND_URL}/api/auth/confirm_email?token=${emailConfirmationToken}`;
+        const confirmUrl = `${process.env.SECURE_BACKEND_URL}/api/auth/confirm-email?token=${emailConfirmationToken}`;
         const mailOptions = {
             from: process.env.AREA_EMAIL,
             to: user.email,

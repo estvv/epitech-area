@@ -6,7 +6,7 @@ const router = Router();
 router.post('/register', userRegister);
 router.post('/login', userLogin);
 router.post('/logout', userLogout);
-router.get('/confirm_email', confirmEmail);
-router.post('/resend_confirmation_email', resendConfirmationEmail);
+router.get('/confirm-email', confirmEmail);
+router.post('/resend-confirmation-email', resendConfirmationEmail);
 
 export default router;
