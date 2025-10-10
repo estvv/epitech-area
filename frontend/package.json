@@ -6,6 +6,7 @@
     "dev": "ts-node src/server.ts",
     "build": "next build",
     "start": "next start -p ${PORT:-8081}",
+    "build-and-start": "next build && next start -p ${PORT:-8081}",
     "lint": "next lint"
   },
   "dependencies": {
