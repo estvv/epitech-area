@@ -9,7 +9,6 @@ services:
       - "${DB_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    env_file: .env.prod
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -29,7 +28,6 @@ services:
     restart: always
     ports:
       - "${REDIS_PORT}:6379"
-    env_file: .env.prod
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -52,7 +50,6 @@ services:
         condition: service_healthy
     ports:
       - "${BACKEND_PORT}:${BACKEND_PORT}"
-    env_file: .env.prod
     environment:
       - APP_VERSION
       - NODE_ENV
@@ -78,7 +75,6 @@ services:
   ########################################
   apk_builder:
     build: ./mobile
-    env_file: .env.prod
     volumes:
       - gradle_cache:/gradle_cache
       - android_sdk:/sdk
@@ -101,7 +97,6 @@ services:
         condition: service_healthy
       backend:
         condition: service_started
-    env_file: .env.prod
     environment:
       - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
       - REDIS_URL=redis://${REDIS_HOST}:6379
@@ -129,7 +124,6 @@ services:
         condition: service_healthy
       backend:
         condition: service_started
-    env_file: .env.prod
     environment:
       - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
       - REDIS_URL=redis://${REDIS_HOST}:6379
@@ -153,7 +147,6 @@ services:
     depends_on:
       apk_builder:
         condition: service_completed_successfully
-    env_file: .env.prod
     environment:
       - PORT=${FRONTEND_PORT}
       - NEXT_PUBLIC_PORT=${FRONTEND_PORT}
