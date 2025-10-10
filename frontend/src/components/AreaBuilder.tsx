@@ -20,7 +20,8 @@ import 'reactflow/dist/style.css'
 
 import ActionNode from './nodes/ActionNode'
 import ReactionNode from './nodes/ReactionNode'
-import { Action, Reaction } from '@/lib/api'
+import { Reaction } from '@/lib/api/reaction'
+import { Action } from '@/lib/api/action'
 
 const nodeTypes: NodeTypes = {
   action: ActionNode,
