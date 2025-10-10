@@ -21,6 +21,7 @@ export const userRegister = async (req: Request, res: Response) => {
         const newUser = await User.create({
             name,
             email,
+            role: 'user',
             password: hashedPassword
         });
 

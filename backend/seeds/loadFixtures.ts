@@ -37,7 +37,7 @@ type Fixtures = {
     service: Array<{ code: string; name: string }>;
     action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
     reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
-    user: Array<{ id: number; name: string; email: string; password: string; google_id: string }>;
+    user: Array<{ id: number; name: string; email: string; role: string; password: string; google_id: string }>;
     area: Array<{ id: number; user_id: number; name: string; is_enabled: boolean; description: string }>;
     action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
     reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
@@ -104,6 +104,7 @@ async function loadUsers(rows: NonNullable<Fixtures['user']>) {
         await User.upsert({
             name: u.name,
             email: u.email,
+            role: u.role,
             password: hashedPassword,
             google_id: u.google_id
         });

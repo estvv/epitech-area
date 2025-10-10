@@ -30,13 +30,7 @@ export default function Home() {
       <header className="sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-white/80 bg-white/90 border-b border-gray-200">
         <div className="container mx-auto flex items-center justify-between py-4 px-4 lg:px-8">
           <Link href="/" className="flex items-center gap-3">
-            <Image
-              src="/Logo AREA.svg"
-              alt="AREA Logo"
-              width={40}
-              height={40}
-              className="h-10 w-10"
-            />
+            <Image src="/Logo AREA.svg" alt="AREA Logo" width={40} height={40} className="h-10 w-10"/>
             <div className="text-2xl font-bold bg-gradient-to-r from-[#573280] to-[#23022E] bg-clip-text text-transparent">
               AREA
             </div>
@@ -74,7 +68,7 @@ export default function Home() {
                       <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator/>
                   <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600 cursor-pointer">
                     Déconnexion
                   </DropdownMenuItem>
@@ -96,7 +90,7 @@ export default function Home() {
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#EFF8E2] via-white to-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(87,50,128,0.05),transparent_50%),radial-gradient(circle_at_70%_60%,rgba(173,168,182,0.08),transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(87,50,128,0.05),transparent_50%),radial-gradient(circle_at_70%_60%,rgba(173,168,182,0.08),transparent_50%)]"/>
         <div className="container mx-auto px-4 lg:px-8 pt-20 pb-24 relative">
           <div className="max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 rounded-full bg-[#573280]/10 px-4 py-2 text-sm font-medium text-[#23022E] mb-6">
@@ -132,19 +126,19 @@ export default function Home() {
           {/* Workflow Visual */}
           <div className="max-w-5xl mx-auto mt-16">
             <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#573280]/20 via-[#ADA8B6]/20 to-[#573280]/20 blur-3xl" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#573280]/20 via-[#ADA8B6]/20 to-[#573280]/20 blur-3xl"/>
               <div className="relative bg-white rounded-2xl shadow-2xl border border-gray-200 p-8">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-2">
                     <div className="flex gap-1.5">
-                      <div className="w-3 h-3 rounded-full bg-red-500" />
-                      <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                      <div className="w-3 h-3 rounded-full bg-green-500" />
+                      <div className="w-3 h-3 rounded-full bg-red-500"/>
+                      <div className="w-3 h-3 rounded-full bg-yellow-500"/>
+                      <div className="w-3 h-3 rounded-full bg-green-500"/>
                     </div>
                     <span className="ml-4 text-sm font-medium text-gray-600">Workflow: Email to Slack</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"/>
                     Active
                   </div>
                 </div>
@@ -160,7 +154,7 @@ export default function Home() {
                   </Card>
                   <div className="hidden md:flex justify-center">
                     <svg className="w-8 h-8 text-[#573280]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                     </svg>
                   </div>
                   <Card className="border-2 border-[#573280]/20 hover:border-[#573280] transition-all hover:shadow-lg">
@@ -174,7 +168,7 @@ export default function Home() {
                   </Card>
                   <div className="hidden md:flex justify-center">
                     <svg className="w-8 h-8 text-[#573280]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                     </svg>
                   </div>
                   <Card className="border-2 border-[#573280]/20 hover:border-[#573280] transition-all hover:shadow-lg">
@@ -222,7 +216,7 @@ export default function Home() {
               },
             ].map((step, i) => (
               <div key={i} className="relative group">
-                <div className={`absolute inset-0 bg-gradient-to-br ${step.color} opacity-5 group-hover:opacity-10 transition-opacity rounded-2xl`} />
+                <div className={`absolute inset-0 bg-gradient-to-br ${step.color} opacity-5 group-hover:opacity-10 transition-opacity rounded-2xl`}/>
                 <Card className="relative border-2 border-gray-200 hover:border-[#573280] transition-all hover:shadow-xl">
                   <CardHeader className="p-8">
                     <div className={`h-16 w-16 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center text-3xl mb-4`}>
@@ -255,7 +249,7 @@ export default function Home() {
                 d: 'Real-time execution with optimized processing queues. Your automations run instantly.',
                 icon: (
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z"/>
                   </svg>
                 )
               },
@@ -264,7 +258,7 @@ export default function Home() {
                 d: 'Clean interface, ready-to-use templates, and visual editor. No coding required.',
                 icon: (
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/>
                   </svg>
                 )
               },
@@ -273,7 +267,7 @@ export default function Home() {
                 d: 'Automatic retries, detailed logs, and instant alerts. Your workflows never miss a beat.',
                 icon: (
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                   </svg>
                 )
               },
@@ -338,7 +332,7 @@ export default function Home() {
                   <div className="flex gap-1 mb-4">
                     {[...Array(5)].map((_, i) => (
                       <svg key={i} className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                       </svg>
                     ))}
                   </div>
@@ -348,7 +342,7 @@ export default function Home() {
                 </CardHeader>
                 <CardContent className="px-8 pb-8">
                   <div className="flex items-center gap-4">
-                    <div className={`h-12 w-12 rounded-full ${testimonial.avatar}`} />
+                    <div className={`h-12 w-12 rounded-full ${testimonial.avatar}`}/>
                     <div>
                       <div className="font-semibold text-gray-900">{testimonial.author}</div>
                       <div className="text-sm text-gray-600">{testimonial.role} @ {testimonial.company}</div>
@@ -409,10 +403,7 @@ export default function Home() {
                       <span className="text-gray-600 ml-2">/ {plan.period}</span>
                     </div>
                     <Link href="/auth/register">
-                      <Button
-                        className={`w-full h-12 ${plan.popular ? 'bg-[#573280] hover:bg-[#23022E]' : ''}`}
-                        variant={plan.popular ? 'default' : 'outline'}
-                      >
+                      <Button className={`w-full h-12 ${plan.popular ? 'bg-[#573280] hover:bg-[#23022E]' : ''}`} variant={plan.popular ? 'default' : 'outline'}>
                         {plan.cta}
                       </Button>
                     </Link>
@@ -422,7 +413,7 @@ export default function Home() {
                       {plan.features.map((feature, j) => (
                         <li key={j} className="flex items-start gap-3">
                           <svg className="w-5 h-5 text-[#573280] mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
                           </svg>
                           <span className="text-gray-700">{feature}</span>
                         </li>
@@ -464,13 +455,7 @@ export default function Home() {
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Image
-                  src="/Logo AREA.svg"
-                  alt="AREA Logo"
-                  width={32}
-                  height={32}
-                  className="h-8 w-8 brightness-0 invert"
-                />
+                <Image src="/Logo AREA.svg" alt="AREA Logo" width={32} height={32} className="h-8 w-8 brightness-0 invert"/>
                 <span className="text-xl font-bold text-white">AREA</span>
               </div>
               <p className="text-sm">Automate your workflow with the modern alternative to Zapier & n8n</p>

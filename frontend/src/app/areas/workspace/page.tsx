@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ArrowLeft, Plus, Play, Pause, Trash2, Settings, Loader2 } from 'lucide-react'
-import { AreaApi, Area } from '@/lib/api'
+import { AreaApi, Area } from '@/lib/api/area'
 import { Alert } from '@/components/ui/alert'
 
 export default function AreasPage() {

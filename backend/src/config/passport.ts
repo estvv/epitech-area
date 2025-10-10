@@ -26,6 +26,7 @@ passport.use(
                     user = await User.create({
                         name: profile.emails?.[0]?.value ?? '',
                         email: profile.emails?.[0]?.value ?? '',
+                        role: 'user',
                         google_id: profile.id
                     });
                     console.log('New user created:', user.id);
@@ -63,6 +64,7 @@ passport.use(
                     user = await User.create({
                         name: profile.emails?.[0]?.value ?? '',
                         email: profile.emails?.[0]?.value ?? '',
+                        role: 'user',
                         github_id: profile.id
                     });
                 } else if (!user && existingUser) {
