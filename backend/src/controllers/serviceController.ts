@@ -116,9 +116,7 @@ export const getServiceActionsById = async (req: any, res: any) => {
             where: { service_code: code }
         });
 
-        // Transform actions to match frontend expectations
         const transformedActions = actions.map((action: any, index: number) => {
-            // Extract name from code (e.g., "gmail.newMail" -> "New Mail")
             const namePart = action.code.split('.').pop() || action.code;
             const name = namePart
                 .replace(/([A-Z])/g, ' $1')
@@ -126,7 +124,7 @@ export const getServiceActionsById = async (req: any, res: any) => {
                 .trim();
 
             return {
-                id: index + 1, // Generate a temporary ID
+                id: index + 1,
                 code: action.code,
                 name: action.description || name,
                 description: action.description,

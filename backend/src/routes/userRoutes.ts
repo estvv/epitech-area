@@ -1,6 +1,14 @@
 import express from 'express';
 import { authenticateToken, authenticateAdminToken } from '../middlewares/authMiddleware.js';
-import { getUserProfile, updateUserProfile, getUsersAsAdmin, createUserAsAdmin, getUserByIdAsAdmin, updateUserByIdAsAdmin, deleteUserAsAdmin } from '../controllers/userController.js';
+import {
+    getUserProfile,
+    updateUserProfile,
+    getUsersAsAdmin,
+    createUserAsAdmin,
+    getUserByIdAsAdmin,
+    updateUserByIdAsAdmin,
+    deleteUserAsAdmin
+} from '../controllers/userController.js';
 
 const router = express.Router();
 
