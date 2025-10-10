@@ -1,0 +1,174 @@
+services:
+  ########################################
+  # Database (PostgreSQL)
+  ########################################
+  database:
+    image: postgres:16
+    restart: always
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file: .env.prod
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $DB_NAME -U $DB_USER -h 127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ########################################
+  # Redis
+  ########################################
+  redis:
+    image: redis:7
+    restart: always
+    ports:
+      - "${REDIS_PORT}:6379"
+    env_file: .env.prod
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  ########################################
+  # Backend API
+  ########################################
+  backend:
+    build:
+      context: ./backend
+      target: prod
+    restart: always
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT}:${BACKEND_PORT}"
+    env_file: .env.prod
+    environment:
+      - APP_VERSION
+      - NODE_ENV
+      - ENABLE_UNIT_TESTS
+      - PORT=${BACKEND_PORT}
+      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
+      - REDIS_URL=redis://${REDIS_HOST}:6379
+      - JWT_SECRET
+      - SECURE_FRONTEND_URL
+      - SECURE_BACKEND_URL
+      - SPOTIFY_CLIENT_ID
+      - SPOTIFY_CLIENT_SECRET
+      - SPOTIFY_REDIRECT_URI
+      - GOOGLE_CLIENT_ID
+      - GOOGLE_CLIENT_SECRET
+      - GOOGLE_CALLBACK_URL
+      - GITHUB_CLIENT_ID
+      - GITHUB_CLIENT_SECRET
+      - GITHUB_CALLBACK_URL
+
+  ########################################
+  # APK Builder (Mobile)
+  ########################################
+  apk_builder:
+    build: ./mobile
+    env_file: .env.prod
+    volumes:
+      - gradle_cache:/gradle_cache
+      - android_sdk:/sdk
+      - apk_folder:/output
+
+  ########################################
+  # Worker
+  ########################################
+  worker:
+    build:
+      context: ./backend
+      target: prod
+      args:
+        TARGET: src/watcher/index.ts
+    restart: always
+    depends_on:
+      redis:
+        condition: service_healthy
+      database:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    env_file: .env.prod
+    environment:
+      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
+      - REDIS_URL=redis://${REDIS_HOST}:6379
+      - GOOGLE_CLIENT_ID
+      - GOOGLE_CLIENT_SECRET
+      - GOOGLE_CALLBACK_URL
+      - GITHUB_CLIENT_ID
+      - GITHUB_CLIENT_SECRET
+      - GITHUB_CALLBACK_URL
+    command: >
+      npx tsx src/worker/index.ts
+
+  ########################################
+  # Watcher
+  ########################################
+  watcher:
+    build:
+      context: ./backend
+      target: prod
+    restart: always
+    depends_on:
+      redis:
+        condition: service_healthy
+      database:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    env_file: .env.prod
+    environment:
+      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
+      - REDIS_URL=redis://${REDIS_HOST}:6379
+      - GOOGLE_CLIENT_ID
+      - GOOGLE_CLIENT_SECRET
+      - GOOGLE_CALLBACK_URL
+      - GITHUB_CLIENT_ID
+      - GITHUB_CLIENT_SECRET
+      - GITHUB_CALLBACK_URL
+    command: >
+      npx tsx src/watcher/index.ts
+
+  # ########################################
+  # # Frontend
+  # ########################################
+  frontend:
+    build:
+      context: ./frontend
+      target: prod
+    restart: always
+    depends_on:
+      apk_builder:
+        condition: service_completed_successfully
+    env_file: .env.prod
+    environment:
+      - PORT=${FRONTEND_PORT}
+      - NEXT_PUBLIC_PORT=${FRONTEND_PORT}
+      - NEXT_PUBLIC_NODE_ENV=${NODE_ENV}
+      - NEXT_PUBLIC_BACKEND_URL=${SECURE_BACKEND_URL}
+    ports:
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
+    volumes:
+      - apk_folder:/app/public
+
+########################################
+# Volumes
+########################################
+volumes:
+  postgres_data:
+  gradle_cache:
+  android_sdk:
+  apk_folder:
