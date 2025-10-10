@@ -6,6 +6,7 @@ interface UserAttributes {
     id: number;
     name: string;
     email: string;
+    role: string;
     password?: string | null;
     google_id?: string | null;
     github_id?: string | null;
@@ -20,6 +21,8 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
     declare name: string;
 
     declare email: string;
+
+    declare role: string;
 
     declare password?: string | null;
 
@@ -52,6 +55,10 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
                     validate: {
                         isEmail: true
                     }
+                },
+                role: {
+                    type: DataTypes.STRING,
+                    allowNull: false
                 },
                 password: {
                     type: DataTypes.STRING,

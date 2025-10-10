@@ -6,11 +6,12 @@
   "type": "module",
   "scripts": {
     "start": "node dist/server.js",
-    "dev": "tsx src/server.ts",
+    "dev": "tsx --env-file=../.env src/server.ts",
     "build": "tsc",
     "format": "prettier --write \"**/*.{ts,js}\"",
     "syncDB": "tsx --env-file=../.env src/syncDB.ts",
     "fixtures": "tsx seeds/loadFixtures.ts",
+    "fix-sequences": "./fix-sequences.sh",
     "check": "prettier --check \"**/*.{ts,js}\"",
     "lint": "eslint \"src/**/*.ts\""
   },

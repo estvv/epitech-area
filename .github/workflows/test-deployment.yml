@@ -1,0 +1,72 @@
+name: Deploy branch on VPS
+
+on:
+  workflow_dispatch:
+
+env:
+  ANSIBLE_REPO: "Epitech-Lyon-AREA/ansible_deployment"
+  SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+  ANSIBLE_VAULT_KEY: ${{ secrets.ANSIBLE_VAULT_KEY }}
+  VPS_IPV4_ADDRESS: ${{ secrets.VPS_IPV4_ADDRESS }}
+
+jobs:
+  deploy:
+    name: Deploy with Ansible
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repo (app)
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+          # Remove old entries
+          ssh-keygen -R github.com || true
+          ssh-keygen -R "${VPS_IPV4_ADDRESS}" || true
+
+          # Add fresh keys
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          ssh-keyscan "${VPS_IPV4_ADDRESS}" >> ~/.ssh/known_hosts
+
+      - name: Checkout Ansible repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ANSIBLE_REPO }}
+          path: ansible
+          ssh-key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+
+      - name: Install Ansible dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pip
+          python3 -m pip install --upgrade pip
+          python3 -m pip install ansible docker packaging
+
+      - name: Add ~/.local/bin to PATH
+        run: |
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Write Ansible Vault key
+        run: |
+          echo "${ANSIBLE_VAULT_KEY}" > ~/.ansible_vault.key
+          chmod 600 ~/.ansible_vault.key
+
+      - name: Run Ansible playbook (branch specific)
+        run: |
+          cd ansible
+          ansible-galaxy collection install -r requirements.yml
+          ansible-playbook -i inventories/test test.yml \
+            -e "${GITHUB_REF##*/}"
+            --private-key ~/.ssh/id_rsa \
+            --vault-password-file ~/.ansible_vault.key
+
+      - name: Deploy Caddy
+        run: |
+          cd ansible
+          ansible-playbook -i inventories/dev caddy.yml \
+            --private-key ~/.ssh/id_rsa \
+            --vault-password-file ~/.ansible_vault.key

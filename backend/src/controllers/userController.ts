@@ -55,3 +55,82 @@ export const updateUserProfile = async (req: any, res: any) => {
         return handlingError(res, err, 'Failed to update user');
     }
 };
+
+export const getUsersAsAdmin = async (req: any, res: any) => {
+    try {
+        const users = await User.findAll();
+        return res.json(users);
+    } catch (err) {
+        return handlingError(res, err, 'Failed to fetch users');
+    }
+};
+
+export const getUserByIdAsAdmin = async (req: any, res: any) => {
+    try {
+        const { id } = req.params;
+        const user = await User.findByPk(id);
+
+        if (!user) return res.status(404).json({ error: 'User not found' });
+        return res.json(user);
+    } catch (err) {
+        return handlingError(res, err, 'Failed to fetch user by ID');
+    }
+};
+
+export const createUserAsAdmin = async (req: any, res: any) => {
+    try {
+        const { name, email, role, password } = req.body;
+
+        if (!email || !name) {
+            return res.status(400).json({ error: 'Name and email are required.' });
+        }
+
+        const existing = await User.findOne({ where: { email } });
+        if (existing) return res.status(400).json({ error: 'Email already in use.' });
+
+        const hashedPassword = password ? await bcrypt.hash(password, 10) : null;
+
+        const user = await User.create({
+            name,
+            email,
+            role,
+            password: hashedPassword
+        });
+
+        return res.status(201).json(user);
+    } catch (err) {
+        return handlingError(res, err, 'Failed to create user');
+    }
+};
+
+export const updateUserByIdAsAdmin = async (req: any, res: any) => {
+    try {
+        const { id } = req.params;
+        const { name, email, role, password } = req.body;
+
+        const user = await User.findByPk(id);
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        const updates = { name, email, role, password };
+        if (password) updates.password = await bcrypt.hash(password, 10);
+
+        await user.update(updates);
+        return res.json(user);
+    } catch (err) {
+        return handlingError(res, err, 'Failed to update user by ID');
+    }
+};
+
+export const deleteUserAsAdmin = async (req: any, res: any) => {
+    try {
+        const { id } = req.params;
+        const user = await User.findByPk(id);
+
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        await user.destroy();
+        return res.json({ message: 'User deleted successfully.' });
+    } catch (err) {
+        return handlingError(res, err, 'Failed to delete user');
+    }
+};

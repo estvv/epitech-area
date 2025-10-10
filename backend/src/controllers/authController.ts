@@ -36,6 +36,7 @@ export const userRegister = async (req: Request, res: Response) => {
             name,
             email,
             password: hashedPassword,
+            role: 'user',
             isEmailConfirmed: false,
             emailConfirmationToken,
             emailConfirmationTokenExpiry
@@ -133,7 +134,7 @@ export const confirmEmail = async (req: Request, res: Response) => {
 
         await user.save();
 
-        res.redirect(`${process.env.SECURE_FRONTEND_URL}/login`); //TODO check if valid front URL
+        res.redirect(`${process.env.SECURE_FRONTEND_URL}/auth/login`);
     } catch (error) {
         console.error('Internal server error: ', error);
         res.status(500).json({ error: 'Internal server error.' });
