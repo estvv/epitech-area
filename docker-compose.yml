@@ -80,7 +80,7 @@ services:
     volumes:
       - gradle_cache:/gradle_cache
       - android_sdk:/sdk
-      - ./mobile/apk:/output
+      - apk_folder:/output
 
   ########################################
   # Worker
@@ -140,23 +140,27 @@ services:
     volumes:
       - ./backend/src:/app/src
 
-  ########################################
-  # Frontend
-  ########################################
-  # frontend:
-  #   build: ./frontend
-  #   container_name: next_frontend
-  #   restart: always
-  #   depends_on:
-  #     - backend
-  #   environment:
-  #     - PORT=${FRONTEND_PORT}
-  #     - SECURE_BACKEND_URL=${SECURE_BACKEND_URL}
-  #   ports:
-  #     - "${FRONTEND_PORT}:${FRONTEND_PORT}"
-  #   volumes:
-  #     - ./frontend/src:/app/src # TODO: remove in production
-  #     - ./frontend/public:/app/public
+  # ########################################
+  # # Frontend
+  # ########################################
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    restart: always
+    depends_on:
+      apk_builder:
+        condition: service_completed_successfully
+    environment:
+      - PORT=${FRONTEND_PORT}
+      - NEXT_PUBLIC_PORT=${FRONTEND_PORT}
+      - NEXT_PUBLIC_NODE_ENV=${NODE_ENV}
+      - NEXT_PUBLIC_BACKEND_URL=${SECURE_BACKEND_URL}
+    ports:
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
+    volumes:
+      - ./frontend/src:/app/src
+      - apk_folder:/app/public
 
 ########################################
 # Volumes
@@ -165,3 +169,4 @@ volumes:
   postgres_data:
   gradle_cache:
   android_sdk:
+  apk_folder:
