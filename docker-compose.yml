@@ -39,7 +39,9 @@ services:
   # Backend API
   ########################################
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      target: dev
     restart: always
     depends_on:
       database:
@@ -67,6 +69,8 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+    volumes:
+      - ./backend/src:/app/src
 
   ########################################
   # APK Builder (Mobile)
@@ -82,37 +86,59 @@ services:
   # Worker
   ########################################
   worker:
-    build: ./backend
+    build:
+      context: ./backend
+      target: dev
+      args:
+        TARGET: src/watcher/index.ts
     restart: always
     depends_on:
       redis:
         condition: service_healthy
+      database:
+        condition: service_healthy
+      backend:
+        condition: service_started
     environment:
       - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
       - REDIS_URL=redis://${REDIS_HOST}:6379
       - GOOGLE_CLIENT_ID
       - GOOGLE_CLIENT_SECRET
       - GOOGLE_CALLBACK_URL
+      - GITHUB_CLIENT_ID
+      - GITHUB_CLIENT_SECRET
+      - GITHUB_CALLBACK_URL
     command: >
-      npx tsx src/worker/index.ts
+      npx tsx watch src/worker/index.ts
 
   ########################################
   # Watcher
   ########################################
   watcher:
-    build: ./backend
+    build:
+      context: ./backend
+      target: dev
+      args:
+        TARGET: src/watcher/index.ts
     restart: always
     depends_on:
       redis:
         condition: service_healthy
+      database:
+        condition: service_healthy
+      backend:
+        condition: service_started
     environment:
       - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
       - REDIS_URL=redis://${REDIS_HOST}:6379
       - GOOGLE_CLIENT_ID
       - GOOGLE_CLIENT_SECRET
       - GOOGLE_CALLBACK_URL
-    command: >
-      npx tsx src/watcher/index.ts
+      - GITHUB_CLIENT_ID
+      - GITHUB_CLIENT_SECRET
+      - GITHUB_CALLBACK_URL
+    volumes:
+      - ./backend/src:/app/src
 
   ########################################
   # Frontend
