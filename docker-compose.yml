@@ -108,8 +108,6 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
-    command: >
-      npx tsx watch src/worker/index.ts
 
   ########################################
   # Watcher

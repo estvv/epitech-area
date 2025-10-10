@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "ts-node src/server.ts",
     "build": "next build",
     "start": "next start -p ${PORT:-8081}",
     "lint": "next lint"
