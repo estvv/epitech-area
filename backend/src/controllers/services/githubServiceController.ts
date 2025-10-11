@@ -36,8 +36,6 @@ export default class GithubService implements IService {
             const token = jwt.sign({ user_id: (user as AuthenticatedUser).id, email: (user as AuthenticatedUser).email }, process.env.JWT_SECRET!, {
                 expiresIn: '1year'
             });
-            const refresh_token = null;
-            const expires_in = 345600;
 
             res.cookie('authcookie', token, {
                 maxAge: 4 * 60 * 60 * 1000,
@@ -46,13 +44,7 @@ export default class GithubService implements IService {
                 secure: process.env.NODE_ENV === 'production'
             });
 
-            res.json({
-                message: 'GitHub authentication successful',
-                user_id: (user as AuthenticatedUser).id,
-                token,
-                refresh_token,
-                expires_in
-            });
+            res.redirect(process.env.SECURE_FRONTEND_URL!);
         })(req, res);
     }
 
@@ -89,7 +81,7 @@ export default class GithubService implements IService {
                 secure: process.env.NODE_ENV === 'production'
             });
 
-            res.json({ message: 'GitHub tokens removed. User logged out of GitHub.' });
+            res.redirect(`${process.env.SECURE_FRONTEND_URL}/auth/login`);
         } catch (err) {
             res.status(500).json({ error: String(err) });
         }

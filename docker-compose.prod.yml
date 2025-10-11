@@ -69,6 +69,8 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+      - AREA_EMAIL
+      - AREA_EMAIL_PASSWORD
 
   ########################################
   # APK Builder (Mobile)
