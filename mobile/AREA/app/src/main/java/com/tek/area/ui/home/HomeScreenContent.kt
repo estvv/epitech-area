@@ -177,7 +177,7 @@ fun AreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = area.description,
+                    text = area.description.ifEmpty { stringResource(R.string.home_area_no_desc) },
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
@@ -377,7 +377,7 @@ fun HomeScreenContentPreview() {
                     2,
                     1,
                     "AREA 2",
-                    "This is the second AREA",
+                    "",
                     false,
                     "N/A",
                     "N/A",

@@ -69,6 +69,7 @@
     <string name="home_service_not_connected">Non connecté</string>
     <string name="home_area_to">vers</string>
     <string name="home_area_triggers">%d déclenchements</string>
+    <string name="home_area_no_desc">Aucune description</string>"
 
     <string name="unknown_error">Erreur inconnue</string>
 </resources>
