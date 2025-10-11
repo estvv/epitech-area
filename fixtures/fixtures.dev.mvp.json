@@ -1,0 +1,181 @@
+{
+  "service": [
+    {
+      "code": "gmail",
+      "name": "Gmail"
+    },
+    {
+      "code": "google",
+      "name": "Google"
+    },
+    {
+      "code": "googleCalendar",
+      "name": "Google Calendar"
+    },
+    {
+      "code": "openweather",
+      "name": "Open Weather"
+    },
+    {
+      "code": "microsoft",
+      "name": "Microsoft"
+    }
+  ],
+  "action_catalog": [
+    {
+      "code": "gmail.newMail",
+      "service_code": "gmail",
+      "auth": "oauth2",
+      "description": "Receiving mail",
+      "payload_schema": {
+        "properties": {
+          "from": { "type": "string" },
+          "subject_contains": { "type": "string" },
+          "body_contains": { "type": "string" },
+          "mark_as_read": { "type": "boolean", "default": true }
+        },
+        "required": [],
+        "example": {
+          "mark_as_read": true,
+          "from": "email@gmail.com"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "from": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["from", "subject", "body"],
+        "example": {
+          "from": "email@gmail.com",
+          "subject": "Subject example",
+          "body": "Body example"
+        }
+      }
+    },
+    {
+      "code": "openweather.rainAtLocation",
+      "service_code": "openweather",
+      "auth": "apiKey",
+      "description": "Trigger if it is raining in a given city",
+      "payload_schema": {
+        "properties": {
+          "city": { "type": "string" },
+          "country": { "type": "string" },
+          "time": { "type": "string", "format": "date" }
+        },
+        "required": ["city"],
+        "example": {
+          "city": "Paris",
+          "country": "FR",
+          "timestamp": "2025-10-05T18:00:00Z"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "city": { "type": "string" },
+          "precipitation": { "type": "boolean" }
+        },
+        "required": ["city", "country"],
+        "example": {
+          "city": "Paris",
+          "country": "FR",
+          "precipitation": true
+        }
+      }
+    }
+  ],
+  "reaction_catalog": [
+    {
+      "code": "gmail.sendMail",
+      "service_code": "gmail",
+      "auth": "oauth2",
+      "description": "Sending mail",
+      "payload_schema": {
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["to"],
+        "example": {
+          "to": "random@email.com",
+          "subject": "random subject",
+          "body": "random body"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["to", "subject", "body"],
+        "example": {
+          "to": "random@email.com",
+          "subject": "random subject",
+          "body": "random body"
+        }
+      }
+    },
+    {
+      "code": "google.calendar.addEvent",
+      "service_code": "googleCalendar",
+      "auth": "oauth2",
+      "description": "Add an event to Google Calendar",
+      "payload_schema": {
+        "properties": {
+          "summary": { "type": "string" },
+          "description": { "type": "string" },
+          "start": { "type": "string", "format": "date" },
+          "end": { "type": "string", "format": "date" },
+          "location": { "type": "string" }
+        },
+        "required": ["summary", "start", "end"],
+        "example": {
+          "summary": "Project Meeting",
+          "start": "2025-10-03T10:00:00Z",
+          "end": "2025-10-03T11:00:00Z"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "id": { "type": "string" },
+          "htmlLink": { "type": "string" }
+        },
+        "required": ["id", "htmlLink"],
+        "example": {
+          "id": "event_123456",
+          "htmlLink": "https://calendar.google.com/event?eid=123456"
+        }
+      }
+    }
+  ],
+  "user": [
+    {
+      "id": 1,
+      "name": "area8540@gmail.com",
+      "email": "area8540@gmail.com",
+      "role": "user",
+      "password": "",
+      "google_id": "110504050694247321065"
+    },
+    {
+      "id": 2,
+      "name": "Admin",
+      "email": "admin@admin.com",
+      "role": "admin",
+      "password": "admin",
+      "google_id": ""
+    }
+  ],
+  "key": [
+  ],
+  "area": [
+  ],
+  "action": [
+  ],
+  "reaction": [
+  ]
+}
