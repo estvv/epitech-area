@@ -64,7 +64,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: area-mobile-apk
-          path: /tmp/mobile/apk/app-release-unsigned.apk
+          path: /tmp/mobile/apk
 
   frontend:
     name: "Frontend: Code Quality & Docker Build"
