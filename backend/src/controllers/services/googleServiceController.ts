@@ -9,7 +9,7 @@ import { getUserIdFromExpiredToken } from '../../middlewares/authMiddleware.js';
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!;
-const REDIRECT_URI = process.env.GOOGLE_CALLBACK_URL!;
+const FRONTEND_REDIRECT_URI = process.env.SECURE_FRONTEND_URL!;
 
 export default class GoogleService implements IService {
     // eslint-disable-next-line class-methods-use-this
@@ -32,7 +32,7 @@ export default class GoogleService implements IService {
 
     // eslint-disable-next-line
     async callback(req: Request, res: Response): Promise<void> {
-        passport.authenticate('google', { session: false, failureRedirect: REDIRECT_URI }, async (err, user) => {
+        passport.authenticate('google', { session: false, failureRedirect: `${FRONTEND_REDIRECT_URI}/auth/login` }, async (err, user) => {
             if (err || !user) {
                 res.status(401).json({ error: 'Authentication failed.' });
                 return;
@@ -128,7 +128,7 @@ export default class GoogleService implements IService {
                 secure: process.env.NODE_ENV === 'production'
             });
 
-            res.json({ message: 'Google tokens removed. User logged out of Google.' });
+            res.redirect(`${process.env.SECURE_FRONTEND_URL}/auth/login`);
         } catch (err) {
             res.status(500).json({ error: String(err) });
         }

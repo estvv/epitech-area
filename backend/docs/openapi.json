@@ -210,30 +210,66 @@
       }
     },
 
-    "/auth/confirm": {
+    "/auth/confirm-email": {
+      "get": {
+        "tags": ["auth"],
+        "summary": "Confirm user's email address using emailed token.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "description": "Confirmation token sent to user's email.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Email confirmed successfully."
+          },
+          "400": {
+            "description": "Invalid or expired token."
+          }
+        }
+      }
+    },
+
+    "/auth/resend-confirmation-email": {
       "post": {
         "tags": ["auth"],
-        "summary": "Confirm the register",
+        "summary": "Request a new confirmation email if original expired or lost.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["token"],
+                "required": ["email"],
                 "properties": {
-                  "token": {
+                  "email": {
                     "type": "string",
-                    "minLength": 1
+                    "format": "email",
+                    "description": "The user's email address to resend the confirmation."
                   }
                 }
+              },
+              "example": {
+                "email": "user@example.com"
               }
             }
           }
         },
         "responses": {
-          "204": {
-            "description": "Confirmed"
+          "200": {
+            "description": "Confirmation email resent successfully."
+          },
+          "400": {
+            "description": "Email is missing or invalid."
+          },
+          "404": {
+            "description": "No user found with that email or email already confirmed."
           }
         }
       }
