@@ -45,17 +45,26 @@ export default function AreasPage() {
 
   const toggleArea = async (area: Area) => {
     try {
+      setAreas((prev) =>
+        prev.map((a) =>
+          a.id === area.id ? { ...a, enabled: !a.enabled } : a
+        )
+      )
+
       if (area.enabled) {
         await AreaApi.disableArea(area.id)
       } else {
         await AreaApi.enableArea(area.id)
       }
-
-      const areasData = await AreaApi.getAreas()
-      setAreas(areasData)
     } catch (err: any) {
       console.error('Error toggling area:', err)
-      setError(err.message || 'Erreur while editing AREA')
+      setError(err.message || 'Error while editing AREA')
+
+      setAreas((prev) =>
+        prev.map((a) =>
+          a.id === area.id ? { ...a, enabled: area.enabled } : a
+        )
+      )
     }
   }
 
@@ -172,13 +181,13 @@ export default function AreasPage() {
                         ) : (
                           <>
                             <Play className="h-4 w-4 mr-1"/>
-                            Activate
+                            Activated
                           </>
                         )}
                       </Button>
-                      <Button variant="outline" size="sm">
+                      {/* <Button variant="outline" size="sm">
                         <Settings className="h-4 w-4"/>
-                      </Button>
+                      </Button> */}
                     </div>
                     <Button variant="outline" size="sm" onClick={() => deleteArea(area.id)} className="text-red-600 hover:text-red-700 hover:bg-red-50">
                       <Trash2 className="h-4 w-4"/>

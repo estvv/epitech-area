@@ -1,27 +1,14 @@
 'use client'
 
 import { useCallback, useState, useRef, useEffect } from 'react'
-import ReactFlow, {
-  Node,
-  Edge,
-  addEdge,
-  Background,
-  Controls,
-  Connection,
-  useNodesState,
-  useEdgesState,
-  MarkerType,
-  NodeTypes,
-  Panel,
-  ReactFlowInstance,
-} from 'reactflow'
-
+import ReactFlow, { Node, Edge, addEdge, Background, Controls, Connection, useNodesState, useEdgesState, MarkerType, NodeTypes, Panel, ReactFlowInstance } from 'reactflow'
 import 'reactflow/dist/style.css'
 
 import ActionNode from './nodes/ActionNode'
 import ReactionNode from './nodes/ReactionNode'
 import { Reaction } from '@/lib/api/reaction'
 import { Action } from '@/lib/api/action'
+import ConfigModal from './nodes/ConfigModal'
 
 const nodeTypes: NodeTypes = {
   action: ActionNode,
@@ -38,24 +25,16 @@ interface AreaBuilderProps {
   onEdgesChange?: (edges: any[]) => void
 }
 
-export default function AreaBuilder({ actions, reactions, onNodesChange: onNodesChangeProp, onEdgesChange: onEdgesChangeProp }: AreaBuilderProps) {
+export default function AreaBuilder({actions, reactions, onNodesChange: onNodesChangeProp, onEdgesChange: onEdgesChangeProp}: AreaBuilderProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const [nodeId, setNodeId] = useState(1)
+  const [selectedNode, setSelectedNode] = useState<Node | null>(null)
   const reactFlowWrapper = useRef<HTMLDivElement>(null)
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null)
 
-  useEffect(() => {
-    if (onNodesChangeProp) {
-      onNodesChangeProp(nodes)
-    }
-  }, [nodes, onNodesChangeProp])
-
-  useEffect(() => {
-    if (onEdgesChangeProp) {
-      onEdgesChangeProp(edges)
-    }
-  }, [edges, onEdgesChangeProp])
+  useEffect(() => { onNodesChangeProp?.(nodes) }, [nodes, onNodesChangeProp])
+  useEffect(() => { onEdgesChangeProp?.(edges) }, [edges, onEdgesChangeProp])
 
   const onConnect = useCallback(
     (params: Connection) => {
@@ -69,10 +48,7 @@ export default function AreaBuilder({ actions, reactions, onNodesChange: onNodes
               type: MarkerType.ArrowClosed,
               color: '#573280',
             },
-            style: {
-              stroke: '#573280',
-              strokeWidth: 2,
-            },
+            style: { stroke: '#573280', strokeWidth: 2 },
           },
           eds
         )
@@ -89,12 +65,10 @@ export default function AreaBuilder({ actions, reactions, onNodesChange: onNodes
   const onDrop = useCallback(
     (event: React.DragEvent) => {
       event.preventDefault()
-
       if (!reactFlowWrapper.current || !reactFlowInstance) return
 
       const reactFlowBounds = reactFlowWrapper.current.getBoundingClientRect()
       const data = event.dataTransfer.getData('application/reactflow')
-
       if (!data) return
 
       try {
@@ -103,6 +77,8 @@ export default function AreaBuilder({ actions, reactions, onNodesChange: onNodes
           x: event.clientX - reactFlowBounds.left,
           y: event.clientY - reactFlowBounds.top,
         })
+
+        const schema = droppedData.reaction?.payload_schema || droppedData.action?.payload_schema
 
         const newNode: Node = {
           id: `node-${nodeId}`,
@@ -115,6 +91,8 @@ export default function AreaBuilder({ actions, reactions, onNodesChange: onNodes
             name: droppedData.reaction?.name || droppedData.action?.name,
             icon: droppedData.reaction?.icon || droppedData.action?.icon || '⚡',
             code: droppedData.reaction?.code || droppedData.action?.code,
+            payload_schema: schema,
+            payload: droppedData.payload || {},
           },
         }
 
@@ -131,39 +109,37 @@ export default function AreaBuilder({ actions, reactions, onNodesChange: onNodes
     setReactFlowInstance(instance)
   }, [])
 
+  const onNodeClick = useCallback((_: any, node: Node) => {
+    setSelectedNode(node)
+  }, [])
+
+  const handleUpdateNodeData = (id: string, newPayload: Record<string, any>) => {
+    setNodes((nds) =>
+      nds.map((n) =>
+        n.id === id ? { ...n, data: { ...n.data, payload: newPayload } } : n
+      )
+    )
+  }
+
   return (
-    <div ref={reactFlowWrapper} className="w-full h-full">
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        onInit={onInit}
-        onDrop={onDrop}
-        onDragOver={onDragOver}
-        nodeTypes={nodeTypes}
-        fitView
-        className="bg-gray-50"
-      >
-        <Background color="#aaa" gap={16} />
-        <Controls />
+    <div ref={reactFlowWrapper} className="w-full h-full relative">
+      <ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onInit={onInit} onDrop={onDrop} onDragOver={onDragOver} nodeTypes={nodeTypes} onNodeClick={onNodeClick} fitView className="bg-gray-50">
+        <Background color="#aaa" gap={16}/>
+        <Controls/>
         <Panel position="top-left" className="bg-white/90 backdrop-blur-sm p-3 rounded-lg shadow-lg">
           <div className="text-sm text-gray-600">
             <p className="font-semibold text-gray-900 mb-1">💡 Tutorial</p>
             <p>• Drag and Drop Actions & Reactions</p>
+            <p>• Click on them to configure</p>
             <p>• Connect them</p>
             <p>• Save it !</p>
           </div>
         </Panel>
-        {/* {nodes.length === 0 && (
-          <Panel position="top-center" className="bg-[#573280]/10 backdrop-blur-sm p-4 rounded-lg">
-            <p className="text-[#573280] font-medium">
-              👈 Start to use it by dragging an Action and a Reaction
-            </p>
-          </Panel>
-        )} */}
       </ReactFlow>
+
+      {selectedNode && (
+        <ConfigModal node={selectedNode} onClose={() => setSelectedNode(null)} onUpdate={handleUpdateNodeData}/>
+      )}
     </div>
   )
 }

@@ -30,7 +30,7 @@ export function useArea() {
         if (node.data.code) {
           await AreaApi.createAreaAction(area.id, {
             action_code: node.data.code,
-            payload: node.data.configuration || {},
+            payload: node.data.payload || {},
           })
         }
       }
@@ -40,7 +40,7 @@ export function useArea() {
         if (node.data.code) {
           await AreaApi.createAreaReaction(area.id, {
             reaction_code: node.data.code,
-            payload: node.data.configuration || {},
+            payload: node.data.payload || {},
           })
         }
       }

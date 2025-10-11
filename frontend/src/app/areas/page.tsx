@@ -113,6 +113,20 @@ export default function AreaPage() {
   }
 
   const handleSave = async () => {
+    const invalidNodes = currentNodes.filter((node) => {
+      const schema = node.data?.payload_schema || {}
+      const payload = node.data?.payload || {}
+      const requiredFields = Object.keys(schema).filter((k) => schema[k]?.required)
+      return requiredFields.some(
+        (k) => payload[k] === undefined || payload[k] === null || payload[k] === ''
+      )
+    })
+
+    if (invalidNodes.length > 0) {
+      alert(`Some nodes have missing required fields.`)
+      return
+    }
+
     try {
       setSaved(false)
       await saveArea({
@@ -122,13 +136,26 @@ export default function AreaPage() {
         edges: currentEdges,
       })
       setSaved(true)
+      router.push('/')
       setTimeout(() => {
-        router.push('/areas')
+        router.push('/')
       }, 1500)
     } catch (err) {
       console.error('Save error:', err)
     }
   }
+
+  const allPayloadsValid = currentNodes.every((node) => {
+    const schema = node.data?.payload_schema || {}
+    const payload = node.data?.payload || {}
+
+    const requiredFields = Object.keys(schema).filter((key) => schema[key]?.required)
+    const missing = requiredFields.filter(
+      (key) => payload[key] === undefined || payload[key] === null || payload[key] === ''
+    )
+
+    return missing.length === 0
+  })
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -147,7 +174,7 @@ export default function AreaPage() {
               <h1 className="text-xl font-semibold text-gray-900">{areaName}</h1>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" onClick={handleSave} disabled={saving || currentNodes.length === 0}>
+              <Button variant="outline" size="sm" onClick={handleSave} disabled={saving || currentNodes.length === 0 || !allPayloadsValid}>
                 {saving ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin"/>
                 ) : saved ? (
