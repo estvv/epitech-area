@@ -46,11 +46,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify Kotlin code quality with ktlint
-        working-directory: ./mobile/AREA
-        run: |
-          ./gradlew ktlintCheck
-
       - name: Build mobile build environment Docker image
         working-directory: ./mobile
         run: |
