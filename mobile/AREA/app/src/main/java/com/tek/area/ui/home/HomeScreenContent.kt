@@ -14,14 +14,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
@@ -32,10 +30,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tek.area.R
+import com.tek.area.data.model.Area
 import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.theme.AREATheme
 
@@ -57,16 +52,6 @@ data class Service(
     val name: String,
     val icon: ImageVector,
     val isConnected: Boolean
-)
-
-
-data class Area(
-    val id: String,
-    val actionDescription: String,
-    val reactionDescription: String,
-    val lastTriggered: String,
-    val triggerCount: Int,
-    val isEnabled: Boolean
 )
 
 @Composable
@@ -186,42 +171,16 @@ fun AreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = area.actionDescription,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = stringResource(R.string.home_area_to),
-                        modifier = Modifier
-                            .padding(horizontal = 4.dp)
-                            .size(16.dp)
-                    )
-                    Text(
-                        text = area.reactionDescription,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.Schedule,
-                        contentDescription = null,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = area.lastTriggered,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = stringResource(R.string.home_area_triggers, area.triggerCount),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+                Text(
+                    text = area.name,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = area.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
             }
             Switch(checked = area.isEnabled, onCheckedChange = onToggle)
         }
@@ -229,23 +188,14 @@ fun AreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
 }
 
 @Composable
-fun HomeScreenContent(onNavigateToAreas: () -> Unit) {
+fun HomeScreenContent(onNavigateToAreas: () -> Unit, areasList: List<Area>) {
     // Fake data. TODO: Replace with real data using the API
-    val stats = HomeStats(connectedServices = 5, activeAreas = 3)
+    val stats = HomeStats(connectedServices = 5, activeAreas = areasList.filter { it.isEnabled }.size)
     val services = listOf(
         Service("Gmail", Icons.Default.Email, true),
         Service("Discord", Icons.Default.Notifications, false),
         Service("GitHub", Icons.Default.Notifications, true)
     )
-    var areas by remember {
-        mutableStateOf(
-            listOf(
-                Area("1", "New Gmail", "Post on Discord", "5 hours ago", 42, true),
-                Area("2", "GitHub Push", "Send Email", "2 days ago", 12, true),
-                Area("3", "Weather change", "Send notification", "1 week ago", 7, false)
-            )
-        )
-    }
 
     LazyColumn(
         modifier = Modifier
@@ -389,12 +339,11 @@ fun HomeScreenContent(onNavigateToAreas: () -> Unit) {
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    areas.forEach { area ->
+                    areasList.forEach { area ->
                         AreaItemCard(
                             area = area,
-                            onToggle = { newCheckedState ->
-                                areas =
-                                    areas.map { if (it.id == area.id) it.copy(isEnabled = newCheckedState) else it }
+                            onToggle = {
+                                // TODO: Handle area toggle
                             }
                         )
                     }
@@ -408,6 +357,30 @@ fun HomeScreenContent(onNavigateToAreas: () -> Unit) {
 @Composable
 fun HomeScreenContentPreview() {
     AREATheme {
-        HomeScreenContent(onNavigateToAreas = {})
+        HomeScreenContent(
+            onNavigateToAreas = {},
+            areasList = listOf(
+                Area(
+                    1,
+                    1,
+                    "AREA 1",
+                    "This is the first AREA",
+                    true,
+                    "N/A",
+                    "N/A",
+                    "N/A"
+                ),
+                Area(
+                    2,
+                    1,
+                    "AREA 2",
+                    "This is the second AREA",
+                    false,
+                    "N/A",
+                    "N/A",
+                    "N/A"
+                )
+            )
+        )
     }
 }

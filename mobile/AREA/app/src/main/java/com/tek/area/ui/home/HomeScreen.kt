@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,7 +36,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
+import com.tek.area.ui.theme.AREATheme
 
 data class BottomNavItem(
     val title: String,
@@ -45,7 +49,9 @@ data class BottomNavItem(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    homeViewModel: HomeViewModel = viewModel()
+) {
     val items = listOf(
         BottomNavItem(stringResource(R.string.home_bottom_nav_home), stringResource(R.string.home_title_dashboard), stringResource(R.string.home_desc_dashboard), Icons.Outlined.Home),
         BottomNavItem(stringResource(R.string.home_bottom_nav_areas), stringResource(R.string.home_title_areas), stringResource(R.string.home_desc_areas), Icons.Outlined.Bolt),
@@ -67,6 +73,8 @@ fun HomeScreen() {
     var selectedItemIndex by rememberSaveable {
         mutableIntStateOf(0)
     }
+
+    val areasState by homeViewModel.areasState.collectAsState()
 
     Scaffold(
         topBar = {
@@ -133,11 +141,24 @@ fun HomeScreen() {
             contentAlignment = Alignment.Center
         ) {
             when (selectedItemIndex) {
-                0 -> HomeScreenContent(
-                    onNavigateToAreas = {
-                        selectedItemIndex = 2
+                0 -> {
+                    when (val state = areasState) {
+                        is AreasUiState.Loading -> {
+                            CircularProgressIndicator()
+                        }
+                        is AreasUiState.Success -> {
+                            HomeScreenContent(
+                                onNavigateToAreas = {
+                                    selectedItemIndex = 2
+                                },
+                                areasList = state.areas
+                            )
+                        }
+                        is AreasUiState.Error -> {
+                            Text(text = state.message)
+                        }
                     }
-                )
+                }
 
                 1 -> Text(stringResource(R.string.home_screen_areas))
                 2 -> Text(stringResource(R.string.home_screen_create))
@@ -151,5 +172,7 @@ fun HomeScreen() {
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen()
+    AREATheme {
+        HomeScreen()
+    }
 }
