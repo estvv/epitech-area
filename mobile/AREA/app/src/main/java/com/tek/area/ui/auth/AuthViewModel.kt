@@ -6,7 +6,7 @@ import com.tek.area.data.model.LoginRequest
 import com.tek.area.data.model.RegisterRequest
 import com.tek.area.data.model.UserData
 import com.tek.area.data.repository.AuthRepository
-import com.tek.area.network.ApiResult
+import com.tek.area.data.network.ApiResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update

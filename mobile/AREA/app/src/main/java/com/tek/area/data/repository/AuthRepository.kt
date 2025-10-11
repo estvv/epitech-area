@@ -4,8 +4,8 @@ import com.tek.area.data.model.LoginRequest
 import com.tek.area.data.model.RegisterRequest
 import com.tek.area.data.model.UserData
 import com.tek.area.data.preferences.AuthPreferences
-import com.tek.area.network.ApiResult
-import com.tek.area.network.AuthApi
+import com.tek.area.data.network.ApiResult
+import com.tek.area.data.network.AuthApi
 
 class AuthRepository(
     private val authApi: AuthApi,

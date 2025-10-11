@@ -60,7 +60,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
 import com.tek.area.data.preferences.AuthPreferences
 import com.tek.area.data.repository.AuthRepository
-import com.tek.area.network.AuthApi
+import com.tek.area.data.network.AuthApi
 
 @Composable
 fun AuthScreen(
