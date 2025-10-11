@@ -39,7 +39,9 @@ services:
   # Backend API
   ########################################
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      target: dev
     restart: always
     depends_on:
       database:
@@ -69,6 +71,8 @@ services:
       - GITHUB_CALLBACK_URL
       - AREA_EMAIL
       - AREA_EMAIL_PASSWORD
+    volumes:
+      - ./backend/src:/app/src
 
   ########################################
   # APK Builder (Mobile)
@@ -78,61 +82,87 @@ services:
     volumes:
       - gradle_cache:/gradle_cache
       - android_sdk:/sdk
-      - ./mobile/apk:/output
+      - apk_folder:/output
 
   ########################################
   # Worker
   ########################################
   worker:
-    build: ./backend
+    build:
+      context: ./backend
+      target: dev
+      args:
+        TARGET: src/worker/index.ts
     restart: always
     depends_on:
       redis:
         condition: service_healthy
+      database:
+        condition: service_healthy
+      backend:
+        condition: service_started
     environment:
       - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
       - REDIS_URL=redis://${REDIS_HOST}:6379
       - GOOGLE_CLIENT_ID
       - GOOGLE_CLIENT_SECRET
       - GOOGLE_CALLBACK_URL
-    command: >
-      npx tsx src/worker/index.ts
+      - GITHUB_CLIENT_ID
+      - GITHUB_CLIENT_SECRET
+      - GITHUB_CALLBACK_URL
+    volumes:
+      - ./backend/src:/app/src
 
   ########################################
   # Watcher
   ########################################
   watcher:
-    build: ./backend
+    build:
+      context: ./backend
+      target: dev
+      args:
+        TARGET: src/watcher/index.ts
     restart: always
     depends_on:
       redis:
         condition: service_healthy
+      database:
+        condition: service_healthy
+      backend:
+        condition: service_started
     environment:
       - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
       - REDIS_URL=redis://${REDIS_HOST}:6379
       - GOOGLE_CLIENT_ID
       - GOOGLE_CLIENT_SECRET
       - GOOGLE_CALLBACK_URL
-    command: >
-      npx tsx src/watcher/index.ts
+      - GITHUB_CLIENT_ID
+      - GITHUB_CLIENT_SECRET
+      - GITHUB_CALLBACK_URL
+    volumes:
+      - ./backend/src:/app/src
 
-  ########################################
-  # Frontend
-  ########################################
-  # frontend:
-  #   build: ./frontend
-  #   container_name: next_frontend
-  #   restart: always
-  #   depends_on:
-  #     - backend
-  #   environment:
-  #     - PORT=${FRONTEND_PORT}
-  #     - SECURE_BACKEND_URL=${SECURE_BACKEND_URL}
-  #   ports:
-  #     - "${FRONTEND_PORT}:${FRONTEND_PORT}"
-  #   volumes:
-  #     - ./frontend/src:/app/src # TODO: remove in production
-  #     - ./frontend/public:/app/public
+  # ########################################
+  # # Frontend
+  # ########################################
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    restart: always
+    depends_on:
+      apk_builder:
+        condition: service_completed_successfully
+    environment:
+      - PORT=${FRONTEND_PORT}
+      - NEXT_PUBLIC_PORT=${FRONTEND_PORT}
+      - NEXT_PUBLIC_NODE_ENV=${NODE_ENV}
+      - NEXT_PUBLIC_BACKEND_URL=${SECURE_BACKEND_URL}
+    ports:
+      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
+    volumes:
+      - ./frontend/src:/app/src
+      - apk_folder:/app/public
 
 ########################################
 # Volumes
@@ -141,3 +171,4 @@ volumes:
   postgres_data:
   gradle_cache:
   android_sdk:
+  apk_folder:

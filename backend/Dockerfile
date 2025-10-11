@@ -1,5 +1,5 @@
-# backend
-FROM node:22.19.0-alpine
+# Base
+FROM node:22.19.0-alpine as base
 
 WORKDIR /app
 
@@ -15,10 +15,25 @@ COPY docs/ ./docs
 
 COPY data/ ./data
 
+EXPOSE $PORT
+
+# Dev
+FROM base AS dev
+
+ENV NODE_ENV=development
+
 COPY certs ./certs
+
+ARG TARGET="src/server.ts"
+ENV TARGET=$TARGET
+
+CMD npx tsx watch "$TARGET"
+
+# Prod
+FROM base AS prod
+
+ENV NODE_ENV=production
 
 RUN npm run build
 
-EXPOSE $PORT
-
-CMD ["node", "dist/server.js"]
+CMD ["npm", "run", "start"]

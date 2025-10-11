@@ -2,14 +2,18 @@ import fs from 'fs';
 import https from 'https';
 import next from 'next';
 import { parse } from 'url';
+import path from 'path';
 
 const dev = process.env.NEXT_PUBLIC_NODE_ENV !== 'production';
 const app = next({ dev });
 const handle = app.getRequestHandler();
 
+const keyPath = path.join(process.cwd(), 'src', 'certs', 'localhost-key.pem');
+const certPath = path.join(process.cwd(), 'src', 'certs', 'localhost.pem');
+
 const httpsOptions = {
-    key: fs.readFileSync('./certs/localhost-key.pem'),
-    cert: fs.readFileSync('./certs/localhost.pem'),
+    key: fs.readFileSync(keyPath),
+    cert: fs.readFileSync(certPath)
 };
 
 app.prepare().then(() => {
