@@ -65,3 +65,36 @@ jobs:
         with:
           name: area-mobile-apk
           path: /tmp/mobile/apk/app-release-unsigned.apk
+
+  frontend:
+    name: "Frontend: Code Quality & Docker Build"
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js environment (22.19.0)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend npm dependencies
+        working-directory: ./frontend
+        run: npm ci --force
+
+      # TODO: Temporarily disable until set up
+      # - name: Verify TypeScript formatting with Prettier
+      #   working-directory: ./frontend
+      #   run: npm run check
+
+      # - name: Verify TypeScript code quality with ESLint
+      #   working-directory: ./frontend
+      #   run: npm run lint
+
+      - name: Build frontend service Docker image
+        working-directory: ./frontend
+        run: |
+          docker build -t area-frontend:test .
