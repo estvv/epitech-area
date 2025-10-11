@@ -190,7 +190,8 @@ fun AreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
 @Composable
 fun HomeScreenContent(onNavigateToAreas: () -> Unit, areasList: List<Area>) {
     // Fake data. TODO: Replace with real data using the API
-    val stats = HomeStats(connectedServices = 5, activeAreas = areasList.filter { it.isEnabled }.size)
+    val stats =
+        HomeStats(connectedServices = 2, activeAreas = areasList.filter { it.isEnabled }.size)
     val services = listOf(
         Service("Gmail", Icons.Default.Email, true),
         Service("Discord", Icons.Default.Notifications, false),

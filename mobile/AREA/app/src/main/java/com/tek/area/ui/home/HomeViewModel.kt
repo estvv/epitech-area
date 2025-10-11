@@ -30,13 +30,21 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun getAreas() {
         viewModelScope.launch {
-            _areasState.value = AreasUiState.Loading
+            // Only show the loading indicator if we don't already have data to display.
+            // This prevents the "flash" when returning to the tab.
+            if (areasState.value !is AreasUiState.Success) {
+                _areasState.value = AreasUiState.Loading
+            }
+
             when (val result = areaApi.getAreas()) {
                 is ApiResult.Success -> {
                     _areasState.value = AreasUiState.Success(result.data)
                 }
                 is ApiResult.Error -> {
-                    _areasState.value = AreasUiState.Error(result.message)
+                    // Keep showing the old data on error if we have it, otherwise show the error.
+                    if (areasState.value !is AreasUiState.Success) {
+                        _areasState.value = AreasUiState.Error(result.message)
+                    }
                 }
             }
         }

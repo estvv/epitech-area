@@ -24,6 +24,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -53,9 +54,24 @@ fun HomeScreen(
     homeViewModel: HomeViewModel = viewModel()
 ) {
     val items = listOf(
-        BottomNavItem(stringResource(R.string.home_bottom_nav_home), stringResource(R.string.home_title_dashboard), stringResource(R.string.home_desc_dashboard), Icons.Outlined.Home),
-        BottomNavItem(stringResource(R.string.home_bottom_nav_areas), stringResource(R.string.home_title_areas), stringResource(R.string.home_desc_areas), Icons.Outlined.Bolt),
-        BottomNavItem(stringResource(R.string.home_bottom_nav_create), stringResource(R.string.home_title_create), stringResource(R.string.home_desc_create), Icons.Default.Add),
+        BottomNavItem(
+            stringResource(R.string.home_bottom_nav_home),
+            stringResource(R.string.home_title_dashboard),
+            stringResource(R.string.home_desc_dashboard),
+            Icons.Outlined.Home
+        ),
+        BottomNavItem(
+            stringResource(R.string.home_bottom_nav_areas),
+            stringResource(R.string.home_title_areas),
+            stringResource(R.string.home_desc_areas),
+            Icons.Outlined.Bolt
+        ),
+        BottomNavItem(
+            stringResource(R.string.home_bottom_nav_create),
+            stringResource(R.string.home_title_create),
+            stringResource(R.string.home_desc_create),
+            Icons.Default.Add
+        ),
         BottomNavItem(
             stringResource(R.string.home_bottom_nav_activity),
             stringResource(R.string.home_title_activity),
@@ -75,6 +91,12 @@ fun HomeScreen(
     }
 
     val areasState by homeViewModel.areasState.collectAsState()
+
+    LaunchedEffect(selectedItemIndex) {
+        if (selectedItemIndex == 0) {
+            homeViewModel.getAreas()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -146,6 +168,7 @@ fun HomeScreen(
                         is AreasUiState.Loading -> {
                             CircularProgressIndicator()
                         }
+
                         is AreasUiState.Success -> {
                             HomeScreenContent(
                                 onNavigateToAreas = {
@@ -154,6 +177,7 @@ fun HomeScreen(
                                 areasList = state.areas
                             )
                         }
+
                         is AreasUiState.Error -> {
                             Text(text = state.message)
                         }
