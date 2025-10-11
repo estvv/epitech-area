@@ -188,7 +188,11 @@ fun AreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
 }
 
 @Composable
-fun HomeScreenContent(onNavigateToAreas: () -> Unit, areasList: List<Area>) {
+fun HomeScreenContent(
+    onNavigateToAreas: () -> Unit,
+    areasList: List<Area>,
+    onToggleArea: (Area, Boolean) -> Unit
+) {
     // Fake data. TODO: Replace with real data using the API
     val stats =
         HomeStats(connectedServices = 2, activeAreas = areasList.filter { it.isEnabled }.size)
@@ -343,9 +347,7 @@ fun HomeScreenContent(onNavigateToAreas: () -> Unit, areasList: List<Area>) {
                     areasList.forEach { area ->
                         AreaItemCard(
                             area = area,
-                            onToggle = {
-                                // TODO: Handle area toggle
-                            }
+                            onToggle = { isEnabled -> onToggleArea(area, isEnabled) }
                         )
                     }
                 }
@@ -381,7 +383,8 @@ fun HomeScreenContentPreview() {
                     "N/A",
                     "N/A"
                 )
-            )
+            ),
+            onToggleArea = { _, _ -> }
         )
     }
 }

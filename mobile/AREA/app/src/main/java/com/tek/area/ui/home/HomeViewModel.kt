@@ -30,8 +30,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun getAreas() {
         viewModelScope.launch {
-            // Only show the loading indicator if we don't already have data to display.
-            // This prevents the "flash" when returning to the tab.
             if (areasState.value !is AreasUiState.Success) {
                 _areasState.value = AreasUiState.Loading
             }
@@ -40,12 +38,40 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 is ApiResult.Success -> {
                     _areasState.value = AreasUiState.Success(result.data)
                 }
+
                 is ApiResult.Error -> {
-                    // Keep showing the old data on error if we have it, otherwise show the error.
                     if (areasState.value !is AreasUiState.Success) {
                         _areasState.value = AreasUiState.Error(result.message)
                     }
                 }
+            }
+        }
+    }
+
+    fun toggleArea(areaId: Int, isEnabled: Boolean) {
+        viewModelScope.launch {
+            // Optimistically update the UI for a better user experience
+            val currentState = _areasState.value
+            if (currentState is AreasUiState.Success) {
+                val updatedAreas = currentState.areas.map {
+                    if (it.id == areaId) {
+                        it.copy(isEnabled = isEnabled)
+                    } else {
+                        it
+                    }
+                }
+                _areasState.value = AreasUiState.Success(updatedAreas)
+            }
+
+            val result = if (isEnabled) {
+                areaApi.enableArea(areaId)
+            } else {
+                areaApi.disableArea(areaId)
+            }
+
+            // If the API call fails, refresh the data to revert the optimistic update
+            if (result is ApiResult.Error) {
+                getAreas()
             }
         }
     }

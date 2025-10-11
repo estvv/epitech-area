@@ -174,7 +174,10 @@ fun HomeScreen(
                                 onNavigateToAreas = {
                                     selectedItemIndex = 2
                                 },
-                                areasList = state.areas
+                                areasList = state.areas,
+                                onToggleArea = { area, isEnabled ->
+                                    homeViewModel.toggleArea(area.id, isEnabled)
+                                }
                             )
                         }
 

@@ -10,6 +10,7 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.post
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
@@ -30,16 +31,18 @@ class AreaApi(private val authPreferences: AuthPreferences) {
 
     private val baseUrl = BuildConfig.API_BASE_URL
 
+    private fun getAuthHeader(): String? {
+        val token = authPreferences.getUserToken() ?: return null
+        return "authcookie=$token"
+    }
+
     suspend fun getAreas(): ApiResult<List<Area>> {
-        val token = authPreferences.getUserToken()
-        if (token == null) {
-            return ApiResult.Error("User not logged in")
-        }
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
 
         return try {
             val response: HttpResponse = client.get("$baseUrl/areas") {
                 contentType(ContentType.Application.Json)
-                header("Cookie", "authcookie=$token")
+                header("Cookie", authHeader)
             }
 
             if (response.status.isSuccess()) {
@@ -53,5 +56,34 @@ class AreaApi(private val authPreferences: AuthPreferences) {
             e.printStackTrace()
             ApiResult.Error(e.message ?: "An unknown error occurred")
         }
+    }
+
+    private suspend fun postAreaAction(areaId: Int, action: String): ApiResult<Unit> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+
+        return try {
+            val response: HttpResponse = client.post("$baseUrl/areas/$areaId/$action") {
+                contentType(ContentType.Application.Json)
+                header("Cookie", authHeader)
+            }
+
+            if (response.status.isSuccess()) {
+                ApiResult.Success(Unit)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+
+    suspend fun enableArea(areaId: Int): ApiResult<Unit> {
+        return postAreaAction(areaId, "enable")
+    }
+
+    suspend fun disableArea(areaId: Int): ApiResult<Unit> {
+        return postAreaAction(areaId, "disable")
     }
 }
