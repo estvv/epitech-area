@@ -39,12 +39,17 @@ jobs:
           docker build -t area-backend:test .
 
   mobile:
-    name: "Mobile: Docker & APK Build"
+    name: "Mobile: Code Quality & APK Build"
     runs-on: self-hosted
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Verify Kotlin code quality with ktlint
+        working-directory: ./mobile/AREA
+        run: |
+          ./gradlew ktlintCheck
 
       - name: Build mobile build environment Docker image
         working-directory: ./mobile
