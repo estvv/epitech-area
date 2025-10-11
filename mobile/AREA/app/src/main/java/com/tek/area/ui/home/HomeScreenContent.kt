@@ -40,9 +40,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tek.area.R
 import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.theme.AREATheme
 
@@ -142,7 +144,8 @@ fun ServiceItemCard(service: Service, color: CardColors = CardDefaults.cardColor
 
 @Composable
 fun StatusPill(isConnected: Boolean) {
-    val text = if (isConnected) "Connected" else "Not Connected"
+    val text =
+        if (isConnected) stringResource(R.string.home_service_connected) else stringResource(R.string.home_service_not_connected)
     val color =
         if (isConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
     val textColor =
@@ -191,7 +194,7 @@ fun AreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                     )
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "to",
+                        contentDescription = stringResource(R.string.home_area_to),
                         modifier = Modifier
                             .padding(horizontal = 4.dp)
                             .size(16.dp)
@@ -215,7 +218,7 @@ fun AreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        text = "${area.triggerCount} triggers",
+                        text = stringResource(R.string.home_area_triggers, area.triggerCount),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -254,13 +257,13 @@ fun HomeScreenContent(onNavigateToAreas: () -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 StatCard(
-                    title = "Services",
+                    title = stringResource(R.string.home_stat_services),
                     count = stats.connectedServices,
                     icon = Icons.Default.BarChart,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    title = "Active AREAs",
+                    title = stringResource(R.string.home_stat_active_areas),
                     count = stats.activeAreas,
                     icon = Icons.Outlined.Bolt,
                     modifier = Modifier.weight(1f)
@@ -289,10 +292,13 @@ fun HomeScreenContent(onNavigateToAreas: () -> Unit) {
                         modifier = Modifier.size(64.dp)
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text("Create New Automation", style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(R.string.home_create_new_automation),
+                        style = MaterialTheme.typography.titleLarge
+                    )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Connect services and automate your workflow",
+                        stringResource(R.string.home_create_new_automation_desc),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(16.dp))
@@ -302,7 +308,7 @@ fun HomeScreenContent(onNavigateToAreas: () -> Unit) {
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(imageVector = Icons.Default.Add, contentDescription = null)
-                        Text("Create AREA")
+                        Text(stringResource(R.string.home_create_area_button))
                     }
                 }
             }
@@ -329,7 +335,7 @@ fun HomeScreenContent(onNavigateToAreas: () -> Unit) {
                         modifier = Modifier.width(8.dp)
                     )
                     Text(
-                        "Connected services",
+                        stringResource(R.string.home_connected_services),
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
@@ -373,7 +379,7 @@ fun HomeScreenContent(onNavigateToAreas: () -> Unit) {
                         modifier = Modifier.width(8.dp)
                     )
                     Text(
-                        "Your AREAs",
+                        stringResource(R.string.home_your_areas),
                         style = MaterialTheme.typography.titleMedium
                     )
                 }

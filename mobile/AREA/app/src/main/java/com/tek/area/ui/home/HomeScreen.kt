@@ -30,9 +30,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.tek.area.R
 
 data class BottomNavItem(
     val title: String,
@@ -45,19 +47,19 @@ data class BottomNavItem(
 @Composable
 fun HomeScreen() {
     val items = listOf(
-        BottomNavItem("Home", "Dashboard", "Welcome back to AREA", Icons.Outlined.Home),
-        BottomNavItem("AREAs", "Your AREAs", "Manage your automations", Icons.Outlined.Bolt),
-        BottomNavItem("Create", "Create New AREA", "", Icons.Default.Add),
+        BottomNavItem(stringResource(R.string.home_bottom_nav_home), stringResource(R.string.home_title_dashboard), stringResource(R.string.home_desc_dashboard), Icons.Outlined.Home),
+        BottomNavItem(stringResource(R.string.home_bottom_nav_areas), stringResource(R.string.home_title_areas), stringResource(R.string.home_desc_areas), Icons.Outlined.Bolt),
+        BottomNavItem(stringResource(R.string.home_bottom_nav_create), stringResource(R.string.home_title_create), stringResource(R.string.home_desc_create), Icons.Default.Add),
         BottomNavItem(
-            "Activity",
-            "Activity & Logs",
-            "Monitor your automation activity",
+            stringResource(R.string.home_bottom_nav_activity),
+            stringResource(R.string.home_title_activity),
+            stringResource(R.string.home_desc_activity),
             Icons.Outlined.Notifications
         ),
         BottomNavItem(
-            "Profile",
-            "Profile & Settings",
-            "Manage your account and preferences",
+            stringResource(R.string.home_bottom_nav_profile),
+            stringResource(R.string.home_title_profile),
+            stringResource(R.string.home_desc_profile),
             Icons.Outlined.Person
         )
     )
@@ -137,10 +139,10 @@ fun HomeScreen() {
                     }
                 )
 
-                1 -> Text("AREAs Screen")
-                2 -> Text("Create Screen")
-                3 -> Text("Activity Screen")
-                4 -> Text("Profile Screen")
+                1 -> Text(stringResource(R.string.home_screen_areas))
+                2 -> Text(stringResource(R.string.home_screen_create))
+                3 -> Text(stringResource(R.string.home_screen_activity))
+                4 -> Text(stringResource(R.string.home_screen_profile))
             }
         }
     }
