@@ -31,7 +31,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,9 +57,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
+import com.tek.area.data.network.AuthApi
 import com.tek.area.data.preferences.AuthPreferences
 import com.tek.area.data.repository.AuthRepository
-import com.tek.area.network.AuthApi
+import com.tek.area.ui.theme.AREATheme
 
 @Composable
 fun AuthScreen(
@@ -399,10 +399,7 @@ fun AuthScreen(
 @Preview(showBackground = true)
 @Composable
 fun AuthScreenPreview() {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
+    AREATheme {
         AuthScreen({})
     }
 }

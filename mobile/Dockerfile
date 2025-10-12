@@ -26,7 +26,6 @@ RUN mkdir -p /sdk/cmdline-tools && \
 RUN yes | sdkmanager --licenses && \
     sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
-
 RUN mkdir -p /keystore && \
     keytool -genkeypair \
         -v -keystore $KEYSTORE_PATH \
@@ -39,6 +38,8 @@ RUN mkdir -p /keystore && \
 WORKDIR /home/gradle/project
 
 COPY ./AREA .
+
+RUN ./gradlew ktlintCheck --no-daemon --build-cache
 
 # Build + signature
 CMD echo "sdk.dir=$ANDROID_HOME" > local.properties && \

@@ -1,30 +1,197 @@
 package com.tek.area.ui.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
+import com.tek.area.ui.theme.AREATheme
 
+data class BottomNavItem(
+    val title: String,
+    val ContentTile: String,
+    val ContentDescription: String,
+    val icon: ImageVector
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.align(Alignment.Center)
-        ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = androidx.compose.material3.MaterialTheme.typography.titleLarge
+fun HomeScreen(
+    homeViewModel: HomeViewModel = viewModel()
+) {
+    val items = listOf(
+        BottomNavItem(
+            stringResource(R.string.home_bottom_nav_home),
+            stringResource(R.string.home_title_dashboard),
+            stringResource(R.string.home_desc_dashboard),
+            Icons.Outlined.Home
+        ),
+        BottomNavItem(
+            stringResource(R.string.home_bottom_nav_areas),
+            stringResource(R.string.home_title_areas),
+            stringResource(R.string.home_desc_areas),
+            Icons.Outlined.Bolt
+        ),
+        BottomNavItem(
+            stringResource(R.string.home_bottom_nav_create),
+            stringResource(R.string.home_title_create),
+            stringResource(R.string.home_desc_create),
+            Icons.Default.Add
+        ),
+        BottomNavItem(
+            stringResource(R.string.home_bottom_nav_activity),
+            stringResource(R.string.home_title_activity),
+            stringResource(R.string.home_desc_activity),
+            Icons.Outlined.Notifications
+        ),
+        BottomNavItem(
+            stringResource(R.string.home_bottom_nav_profile),
+            stringResource(R.string.home_title_profile),
+            stringResource(R.string.home_desc_profile),
+            Icons.Outlined.Person
+        )
+    )
+
+    var selectedItemIndex by rememberSaveable {
+        mutableIntStateOf(0)
+    }
+
+    val areasState by homeViewModel.areasState.collectAsState()
+
+    LaunchedEffect(selectedItemIndex) {
+        if (selectedItemIndex == 0) {
+            homeViewModel.getAreas()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column(
+                        modifier = Modifier
+                            .padding(bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = items[selectedItemIndex].ContentTile,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(start = 8.dp),
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                        Text(
+                            text = items[selectedItemIndex].ContentDescription,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(start = 8.dp),
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
             )
+        },
+        bottomBar = {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface
+            ) {
+                items.forEachIndexed { index, item ->
+                    val isSelected = selectedItemIndex == index
+
+                    NavigationBarItem(
+                        selected = isSelected,
+                        onClick = { selectedItemIndex = index },
+                        label = { Text(item.title) },
+                        icon = {
+                            Icon(
+                                imageVector = item.icon,
+                                contentDescription = item.title
+                            )
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.surfaceColorAtElevation(
+                                36.dp
+                            )
+                        )
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentAlignment = Alignment.Center
+        ) {
+            when (selectedItemIndex) {
+                0 -> {
+                    when (val state = areasState) {
+                        is AreasUiState.Loading -> {
+                            CircularProgressIndicator()
+                        }
+
+                        is AreasUiState.Success -> {
+                            HomeScreenContent(
+                                onNavigateToAreas = {
+                                    selectedItemIndex = 2
+                                },
+                                areasList = state.areas,
+                                onToggleArea = { area, isEnabled ->
+                                    homeViewModel.toggleArea(area.id, isEnabled)
+                                }
+                            )
+                        }
+
+                        is AreasUiState.Error -> {
+                            Text(text = state.message)
+                        }
+                    }
+                }
+
+                1 -> Text(stringResource(R.string.home_screen_areas))
+                2 -> Text(stringResource(R.string.home_screen_create))
+                3 -> Text(stringResource(R.string.home_screen_activity))
+                4 -> Text(stringResource(R.string.home_screen_profile))
+            }
         }
     }
 }
@@ -32,5 +199,7 @@ fun HomeScreen() {
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen()
+    AREATheme {
+        HomeScreen()
+    }
 }

@@ -1,4 +1,4 @@
-package com.tek.area.network
+package com.tek.area.data.network
 
 import com.tek.area.BuildConfig
 import com.tek.area.data.model.AuthResponse
