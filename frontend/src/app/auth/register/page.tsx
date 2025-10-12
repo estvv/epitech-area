@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useAuth } from '@/lib/hooks/useAuth'
+import { ServiceApi } from '@/lib/api/service'
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -58,7 +59,9 @@ export default function RegisterPage() {
   }
 
   const handleGoogleRegister = () => {
-    alert('Google to do')
+    console.log('Google login initiated')
+    const loginUrl = ServiceApi.getServiceLoginUrl('google');
+    window.location.href = loginUrl;
   }
 
   const handleDiscordRegister = () => {
