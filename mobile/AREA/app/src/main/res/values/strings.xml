@@ -72,7 +72,17 @@
     <string name="home_service_not_connected">Not Connected</string>
     <string name="home_area_to">to</string>
     <string name="home_area_triggers">%d triggers</string>
-    <string name="home_area_no_desc">No description</string>"
+    <string name="home_area_no_desc">No description</string>
+
+    <!-- AREAs Screen -->
+    <string name="area_active_status">Active</string>
+    <string name="area_inactive_status">Inactive</string>
+    <string name="area_search_placeholder">Search by name</string>
+    <string name="area_clear_search_desc">Clear search</string>
+    <string name="area_filter_all">All (%d)</string>
+    <string name="area_filter_active">Active (%d)</string>
+    <string name="area_filter_inactive">Inactive (%d)</string>
+    <string name="area_no_areas_found">No AREAs found.</string>
 
     <string name="unknown_error">Unknown error</string>
 </resources>

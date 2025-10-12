@@ -39,6 +39,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
+import com.tek.area.ui.home.tabs.AREAsScreenContent
+import com.tek.area.ui.home.tabs.HomeScreenContent
 import com.tek.area.ui.theme.AREATheme
 
 data class BottomNavItem(
@@ -171,7 +173,7 @@ fun HomeScreen(
 
                         is AreasUiState.Success -> {
                             HomeScreenContent(
-                                onNavigateToAreas = {
+                                onNavigateToAreaCreation = {
                                     selectedItemIndex = 2
                                 },
                                 areasList = state.areas,
@@ -187,7 +189,27 @@ fun HomeScreen(
                     }
                 }
 
-                1 -> Text(stringResource(R.string.home_screen_areas))
+                1 -> {
+                    when (val state = areasState) {
+                        is AreasUiState.Loading -> {
+                            CircularProgressIndicator()
+                        }
+
+                        is AreasUiState.Success -> {
+                            AREAsScreenContent(
+                                areasList = state.areas,
+                                onToggleArea = { area, isEnabled ->
+                                    homeViewModel.toggleArea(area.id, isEnabled)
+                                }
+                            )
+                        }
+
+                        is AreasUiState.Error -> {
+                            Text(text = state.message)
+                        }
+                    }
+                }
+
                 2 -> Text(stringResource(R.string.home_screen_create))
                 3 -> Text(stringResource(R.string.home_screen_activity))
                 4 -> Text(stringResource(R.string.home_screen_profile))
