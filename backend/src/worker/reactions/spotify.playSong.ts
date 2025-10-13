@@ -62,19 +62,8 @@ export async function spotifyPlaySong(payload: ReactionPayload<SpotifyPlaySongPa
     }
 
     try {
-        const devicesRes = await axios.get('https://api.spotify.com/v1/me/player/devices', {
-            headers: { Authorization: `Bearer ${accessToken}` }
-        });
-        const { devices } = devicesRes.data.devices;
-
-        if (!devices.length) {
-            throw new Error('No active Spotify device found');
-        }
-
-        const deviceId = devices[0].id;
-
         await axios.put(
-            `https://api.spotify.com/v1/me/player/play?device_id=${deviceId}`,
+            `https://api.spotify.com/v1/me/player/play`,
             { uris: [finalTrackUri] },
             {
                 headers: {

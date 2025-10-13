@@ -3,7 +3,7 @@ import { discordSendMessage } from './reactions/discord.sendMessage.js';
 import { gmailSendMail } from './reactions/gmail.sendMail.js';
 import { googleCalendarAddEvent } from './reactions/google.calendar.createEvent.js';
 import { googleTaskAddTask } from './reactions/google.task.createTask.js';
-import { spotifyPlaySong } from './reactions/spotify.playSong.js'
+import { spotifyPlaySong } from './reactions/spotify.playSong.js';
 
 export type ReactionFunc<P = any, O = any> = (payload: ReactionPayload<P>) => Promise<ReactionResult<O> | null>;
 
