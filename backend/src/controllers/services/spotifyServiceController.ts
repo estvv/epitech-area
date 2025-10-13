@@ -10,7 +10,7 @@ dotenv.config();
 
 const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID as string;
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET as string;
-const SCOPE = 'user-modify-playback-state';
+const SCOPE = 'user-modify-playback-state user-read-playback-state user-read-currently-playing';
 const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI as string;
 
 export default class SpotifyService implements IService {
