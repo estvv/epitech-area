@@ -38,7 +38,7 @@ export async function googleTaskAddTask(payload: ReactionPayload<GoogleTaskPaylo
 
     const taskBody: Record<string, any> = {
         title,
-        notes,
+        notes
     };
 
     if (due_date) {
@@ -46,16 +46,12 @@ export async function googleTaskAddTask(payload: ReactionPayload<GoogleTaskPaylo
     }
 
     try {
-        const response = await axios.post(
-            'https://tasks.googleapis.com/tasks/v1/lists/@default/tasks',
-            taskBody,
-            {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    'Content-Type': 'application/json'
-                }
+        const response = await axios.post('https://tasks.googleapis.com/tasks/v1/lists/@default/tasks', taskBody, {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
             }
-        );
+        });
 
         const task = response.data;
 

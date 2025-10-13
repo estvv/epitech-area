@@ -25,9 +25,12 @@ dotenv.config({ path: resolve(__dirname, './../../.env') });
 // local
 // `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`
 
-const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`, {
-    logging: false
-});
+const sequelize = new Sequelize(
+    `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`,
+    {
+        logging: false
+    }
+);
 
 Service.initModel(sequelize);
 ActionCatalog.initModel(sequelize);
