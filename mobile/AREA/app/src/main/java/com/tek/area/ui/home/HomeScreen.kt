@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
 import com.tek.area.ui.home.tabs.AREAsScreenContent
 import com.tek.area.ui.home.tabs.HomeScreenContent
+import com.tek.area.ui.home.tabs.create_area.CreateAreaScreen
 import com.tek.area.ui.theme.AREATheme
 
 data class BottomNavItem(
@@ -210,7 +211,7 @@ fun HomeScreen(
                     }
                 }
 
-                2 -> Text(stringResource(R.string.home_screen_create))
+                2 -> CreateAreaScreen(onNavigateBack = { selectedItemIndex = 0 })
                 3 -> Text(stringResource(R.string.home_screen_activity))
                 4 -> Text(stringResource(R.string.home_screen_profile))
             }
