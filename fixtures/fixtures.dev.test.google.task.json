@@ -1,0 +1,116 @@
+{
+  "service": [
+    {
+      "code": "google",
+      "name": "Google"
+    },
+    {
+      "code": "gmail",
+      "name": "Gmail"
+    },
+    {
+      "code": "googleTask",
+      "name": "Google Task"
+    }
+  ],
+  "action_catalog": [
+    {
+      "code": "gmail.newMail",
+      "service_code": "gmail",
+      "auth": "oauth2",
+      "description": "Receiving mail",
+      "payload_schema": {
+        "properties": {
+          "from": { "type": "string" },
+          "subject_contains": { "type": "string" },
+          "body_contains": { "type": "string" },
+          "mark_as_read": { "type": "boolean", "default": true }
+        },
+        "required": [],
+        "example": {
+          "mark_as_read": true,
+          "from": "email@gmail.com"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "from": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["from", "subject", "body"],
+        "example": {
+          "from": "email@gmail.com",
+          "subject": "Subject example",
+          "body": "Body example"
+        }
+      }
+    }
+  ],
+  "reaction_catalog": [
+    {
+      "code": "google.task.addTask",
+      "service_code": "googleTask",
+      "auth": "oauth2",
+      "description": "Create a new task in Google Task",
+      "payload_schema": {
+        "properties": {
+          "title": { "type": "string" },
+          "due_date": { "type": "string", "format": "date" },
+          "notes": { "type": "string" }
+        },
+        "required": ["title"],
+        "example": {
+          "title": "Finish project report",
+          "due_date": "2025-10-04T17:00:00Z",
+          "notes": "Don't forget to attach slides"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "title": { "type": "string" },
+          "due_date": { "type": "string", "format": "date" },
+          "web_link": { "type": "string" }
+        },
+        "required": ["title"],
+        "example": {
+          "title": "Finish project report",
+          "due_date": "2025-10-04T17:00:00Z",
+          "web_link": "https://to-do.office.com/task/00123"
+        }
+      }
+    }
+  ],
+  "user": [
+  ],
+  "key": [
+  ],
+  "area": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "name": "Receive/Sending mail without cfg",
+      "description": "",
+      "is_enabled": true
+    }
+  ],
+  "action": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "action_code": "gmail.newMail",
+      "payload": {}
+    }
+  ],
+  "reaction": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "reaction_code": "google.task.addTask",
+      "payload": {
+        "title": "New task !",
+        "notes": "notes about the task"
+      }
+    }
+  ]
+}

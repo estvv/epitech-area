@@ -2,6 +2,7 @@ import type { ReactionPayload, ReactionResult } from '../types/reactions.js';
 import { discordSendMessage } from './reactions/discord.sendMessage.js';
 import { gmailSendMail } from './reactions/gmail.sendMail.js';
 import { googleCalendarAddEvent } from './reactions/google.calendar.createEvent.js';
+import { googleTaskAddTask } from './reactions/google.task.createTask.js';
 
 export type ReactionFunc<P = any, O = any> = (payload: ReactionPayload<P>) => Promise<ReactionResult<O> | null>;
 
@@ -23,7 +24,8 @@ export function createReactionHandler<P, O>(fn: (payload: ReactionPayload<P>) =>
 export const reactionHandlers: Record<string, ReactionFunc<any, any>> = {
     'gmail.sendMail': createReactionHandler(gmailSendMail),
     'google.calendar.addEvent': createReactionHandler(googleCalendarAddEvent),
-    'discord.sendMessage': createReactionHandler(discordSendMessage)
+    'discord.sendMessage': createReactionHandler(discordSendMessage),
+    'google.task.addTask': createReactionHandler(googleTaskAddTask)
 };
 
 export default reactionHandlers;

@@ -1,24 +1,16 @@
 {
   "service": [
     {
-      "code": "gmail",
-      "name": "Gmail"
-    },
-    {
       "code": "google",
       "name": "Google"
     },
     {
+      "code": "gmail",
+      "name": "Gmail"
+    },
+    {
       "code": "googleCalendar",
       "name": "Google Calendar"
-    },
-    {
-      "code": "openweather",
-      "name": "Open Weather"
-    },
-    {
-      "code": "microsoft",
-      "name": "Microsoft"
     }
   ],
   "action_catalog": [
@@ -53,72 +45,9 @@
           "body": "Body example"
         }
       }
-    },
-    {
-      "code": "openweather.rainAtLocation",
-      "service_code": "openweather",
-      "auth": "apiKey",
-      "description": "Trigger if it is raining in a given city",
-      "payload_schema": {
-        "properties": {
-          "city": { "type": "string" },
-          "country": { "type": "string" },
-          "time": { "type": "string", "format": "date" }
-        },
-        "required": ["city"],
-        "example": {
-          "city": "Paris",
-          "country": "FR",
-          "timestamp": "2025-10-05T18:00:00Z"
-        }
-      },
-      "output_schema": {
-        "properties": {
-          "city": { "type": "string" },
-          "precipitation": { "type": "boolean" }
-        },
-        "required": ["city", "country"],
-        "example": {
-          "city": "Paris",
-          "country": "FR",
-          "precipitation": true
-        }
-      }
     }
   ],
   "reaction_catalog": [
-    {
-      "code": "gmail.sendMail",
-      "service_code": "gmail",
-      "auth": "oauth2",
-      "description": "Sending mail",
-      "payload_schema": {
-        "properties": {
-          "to": { "type": "string" },
-          "subject": { "type": "string" },
-          "body": { "type": "string" }
-        },
-        "required": ["to"],
-        "example": {
-          "to": "random@email.com",
-          "subject": "random subject",
-          "body": "random body"
-        }
-      },
-      "output_schema": {
-        "properties": {
-          "to": { "type": "string" },
-          "subject": { "type": "string" },
-          "body": { "type": "string" }
-        },
-        "required": ["to", "subject", "body"],
-        "example": {
-          "to": "random@email.com",
-          "subject": "random subject",
-          "body": "random body"
-        }
-      }
-    },
     {
       "code": "google.calendar.addEvent",
       "service_code": "googleCalendar",
@@ -153,21 +82,38 @@
     }
   ],
   "user": [
-    {
-      "id": 1,
-      "name": "Admin",
-      "email": "admin@admin.com",
-      "role": "admin",
-      "password": "admin",
-      "google_id": ""
-    }
   ],
   "key": [
   ],
   "area": [
+    {
+      "id": 1,
+      "user_id": 3,
+      "name": "Receive/Sending mail without cfg",
+      "description": "",
+      "is_enabled": true
+    }
   ],
   "action": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "action_code": "gmail.newMail",
+      "payload": {}
+    }
   ],
   "reaction": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "reaction_code": "google.calendar.addCalendar",
+      "payload": {
+        "summary": "Event Summary",
+        "description": "Event Description",
+        "start": "2025-12-24T10:00:00+01:00",
+        "end": "2025-12-24T12:00:00+01:00",
+        "location": "Event Location"
+      }
+    }
   ]
 }
