@@ -19,8 +19,8 @@ const __dirname = dirname(__filename);
 dotenv.config({ path: resolve(__dirname, './../../.env') });
 
 // prod
-// const pwd = "8uA15}-4=Bc8j[&u1MC}w+Pg9";
-// `postgres://dev:${pwd}@5.75.167.238:5454/dev_db`
+// const pwd = "";
+// `postgres://dev:${pwd}@${process.env.DB_HOST}:5454/dev_db`
 
 // local
 // `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`
