@@ -20,7 +20,7 @@ app.prepare().then(() => {
     https.createServer(httpsOptions, (req, res) => {
         const parsedUrl = parse(req.url!, true);
         handle(req, res, parsedUrl);
-    }).listen(process.env.PORT || 8081, () => {
-        console.log(`Frontend HTTPS running on https://localhost:${process.env.PORT || 8081}`);
+    }).listen(process.env.NEXT_PUBLIC_PORT, () => {
+        console.log(`Frontend HTTPS running on https://localhost:${process.env.NEXT_PUBLIC_PORT || 8081}`);
     });
 });

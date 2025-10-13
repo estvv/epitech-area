@@ -75,16 +75,6 @@ services:
       - ./backend/src:/app/src
 
   ########################################
-  # APK Builder (Mobile)
-  ########################################
-  apk_builder:
-    build: ./mobile
-    volumes:
-      - gradle_cache:/gradle_cache
-      - android_sdk:/sdk
-      - apk_folder:/output
-
-  ########################################
   # Worker
   ########################################
   worker:
@@ -145,30 +135,23 @@ services:
   # ########################################
   # # Frontend
   # ########################################
-  frontend:
-    build:
-      context: ./frontend
-      target: dev
-    restart: always
-    depends_on:
-      apk_builder:
-        condition: service_completed_successfully
-    environment:
-      - PORT=${FRONTEND_PORT}
-      - NEXT_PUBLIC_PORT=${FRONTEND_PORT}
-      - NEXT_PUBLIC_NODE_ENV=${NODE_ENV}
-      - NEXT_PUBLIC_BACKEND_URL=${SECURE_BACKEND_URL}
-    ports:
-      - "${FRONTEND_PORT}:${FRONTEND_PORT}"
-    volumes:
-      - ./frontend/src:/app/src
-      - apk_folder:/app/public
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #     target: dev
+  #   restart: always
+  #   environment:
+  #     - PORT=8081
+  #     - NEXT_PUBLIC_PORT=8081
+  #     - NEXT_PUBLIC_NODE_ENV=development
+  #     - NEXT_PUBLIC_BACKEND_URL=http://localhost:8080
+  #   ports:
+  #     - "8081:8081"
+  #   volumes:
+  #     - ./frontend/src:/app/src
 
 ########################################
 # Volumes
 ########################################
 volumes:
   postgres_data:
-  gradle_cache:
-  android_sdk:
-  apk_folder:

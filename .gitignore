@@ -27,3 +27,5 @@ dist/
 .DS_Store
 
 fixtures/fixtures.dev.secret.json
+
+components.json
