@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -13,20 +13,20 @@ import { Spinner } from "@/components/ui/spinner"
 export default function ProfilePage() {
   const { isAuthenticated, user, isLoading } = useAuth()
   const router = useRouter()
-  const searchParams = useSearchParams()
+  // const searchParams = useSearchParams()
 
-  useEffect(() => {
-    const success = searchParams.get("success")
-    const error = searchParams.get("error")
-    const service = searchParams.get("service")
+  // useEffect(() => {
+  //   const success = searchParams.get("success")
+  //   const error = searchParams.get("error")
+  //   const service = searchParams.get("service")
 
-    // TODO AFTER
-    if (success === "true" && service) {
-      router.replace("/profile")
-    } else if (error) {
-      router.replace("/profile")
-    }
-  }, [searchParams, router])
+  //   // TODO AFTER
+  //   if (success === "true" && service) {
+  //     router.replace("/profile")
+  //   } else if (error) {
+  //     router.replace("/profile")
+  //   }
+  // }, [searchParams, router])
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
