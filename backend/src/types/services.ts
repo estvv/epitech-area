@@ -57,6 +57,18 @@ export interface GoogleCalendarEventResult {
     htmlLink: any;
 }
 
+export interface GoogleTaskPayload {
+    title: string;
+    due_date?: string;
+    notes?: string;
+}
+
+export interface GoogleTaskResult {
+    title: string;
+    due_date: string;
+    web_link: string;
+}
+
 // OpenWeather
 export type OpenweatherPayload = {
     city: string;

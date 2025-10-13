@@ -42,13 +42,13 @@ function buildQuery(payload: GmailNewMailPayload): string {
     const parts: string[] = [];
 
     parts.push('is:unread');
-    if (payload.from) {
+    if (payload.from && payload.from.trim().length > 0) {
         parts.push(`from:${payload.from}`);
     }
-    if (payload?.subject_contains) {
-        parts.push(`subject:${JSON.stringify(payload.subject_contains)}`);
+    if (payload.subject_contains && payload.subject_contains.trim().length > 0) {
+        parts.push(`subject:${payload.subject_contains}`);
     }
-    if (payload?.body_contains) {
+    if (payload.body_contains && payload.body_contains.trim().length > 0) {
         parts.push(`"${payload.body_contains}"`);
     }
     return parts.join(' ').trim();

@@ -27,6 +27,16 @@
         ]
       },
       {
+        "name": "Google Task",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Create Task",
+            "description": "Create a task."
+          }
+        ]
+      },
+      {
         "name": "OpenWeather",
         "actions": [
           {
@@ -38,13 +48,13 @@
       },
       {
         "name": "Discord",
-        "actions": [
+        "actions": [],
+        "reactions": [
           {
             "name": "Send Message to a Channel",
             "description": "Send a message to a given channel."
           }
-        ],
-        "reactions": []
+        ]
       }
     ]
   }
