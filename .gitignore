@@ -1,0 +1,31 @@
+
+.vscode
+.vscode/
+.idea/
+
+.DS_Store
+
+# env variables
+.env
+.env.local
+.env.prod
+
+
+*/node_modules/
+
+# Dev environment
+test-front/
+
+*.pem
+
+.next/
+dist/
+*.tsbuildinfo
+
+*.log
+
+.DS_Store
+
+fixtures/fixtures.dev.secret.json
+
+components.json

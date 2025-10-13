@@ -1,0 +1,86 @@
+name: Mirror main and develop
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+env:
+  MIRROR_REPO: "EpitechPGE3-2025/G-DEV-500-LYN-5-1-area-1"
+  SSH_PRIVATE_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+
+jobs:
+  abort_if_mirror:
+    name: Abort if this is the mirror repo
+    runs-on: self-hosted
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+
+    steps:
+      - id: check
+        run: |
+          if [ "${GITHUB_REPOSITORY}" = "${MIRROR_REPO}" ]; then
+            echo "skip=true" >> $GITHUB_OUTPUT
+            echo "Aborting workflow: this is the mirror repo."
+          else
+            echo "skip=false" >> $GITHUB_OUTPUT
+          fi
+
+  check_ignored_files:
+    name: Check ignored files
+    needs: abort_if_mirror
+    if: ${{ needs.abort_if_mirror.outputs.skip == 'false' }}
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for ignored files
+        run: |
+          bad_files=$(git ls-files -i -c --exclude-standard)
+          if [ -n "$bad_files" ]; then
+            echo "❌ The following files are tracked but should be ignored:"
+            while IFS= read -r file; do
+              echo "::error file=$file::This file is tracked but should be ignored according to .gitignore"
+            done <<< "$bad_files"
+            exit 1
+          else
+            echo "✅ No ignored files are tracked."
+          fi
+
+  push_to_mirror:
+    name: Push to mirror
+    needs: check_ignored_files
+    # if: ${{ needs.abort_if_mirror.outputs.skip == 'false' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+          fetch-tags: true
+          ssh-key: ${{ env.SSH_PRIVATE_KEY }}
+
+      - name: Fetch all branches
+        run: git fetch --all
+
+      - name: Configure Git for mirroring
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Push main and develop to mirror
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+
+          git remote add mirror "git@github.com:${MIRROR_REPO}.git"
+          BRANCH_NAME="${GITHUB_REF##*/}"
+          git push mirror "HEAD:${BRANCH_NAME}" --force

@@ -1,0 +1,78 @@
+package com.tek.area.data.network
+
+import com.tek.area.BuildConfig
+import com.tek.area.data.model.AuthResponse
+import com.tek.area.data.model.ErrorResponse
+import com.tek.area.data.model.LoginRequest
+import com.tek.area.data.model.RegisterRequest
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+
+sealed class ApiResult<out T> {
+    data class Success<out T>(val data: T) : ApiResult<T>()
+    data class Error(val message: String) : ApiResult<Nothing>()
+}
+
+class AuthApi {
+    private val client = HttpClient(OkHttp) {
+        install(ContentNegotiation) {
+            json(Json {
+                prettyPrint = true
+                isLenient = true
+                ignoreUnknownKeys = true
+            })
+        }
+    }
+
+    private val baseUrl = BuildConfig.API_BASE_URL
+
+    suspend fun login(request: LoginRequest): ApiResult<AuthResponse> {
+        return try {
+            val response: HttpResponse = client.post("$baseUrl/auth/login") {
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }
+
+            if (response.status.isSuccess()) {
+                val authResponse = response.body<AuthResponse>()
+                ApiResult.Success(authResponse)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+
+    suspend fun register(request: RegisterRequest): ApiResult<AuthResponse> {
+        return try {
+            val response: HttpResponse = client.post("$baseUrl/auth/register") {
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }
+
+            if (response.status.isSuccess()) {
+                val authResponse = response.body<AuthResponse>()
+                ApiResult.Success(authResponse)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+}

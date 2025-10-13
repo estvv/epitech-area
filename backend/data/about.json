@@ -1,0 +1,51 @@
+{
+  "server": {
+    "services": [
+      {
+        "name": "Gmail",
+        "actions": [
+          {
+            "name": "Receive Mail",
+            "description": "Trigger the action if the google account linked receive a mail."
+          }
+        ],
+        "reactions": [
+          {
+            "name": "Send Mail",
+            "description": "Send a mail to a specified email with an Object and a Body."
+          }
+        ]
+      },
+      {
+        "name": "Google Calendar",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Create Event",
+            "description": "Create an event in the calendar linked to the google account."
+          }
+        ]
+      },
+      {
+        "name": "OpenWeather",
+        "actions": [
+          {
+            "name": "Is it raining ?",
+            "description": "Trigger the action if its raining in the specified country or in the specified city."
+          }
+        ],
+        "reactions": []
+      },
+      {
+        "name": "Discord",
+        "actions": [
+          {
+            "name": "Send Message to a Channel",
+            "description": "Send a message to a given channel."
+          }
+        ],
+        "reactions": []
+      }
+    ]
+  }
+}

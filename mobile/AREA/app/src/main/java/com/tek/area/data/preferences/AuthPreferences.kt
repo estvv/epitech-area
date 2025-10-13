@@ -1,0 +1,46 @@
+package com.tek.area.data.preferences
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+
+class AuthPreferences(context: Context) {
+    private val prefs: SharedPreferences = context.getSharedPreferences(
+        "authentication_prefs",
+        Context.MODE_PRIVATE
+    )
+
+    fun setUserEmail(email: String) {
+        prefs.edit { putString(KEY_USER_EMAIL, email) }
+    }
+
+    fun getUserEmail(): String? {
+        return prefs.getString(KEY_USER_EMAIL, null)
+    }
+
+    fun setUserPassword(password: String) {
+        prefs.edit { putString(KEY_USER_PASSWORD, password) }
+    }
+
+    fun getUserPassword(): String? {
+        return prefs.getString(KEY_USER_PASSWORD, null)
+    }
+
+    fun setUserToken(token: String) {
+        prefs.edit { putString(KEY_USER_TOKEN, token) }
+    }
+
+    fun getUserToken(): String? {
+        return prefs.getString(KEY_USER_TOKEN, null)
+    }
+
+    fun isLoggedIn(): Boolean {
+        return getUserToken() != null
+    }
+
+    companion object {
+        private const val KEY_USER_EMAIL = "user_email"
+        private const val KEY_USER_PASSWORD = "user_password"
+        private const val KEY_USER_TOKEN = "user_token"
+    }
+}

@@ -1,0 +1,66 @@
+package com.tek.area
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.tek.area.data.preferences.AuthPreferences
+import com.tek.area.data.preferences.OnboardingPreferences
+import com.tek.area.navigation.AppScreen
+import com.tek.area.ui.auth.AuthScreen
+import com.tek.area.ui.common.LoadingScreen
+import com.tek.area.ui.home.HomeScreen
+import com.tek.area.ui.onboarding.OnboardingScreen
+
+@Composable
+fun AreaApp() {
+    val navController = rememberNavController()
+
+    val context = LocalContext.current
+    val mainViewModel: MainViewModel = viewModel(
+        factory = MainViewModelFactory(OnboardingPreferences(context), AuthPreferences(context))
+    )
+
+    val startState by mainViewModel.startState.collectAsState()
+
+    val startDestination = when (startState) {
+        is AppStartState.NeedsOnboarding -> AppScreen.Onboarding.route
+        is AppStartState.NeedsAuthentication -> AppScreen.Auth.route
+        is AppStartState.Authenticated -> AppScreen.Home.route
+        else -> "loading"
+    }
+
+    if (startDestination == "loading") {
+        LoadingScreen()
+    } else {
+        NavHost(navController = navController, startDestination = startDestination) {
+            composable(route = AppScreen.Onboarding.route) {
+                OnboardingScreen(
+                    onComplete = {
+                        navController.navigate(AppScreen.Auth.route) {
+                            popUpTo(AppScreen.Onboarding.route) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            composable(route = AppScreen.Auth.route) {
+                AuthScreen(
+                    onLoginSuccess = {
+                        navController.navigate(AppScreen.Home.route) {
+                            popUpTo(0)
+                        }
+                    }
+                )
+            }
+
+            composable(route = AppScreen.Home.route) {
+                HomeScreen()
+            }
+        }
+    }
+}

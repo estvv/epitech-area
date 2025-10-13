@@ -1,0 +1,78 @@
+<resources>
+    <!-- App -->
+    <string name="app_name" translatable="false">AREA</string>
+    <string name="app_slogan" translatable="false">Automate your digital life</string>
+
+    <!-- Onboarding slides -->
+    <string name="onboarding_title_1">Welcome to AREA</string>
+    <string name="onboarding_desc_1">Automate your digital life by connecting your favorite services and creating powerful workflows.</string>
+
+    <string name="onboarding_title_2">Connect Services</string>
+    <string name="onboarding_desc_2">Link your accounts from Gmail, Discord, GitHub, and many more services to get started.</string>
+
+    <string name="onboarding_title_3">Create Automations</string>
+    <string name="onboarding_desc_3">Set up \'If This Then That\' rules to automate tasks and save time in your daily workflow.</string>
+
+    <!-- Navigation -->
+    <string name="nav_back">Back</string>
+    <string name="nav_next">Next</string>
+    <string name="nav_get_started">Get Started</string>
+
+    <!-- Authentication -->
+    <string name="auth_welcome_back">Welcome Back</string>
+    <string name="auth_username">Username</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_confirm_password">Confirm Password</string>
+    <string name="auth_remember_me">Remember me</string>
+    <string name="auth_show_password">Show password</string>
+    <string name="auth_create_account">Create Account</string>
+    <string name="auth_sign_in">Sign In</string>
+    <string name="auth_no_account">Don\'t have an account? Sign Up</string>
+    <string name="auth_have_account">Already have an account? Sign In</string>
+    <string name="auth_continue_with">Or continue with</string>
+    <string name="auth_oauth_google">Sign in with Google</string>
+    <string name="auth_oauth_github">Sign in with GitHub</string>
+    <string name="auth_oauth_microsoft">Sign in with Microsoft</string>
+    <string name="auth_password_mismatch">Passwords do not match</string>
+
+    <!-- Home Screen -->
+    <string name="home_bottom_nav_home">Home</string>
+    <string name="home_bottom_nav_areas">AREAs</string>
+    <string name="home_bottom_nav_create">Create</string>
+    <string name="home_bottom_nav_activity">Activity</string>
+    <string name="home_bottom_nav_profile">Profile</string>
+
+    <string name="home_title_dashboard">Dashboard</string>
+    <string name="home_desc_dashboard">Welcome back to AREA</string>
+    <string name="home_title_areas">Your AREAs</string>
+    <string name="home_desc_areas">Manage your automations</string>
+    <string name="home_title_create">Create New AREA</string>
+    <string name="home_desc_create"></string>
+    <string name="home_title_activity">Activity &amp; Logs</string>
+    <string name="home_desc_activity">Monitor your automation activity</string>
+    <string name="home_title_profile">Profile &amp; Settings</string>
+    <string name="home_desc_profile">Manage your account and preferences</string>
+
+    <string name="home_screen_areas">AREAs Screen</string>
+    <string name="home_screen_create">Create Screen</string>
+    <string name="home_screen_activity">Activity Screen</string>
+    <string name="home_screen_profile">Profile Screen</string>
+
+    <string name="home_stat_services">Services</string>
+    <string name="home_stat_active_areas">Active AREAs</string>
+
+    <string name="home_create_new_automation">Create New Automation</string>
+    <string name="home_create_new_automation_desc">Connect services and automate your workflow</string>
+    <string name="home_create_area_button">Create AREA</string>
+
+    <string name="home_connected_services">Connected services</string>
+    <string name="home_your_areas">Your AREAs</string>
+    <string name="home_service_connected">Connected</string>
+    <string name="home_service_not_connected">Not Connected</string>
+    <string name="home_area_to">to</string>
+    <string name="home_area_triggers">%d triggers</string>
+    <string name="home_area_no_desc">No description</string>"
+
+    <string name="unknown_error">Unknown error</string>
+</resources>
