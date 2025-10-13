@@ -77,12 +77,12 @@ services:
   ########################################
   # APK Builder (Mobile)
   ########################################
-  # apk_builder:
-  #   build: ./mobile
-  #   volumes:
-  #     - gradle_cache:/gradle_cache
-  #     - android_sdk:/sdk
-  #     - apk_folder:/output
+  apk_builder:
+    build: ./mobile
+    volumes:
+      - gradle_cache:/gradle_cache
+      - android_sdk:/sdk
+      - apk_folder:/output
 
   ########################################
   # Worker
@@ -150,9 +150,9 @@ services:
       context: ./frontend
       target: dev
     restart: always
-    # depends_on:
-    #   apk_builder:
-    #     condition: service_completed_successfully
+    depends_on:
+      apk_builder:
+        condition: service_completed_successfully
     environment:
       - PORT=${FRONTEND_PORT}
       - NEXT_PUBLIC_PORT=${FRONTEND_PORT}
