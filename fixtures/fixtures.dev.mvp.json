@@ -155,14 +155,6 @@
   "user": [
     {
       "id": 1,
-      "name": "area8540@gmail.com",
-      "email": "area8540@gmail.com",
-      "role": "user",
-      "password": "",
-      "google_id": "110504050694247321065"
-    },
-    {
-      "id": 2,
       "name": "Admin",
       "email": "admin@admin.com",
       "role": "admin",

@@ -6,6 +6,7 @@ export interface Service {
   id: number;
   code: string;
   name: string;
+  auth_type: string;
   description?: string;
   icon?: string;
   color?: string;
