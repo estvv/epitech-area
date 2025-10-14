@@ -1,7 +1,7 @@
 import { actionHandlers } from './handler.js';
 import { initDb, initRedis } from '../app/connexion.js';
 import { ActionPayload } from '../types/actions.js';
-import { getActionSchema, findActiveAreas, findActionsByArea, validatePayload } from '../utils/schemas.js';
+import { getActionSchema, findActiveAreas, findActionsByArea, validatePayload, applyDefaults } from '../utils/schemas.js';
 import { pushEvent } from './queue.js';
 
 const POLL_MS = 5000;
@@ -45,7 +45,9 @@ export async function startWatcher() {
                     continue;
                 }
 
-                const actionPayload: ActionPayload = { area_id, action_code, user_id, payload };
+                const fullPayload = applyDefaults(schema, payload);
+
+                const actionPayload: ActionPayload = { area_id, action_code, user_id, payload: fullPayload };
 
                 const evt = await handler(actionPayload);
 

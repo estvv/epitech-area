@@ -18,6 +18,21 @@ export function validatePayload(schema: any, data: any) {
     return { ok: !!ok, errors: validate.errors };
 }
 
+export function applyDefaults(schema: any, payload: any) {
+    const result = { ...payload };
+
+    if (schema.properties) {
+        // eslint-disable-next-line no-restricted-syntax
+        for (const [key, prop] of Object.entries(schema.properties)) {
+            if (result[key] === undefined && prop && typeof prop === 'object' && 'default' in prop) {
+                result[key] = (prop as any).default;
+            }
+        }
+    }
+
+    return result;
+}
+
 export async function findReactionsByArea(areaId: number) {
     return Reaction.findOne({ where: { area_id: areaId } });
 }

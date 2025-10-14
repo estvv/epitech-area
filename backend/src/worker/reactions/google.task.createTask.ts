@@ -1,9 +1,9 @@
 import axios from 'axios';
-import type { ReactionPayload } from '../../types/reactions.js';
-import Key from '../../models/key.js';
-import User from '../../models/user.js';
-import refreshGoogleAccessToken from '../../utils/googleRefresh.js';
-import { GoogleTaskPayload, GoogleTaskResult } from '../../types/services.js';
+import type { ReactionPayload } from '@/types/reactions.js';
+import Key from '@/models/key.js';
+import User from '@/models/user.js';
+import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
+import { GoogleTaskPayload, GoogleTaskResult } from '@/types/services/google/task.js';
 
 async function getGoogleKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);
