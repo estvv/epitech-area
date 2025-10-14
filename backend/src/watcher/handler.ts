@@ -25,7 +25,7 @@ export const actionHandlers: Record<string, ActionFunc<any, any>> = {
     'gmail.newMail': createHandler(gmailNewMail),
     'openweather.rainAtLocation': createHandler(openweatherRainAtLocation),
     'chess.gameFinished': createHandler(chesscomGameFinished),
-    'cron': createHandler(cronAction)
+    cron: createHandler(cronAction)
 };
 
 export default actionHandlers;
