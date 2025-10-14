@@ -2,6 +2,16 @@
   "server": {
     "services": [
       {
+        "name": "Cron",
+        "actions": [
+          {
+            "name": "Cron",
+            "description": "At every minutes, hours or day, it triggers."
+          }
+        ],
+        "reactions": []
+      },
+      {
         "name": "Gmail",
         "actions": [
           {

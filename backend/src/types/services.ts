@@ -105,3 +105,14 @@ export interface SpotifyPlaySongResult {
     track_uri: string;
     web_link: string;
 }
+
+// Cron
+export interface CronPayload {
+    minute: number;
+    hour?: number;
+    day?: number;
+}
+
+export interface CronResult {
+    executed_at: number;
+}
