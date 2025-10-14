@@ -24,8 +24,8 @@ export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O
 export const actionHandlers: Record<string, ActionFunc<any, any>> = {
     'gmail.newMail': createHandler(gmailNewMail),
     'openweather.rainAtLocation': createHandler(openweatherRainAtLocation),
-    cron: createHandler(cronAction),
-    'chess.gameFinished': createHandler(chesscomGameFinished)
+    'chess.gameFinished': createHandler(chesscomGameFinished),
+    'cron': createHandler(cronAction)
 };
 
 export default actionHandlers;
