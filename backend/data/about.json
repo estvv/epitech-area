@@ -65,6 +65,16 @@
             "description": "Send a message to a given channel."
           }
         ]
+      },
+      {
+        "name": "Spotify",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Play a song",
+            "description": "Play a requested song."
+          }
+        ]
       }
     ]
   }
