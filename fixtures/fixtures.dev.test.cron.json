@@ -1,0 +1,113 @@
+{
+  "service": [
+    {
+      "code": "google",
+      "name": "Google"
+    },
+    {
+      "code": "gmail",
+      "name": "Gmail"
+    },
+    {
+      "code": "cron",
+      "name": "Cron"
+    }
+  ],
+  "action_catalog": [
+    {
+      "code": "cron",
+      "service_code": "cron",
+      "auth": "none",
+      "description": "Recurring trigger every X minutes/hours/days",
+      "payload_schema": {
+        "properties": {
+          "minute": {"type": "number", "unit": "minutes" },
+          "hour": {"type": "number", "unit": "hour" },
+          "day": {"type": "number", "unit": "hour" }
+        },
+        "required": ["minute"],
+        "example": {
+          "minute": 1
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "executed_at": { "type": "number" }
+        },
+        "required": ["executed_at"],
+        "example": {
+          "executed_at": 1213
+        }
+      }
+    }
+  ],
+  "reaction_catalog": [
+    {
+      "code": "gmail.sendMail",
+      "service_code": "gmail",
+      "auth": "oauth2",
+      "description": "Sending mail",
+      "payload_schema": {
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["to"],
+        "example": {
+          "to": "random@email.com",
+          "subject": "random subject",
+          "body": "random body"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["to", "subject", "body"],
+        "example": {
+          "to": "random@email.com",
+          "subject": "random subject",
+          "body": "random body"
+        }
+      }
+    }
+  ],
+  "user": [
+  ],
+  "key": [
+  ],
+  "area": [
+    {
+      "id": 1,
+      "user_id": 3,
+      "name": "",
+      "description": "",
+      "is_enabled": true
+    }
+  ],
+  "action": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "action_code": "cron",
+      "payload": {
+        "minute": 9
+      }
+    }
+  ],
+  "reaction": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "reaction_code": "gmail.sendMail",
+      "payload": {
+        "to": "arealyon415@gmail.com",
+        "subject": "X",
+        "body": "Y"
+      }
+    }
+  ]
+}

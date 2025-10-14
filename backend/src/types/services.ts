@@ -92,3 +92,14 @@ export type DiscordSendMessageResult = {
     url: string;
     content: string;
 };
+
+// Cron
+export interface CronPayload {
+    minute: number;
+    hour?: number;
+    day?: number;
+}
+
+export interface CronResult {
+    executed_at: number;
+}
