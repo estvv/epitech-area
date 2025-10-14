@@ -71,6 +71,7 @@ services:
       - GITHUB_CALLBACK_URL
       - AREA_EMAIL
       - AREA_EMAIL_PASSWORD
+      - BRAWL_STARS_TOKEN
     volumes:
       - ./backend/src:/app/src
 
@@ -113,6 +114,7 @@ services:
       - SPOTIFY_CLIENT_ID
       - SPOTIFY_CLIENT_SECRET
       - SPOTIFY_REDIRECT_URI
+      - BRAWL_STARS_TOKEN
     volumes:
       - ./backend/src:/app/src
 
@@ -145,6 +147,7 @@ services:
       - SPOTIFY_CLIENT_ID
       - SPOTIFY_CLIENT_SECRET
       - SPOTIFY_REDIRECT_URI
+      - BRAWL_STARS_TOKEN
     volumes:
       - ./backend/src:/app/src
 

@@ -85,6 +85,16 @@
           }
         ],
         "reactions": []
+      },
+      {
+        "name": "Brawl Stars",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
+          }
+        ],
+        "reactions": []
       }
     ]
   }

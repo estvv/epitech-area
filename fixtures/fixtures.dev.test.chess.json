@@ -12,7 +12,7 @@
   "action_catalog": [
     {
       "code": "chess.gameFinished",
-      "service_code": "gmail",
+      "service_code": "chess",
       "auth": "api_key",
       "description": "Trigger if a game is finished at chess.com",
       "payload_schema": {
