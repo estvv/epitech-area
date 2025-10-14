@@ -23,7 +23,7 @@
         "properties": {
           "minute": {"type": "number", "unit": "minutes" },
           "hour": {"type": "number", "unit": "hour" },
-          "day": {"type": "number", "unit": "hour" }
+          "day": {"type": "number", "unit": "day" }
         },
         "required": ["minute"],
         "example": {
