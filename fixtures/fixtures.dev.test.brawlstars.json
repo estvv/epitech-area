@@ -21,8 +21,7 @@
       "description": "Trigger if a game is finished in brawlstars",
       "payload_schema": {
         "properties": {
-          "tag": { "type": "string" },
-          "filter": { "type": "string", "default": "any", "values": ["any", "win", "loss", "draw"] }
+          "tag": { "type": "string" }
         },
         "required": ["tag"],
         "example": {

@@ -5,7 +5,7 @@ import { BrawlStarsPayload, BrawlStarsResult } from '@/types/services/brawlstars
 const seenCache = new Map<number, string>();
 
 export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPayload>): Promise<BrawlStarsResult | null> {
-    const { tag, filter } = payload.payload;
+    const { tag } = payload.payload;
 
     if (!tag) {
         console.error('Missing playerTag in payload');
@@ -48,9 +48,6 @@ export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPa
         const { battle, event } = latestBattle;
 
         const outcome = battle?.result ?? 'unknown';
-        if (filter !== 'any' && filter !== outcome) {
-            return null;
-        }
 
         const resultObj: BrawlStarsResult = {
             name: latestBattle.player?.name,

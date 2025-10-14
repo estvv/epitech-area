@@ -1,7 +1,6 @@
 // Brawl Stars
 export interface BrawlStarsPayload {
     tag: string;
-    filter: 'any' | 'victory' | 'defeat' | 'draw';
 }
 
 export interface BrawlStarsResult {
