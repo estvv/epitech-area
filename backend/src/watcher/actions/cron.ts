@@ -34,7 +34,7 @@ export async function cronAction(payload: ActionPayload<CronPayload>): Promise<C
         executed_at: now.getTime()
     };
 
-    console.log(`[CRON] Executed for area ${area_id} at ${now.toISOString()}`);
+    console.log(`Executed for area ${area_id} at ${now.toISOString()}`);
     return result;
 }
 
