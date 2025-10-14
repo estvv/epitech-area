@@ -1,9 +1,9 @@
 import axios from 'axios';
-import type { ActionPayload } from '../../types/actions.js';
-import User from '../../models/user.js';
-import Key from '../../models/key.js';
-import refreshGoogleAccessToken from '../../utils/googleRefresh.js';
-import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '../../types/services.js';
+import type { ActionPayload } from '@/types/actions.js';
+import User from '@/models/user.js';
+import Key from '@/models/key.js';
+import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
+import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '@/types/services/google/mail.js';
 
 const globalSeen = new Set<string>();
 const seenCache = new Map<string, string>();
