@@ -75,6 +75,16 @@
             "description": "Play a requested song."
           }
         ]
+      },
+      {
+        "name": "Chess.com",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
+          }
+        ],
+        "reactions": []
       }
     ]
   }
