@@ -9,11 +9,29 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAuth } from "@/lib/hooks/useAuth"
 import { ServiceKeyManager } from "@/components/keyManager"
 import { Spinner } from "@/components/ui/spinner"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Notification } from "@/components/ui/notification"
+import { UserApi } from "@/lib/api/user"
 
 export default function ProfilePage() {
-  const { isAuthenticated, user, isLoading } = useAuth()
+  const { isAuthenticated, user, isLoading, fetchUser } = useAuth()
   const router = useRouter()
   // const searchParams = useSearchParams()
+
+  // Local editable fields – defined unconditionally to preserve hooks order
+  const [name, setName] = useState<string>(user?.name ?? "")
+  const [email, setEmail] = useState<string>(user?.email ?? "")
+  const [isSaving, setIsSaving] = useState<boolean>(false)
+  const [notif, setNotif] = useState<{ message: string; type: "success" | "error" } | null>(null)
+
+  // Sync local state whenever the authenticated user changes
+  useEffect(() => {
+    if (user) {
+      setName(user.name)
+      setEmail(user.email)
+    }
+  }, [user])
 
   // useEffect(() => {
   //   const success = searchParams.get("success")
@@ -44,6 +62,25 @@ export default function ProfilePage() {
 
   if (!isAuthenticated || !user) {
     return null
+  }
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (name.trim() === "" || email.trim() === "") {
+      setNotif({ message: "Name and email are required.", type: "error" })
+      return
+    }
+    setIsSaving(true)
+    try {
+      await UserApi.update(user.id, { name, email })
+      await fetchUser()
+      setNotif({ message: "Profile updated successfully.", type: "success" })
+    } catch (err: any) {
+      const message = err?.message || "Failed to update profile."
+      setNotif({ message, type: "error" })
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -93,25 +130,49 @@ export default function ProfilePage() {
               <CardTitle>Account Information</CardTitle>
               <CardDescription>Your personal account details</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Name</label>
-                  <p className="text-base text-gray-900 mt-1">{user.name}</p>
+            <CardContent className="space-y-6">
+              {notif && (
+                <Notification message={notif.message} type={notif.type} />
+              )}
+
+              <form onSubmit={onSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <Label htmlFor="name">Name</Label>
+                    <Input
+                      id="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your name"
+                      disabled={isSaving}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      disabled={isSaving}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Role</Label>
+                    <Input value={user.role} disabled readOnly />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>User ID</Label>
+                    <Input value={String(user.id)} disabled readOnly />
+                  </div>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Email</label>
-                  <p className="text-base text-gray-900 mt-1">{user.email}</p>
+                <div className="flex justify-end">
+                  <Button type="submit" disabled={isSaving}>
+                    {isSaving ? "Saving..." : "Save changes"}
+                  </Button>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Role</label>
-                  <p className="text-base text-gray-900 mt-1 capitalize">{user.role}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700">User ID</label>
-                  <p className="text-base text-gray-900 mt-1">{user.id}</p>
-                </div>
-              </div>
+              </form>
             </CardContent>
           </Card>
 

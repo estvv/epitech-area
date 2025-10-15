@@ -17,10 +17,11 @@ const httpsOptions = {
 };
 
 app.prepare().then(() => {
+    const port = process.env.FRONTEND_PORT || process.env.NEXT_PUBLIC_PORT || 8081;
     https.createServer(httpsOptions, (req, res) => {
         const parsedUrl = parse(req.url!, true);
         handle(req, res, parsedUrl);
-    }).listen(process.env.NEXT_PUBLIC_PORT, () => {
-        console.log(`Frontend HTTPS running on https://localhost:${process.env.NEXT_PUBLIC_PORT || 8081}`);
+    }).listen(port, () => {
+        console.log(`Frontend HTTPS running on https://localhost:${port}`);
     });
 });
