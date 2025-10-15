@@ -5,4 +5,5 @@ export interface IService {
     logout(req: Request, res: Response): Promise<void>;
     callback(req: Request, res: Response): Promise<void>;
     refreshToken(req: Request, res: Response): Promise<void>;
+    webhookReceive?(req: Request, res: Response): Promise<void>;
 }

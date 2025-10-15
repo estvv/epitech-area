@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { IService } from '@/types/services.js';
 import { getUserIdFromExpiredToken } from '../../middlewares/authMiddleware.js';
 import User from '../../models/user.js';
+import parseGitHubWebhook from '../../middlewares/services_middlewares/githubWebhookParser.js';
 
 interface AuthenticatedUser {
     id: string;
@@ -85,5 +86,19 @@ export default class GithubService implements IService {
         } catch (err) {
             res.status(500).json({ error: String(err) });
         }
+    }
+
+    // eslint-disable-next-line class-methods-use-this
+    async webhookReceive(req: Request, res: Response): Promise<void> {
+        const event = req.headers['x-github-event'] as string;
+        const { body } = req;
+
+        const summary = parseGitHubWebhook(event, body);
+
+        if (!summary) {
+            res.status(400).json({ error: `Unhandled GitHub event: ${event}` });
+            return;
+        }
+        res.status(200).json({ message: 'Parsed github webhook', data: summary });
     }
 }
