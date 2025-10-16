@@ -15,7 +15,7 @@
   ],
   "action_catalog": [
     {
-      "code": "brawlstars.gameFinished",
+      "code": "brawl-stars.gameFinished",
       "service_code": "brawlstars",
       "auth": "none",
       "description": "Trigger if a game is finished in brawlstars",
@@ -30,25 +30,21 @@
       },
       "output_schema": {
         "properties": {
-          "name": { "type": "string" },
           "mode": { "type": "string" },
           "map": { "type": "string" },
           "type": { "type": "string" },
           "duration": { "type": "number" },
           "result": { "type": "string", "values": ["win", "loss", "draw"] },
-          "trophy_change": { "type": "number" },
           "star_player": { "type": "json" },
           "players": { "type": "array" }
         },
         "required": ["tag"],
         "example": {
-          "name": "estvbg",
           "mode": "Brawlball",
           "map": "X",
           "type": "X",
           "duration": 5,
           "result": "win",
-          "trophy_change": 7,
           "star_player": {
             "name": "estvbg"
           },
@@ -103,7 +99,7 @@
     {
       "id": 1,
       "area_id": 1,
-      "action_code": "brawlstars.gameFinished",
+      "action_code": "brawl-stars.gameFinished",
       "payload": {
         "tag": "LRL9CUPP"
       }

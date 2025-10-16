@@ -1,16 +1,11 @@
+import Handlebars from 'handlebars';
+
 type JsonObject = Record<string, any>;
 
 const getValueFromPath = (obj: JsonObject, path: string): any => {
-    const arrayMatch = path.match(/^(\w+)\[\*\](?:\.(.+))?$/);
-    if (arrayMatch) {
-        const arrayKey = arrayMatch[1];
-        const subPath = arrayMatch[2];
-        const arr = obj[arrayKey];
-        if (!Array.isArray(arr)) return undefined;
-        return arr.map(item => (subPath ? getValueFromPath(item, subPath) : item)).join('\n');
-    }
-
-    const parts = path.split('.');
+    const parts = String(path)
+        .replace(/\[(\d+)\]/g, '.$1')
+        .split('.');
     let current: any = obj;
 
     // eslint-disable-next-line no-restricted-syntax
@@ -24,54 +19,64 @@ const getValueFromPath = (obj: JsonObject, path: string): any => {
     return current;
 };
 
+Handlebars.registerHelper('get', function lambda(this: unknown, path: string, options: Handlebars.HelperOptions) {
+    const root = options?.data?.root ?? {};
+    const value = getValueFromPath(this as Record<string, any>, path);
+
+    if (value !== undefined) {
+        return value;
+    }
+    return getValueFromPath(root, path);
+});
+
+const normalizeEachShorthand = (template: string): string => {
+    let formattedTemplate;
+
+    formattedTemplate = template.replace(/\{\{\s*each\s+([^}]+?)\s*\}\}/g, (_, inner) => `{{#each ${inner.trim()}}}`);
+    formattedTemplate = formattedTemplate.replace(/\{\{\s*\/\s*each\s*\}\}/g, '{{/each}}');
+    return formattedTemplate;
+};
+
+const convertSingleBracesToGet = (template: string): string => {
+    const formattedTemplate = template.replace(/(?<!\{)\{([\w.[\]$-]+?)\}(?!\})/g, (_, path) => {
+        const safe = String(path).replace(/"/g, '\\"');
+
+        return `{{get "${safe}"}}`;
+    });
+    return formattedTemplate;
+};
+
 export const replacePlaceholders = (result: any, payload: JsonObject): any => {
     if (typeof result !== 'string') {
         if (Array.isArray(result)) {
             return result.map(v => replacePlaceholders(v, payload));
         }
-        if (typeof result === 'object' && result !== null) {
-            const newObj: JsonObject = {};
+        if (result && typeof result === 'object') {
+            const out: JsonObject = {};
 
             // eslint-disable-next-line no-restricted-syntax
-            for (const key in result) {
-                if (Object.prototype.hasOwnProperty.call(result, key)) {
-                    newObj[key] = replacePlaceholders(result[key], payload);
+            for (const k in result) {
+                if (Object.prototype.hasOwnProperty.call(result, k)) {
+                    out[k] = replacePlaceholders(result[k], payload);
                 }
             }
-            return newObj;
+            return out;
         }
         return result;
     }
 
-    const lines = result.split('\n');
+    try {
+        let normalized = normalizeEachShorthand(result);
 
-    const processedLines = lines.map(line => {
-        const arrayTemplateMatch = line.match(/\{(\w+)\[\*\]/);
+        normalized = convertSingleBracesToGet(normalized);
+        const template = Handlebars.compile(normalized);
 
-        if (!arrayTemplateMatch) {
-            return line.replace(/\{([\w.]+)\}/g, (_, path) => {
-                const value = getValueFromPath(payload, path);
-                return value !== undefined ? String(value) : `{${path}}`;
-            });
-        }
-
-        const arrayKey = arrayTemplateMatch[1];
-        const arrayData = payload[arrayKey];
-
-        if (!Array.isArray(arrayData)) {
-            return line;
-        }
-
-        const subLines = arrayData.map(item =>
-            line.replace(/\{(\w+)\[\*\]\.(\w+)\}/g, (_, key, property) =>
-                key === arrayKey && item[property] !== undefined ? String(item[property]) : `{${key}[*].${property}}`
-            )
-        );
-
-        return subLines.join('\n');
-    });
-
-    return processedLines.join('\n');
+        return template(payload, { data: { root: payload } });
+    } catch (err) {
+        console.error('Handlebars compile error:', err);
+        console.error('original template:', result);
+        return result;
+    }
 };
 
 export default replacePlaceholders;
