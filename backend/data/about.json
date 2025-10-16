@@ -2,6 +2,16 @@
   "server": {
     "services": [
       {
+        "name": "Cron",
+        "actions": [
+          {
+            "name": "Cron",
+            "description": "At every minutes, hours or day, it triggers."
+          }
+        ],
+        "reactions": []
+      },
+      {
         "name": "Gmail",
         "actions": [
           {
@@ -27,6 +37,16 @@
         ]
       },
       {
+        "name": "Google Task",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Create Task",
+            "description": "Create a task."
+          }
+        ]
+      },
+      {
         "name": "OpenWeather",
         "actions": [
           {
@@ -38,10 +58,40 @@
       },
       {
         "name": "Discord",
-        "actions": [
+        "actions": [],
+        "reactions": [
           {
             "name": "Send Message to a Channel",
             "description": "Send a message to a given channel."
+          }
+        ]
+      },
+      {
+        "name": "Spotify",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Play a song",
+            "description": "Play a requested song."
+          }
+        ]
+      },
+      {
+        "name": "Chess.com",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
+          }
+        ],
+        "reactions": []
+      },
+      {
+        "name": "Brawl Stars",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
           }
         ],
         "reactions": []

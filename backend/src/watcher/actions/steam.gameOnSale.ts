@@ -1,6 +1,6 @@
 import axios from 'axios';
 import type { ActionPayload } from '../../types/actions.js';
-import { SteamGamePayload, SteamGameResult } from '../../types/services.js';
+import { SteamGamePayload, SteamGameResult } from '../../types/services/steam.js';
 
 export async function steamGameOnSale(payload: ActionPayload<SteamGamePayload>): Promise<SteamGameResult | null>
 {

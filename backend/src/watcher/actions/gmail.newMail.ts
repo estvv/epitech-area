@@ -1,9 +1,9 @@
 import axios from 'axios';
-import type { ActionPayload } from '../../types/actions.js';
-import User from '../../models/user.js';
-import Key from '../../models/key.js';
-import refreshGoogleAccessToken from '../../utils/googleRefresh.js';
-import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '../../types/services.js';
+import type { ActionPayload } from '@/types/actions.js';
+import User from '@/models/user.js';
+import Key from '@/models/key.js';
+import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
+import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '@/types/services/google/mail.js';
 
 const globalSeen = new Set<string>();
 const seenCache = new Map<string, string>();
@@ -42,13 +42,13 @@ function buildQuery(payload: GmailNewMailPayload): string {
     const parts: string[] = [];
 
     parts.push('is:unread');
-    if (payload.from) {
+    if (payload.from && payload.from.trim().length > 0) {
         parts.push(`from:${payload.from}`);
     }
-    if (payload?.subject_contains) {
-        parts.push(`subject:${JSON.stringify(payload.subject_contains)}`);
+    if (payload.subject_contains && payload.subject_contains.trim().length > 0) {
+        parts.push(`subject:${payload.subject_contains}`);
     }
-    if (payload?.body_contains) {
+    if (payload.body_contains && payload.body_contains.trim().length > 0) {
         parts.push(`"${payload.body_contains}"`);
     }
     return parts.join(' ').trim();

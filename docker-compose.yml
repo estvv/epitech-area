@@ -71,18 +71,19 @@ services:
       - GITHUB_CALLBACK_URL
       - AREA_EMAIL
       - AREA_EMAIL_PASSWORD
+      - BRAWL_STARS_TOKEN
     volumes:
-      - ./backend/src:/app/src
+      - ./backend/src:/app/src:z
 
   ########################################
   # APK Builder (Mobile)
   ########################################
-  apk_builder:
-    build: ./mobile
-    volumes:
-      - gradle_cache:/gradle_cache
-      - android_sdk:/sdk
-      - apk_folder:/output
+  # apk_builder:
+  #   build: ./mobile
+  #   volumes:
+  #     - gradle_cache:/gradle_cache
+  #     - android_sdk:/sdk
+  #     - apk_folder:/output
 
   ########################################
   # Worker
@@ -110,8 +111,12 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+      - SPOTIFY_CLIENT_ID
+      - SPOTIFY_CLIENT_SECRET
+      - SPOTIFY_REDIRECT_URI
+      - BRAWL_STARS_TOKEN
     volumes:
-      - ./backend/src:/app/src
+      - ./backend/src:/app/src:z
 
   ########################################
   # Watcher
@@ -139,8 +144,12 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+      - SPOTIFY_CLIENT_ID
+      - SPOTIFY_CLIENT_SECRET
+      - SPOTIFY_REDIRECT_URI
+      - BRAWL_STARS_TOKEN
     volumes:
-      - ./backend/src:/app/src
+      - ./backend/src:/app/src:z
 
   # ########################################
   # # Frontend
@@ -150,9 +159,6 @@ services:
       context: ./frontend
       target: dev
     restart: always
-    depends_on:
-      apk_builder:
-        condition: service_completed_successfully
     environment:
       - PORT=${FRONTEND_PORT}
       - NEXT_PUBLIC_PORT=${FRONTEND_PORT}
@@ -161,7 +167,7 @@ services:
     ports:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     volumes:
-      - ./frontend/src:/app/src
+      - ./frontend/src:/app/src:z
       - apk_folder:/app/public
 
 ########################################

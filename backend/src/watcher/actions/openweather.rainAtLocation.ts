@@ -1,8 +1,8 @@
 import axios from 'axios';
-import type { ActionPayload } from '../../types/actions.js';
-import User from '../../models/user.js';
-import Key from '../../models/key.js';
-import { OpenweatherPayload, OpenweatherResult } from '../../types/services.js';
+import type { ActionPayload } from '@/types/actions.js';
+import User from '@/models/user.js';
+import Key from '@/models/key.js';
+import { OpenweatherPayload, OpenweatherResult } from '@/types/services/openweather.js';
 
 const seenCache = new Map<number, { raining: boolean; lastCheck: number }>();
 

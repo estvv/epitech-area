@@ -18,9 +18,19 @@ const __dirname = dirname(__filename);
 
 dotenv.config({ path: resolve(__dirname, './../../.env') });
 
-const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:5432/${process.env.DB_NAME}`, {
-    logging: false
-});
+// prod
+// const pwd = "";
+// `postgres://dev:${pwd}@${process.env.DB_HOST}:5454/dev_db`
+
+// local
+// `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`
+
+const sequelize = new Sequelize(
+    `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`,
+    {
+        logging: false
+    }
+);
 
 Service.initModel(sequelize);
 ActionCatalog.initModel(sequelize);

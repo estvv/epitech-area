@@ -1,5 +1,5 @@
 # Base
-FROM node:22.19.0-alpine as base
+FROM node:22.19.0-alpine AS base
 
 WORKDIR /app
 

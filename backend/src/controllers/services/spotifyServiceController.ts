@@ -8,10 +8,10 @@ import User from '../../models/user.js';
 
 dotenv.config();
 
-const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID as string;
-const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET as string;
-const SCOPE = 'user-modify-playback-state';
-const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI as string;
+const CLIENT_ID = process.env.SPOTIFY_CLIENT_ID!;
+const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET!;
+const SCOPE = 'user-modify-playback-state user-read-playback-state user-read-currently-playing';
+const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI!;
 
 export default class SpotifyService implements IService {
     // eslint-disable-next-line class-methods-use-this
@@ -21,7 +21,8 @@ export default class SpotifyService implements IService {
                 response_type: 'code',
                 client_id: CLIENT_ID,
                 scope: SCOPE,
-                redirect_uri: REDIRECT_URI
+                redirect_uri: REDIRECT_URI,
+                show_dialog: true
             });
             console.log('Spotify Login initiated');
             res.redirect(`https://accounts.spotify.com/authorize?${params}`);
