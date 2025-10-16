@@ -75,4 +75,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
+
+    fun logout() {
+        viewModelScope.launch {
+            authPreferences.clear()
+        }
+    }
 }

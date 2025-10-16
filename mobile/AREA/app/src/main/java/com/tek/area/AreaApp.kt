@@ -59,7 +59,13 @@ fun AreaApp() {
             }
 
             composable(route = AppScreen.Home.route) {
-                HomeScreen()
+                HomeScreen(
+                    onLogout = {
+                        navController.navigate(AppScreen.Auth.route) {
+                            popUpTo(AppScreen.Onboarding.route) { inclusive = true }
+                        }
+                    }
+                )
             }
         }
     }

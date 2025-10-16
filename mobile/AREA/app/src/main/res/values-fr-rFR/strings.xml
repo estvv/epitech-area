@@ -81,5 +81,8 @@
     <string name="area_filter_inactive">Inactifs (%d)</string>
     <string name="area_no_areas_found">Aucune AREA trouvée.</string>
 
+    <!-- Profile Screen -->
+    <string name="profile_logout_button">Se déconnecter</string>
+
     <string name="unknown_error">Erreur inconnue</string>
 </resources>
