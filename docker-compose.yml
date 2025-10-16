@@ -73,7 +73,7 @@ services:
       - AREA_EMAIL_PASSWORD
       - BRAWL_STARS_TOKEN
     volumes:
-      - ./backend/src:/app/src
+      - ./backend/src:/app/src:z
 
   ########################################
   # APK Builder (Mobile)
@@ -116,7 +116,7 @@ services:
       - SPOTIFY_REDIRECT_URI
       - BRAWL_STARS_TOKEN
     volumes:
-      - ./backend/src:/app/src
+      - ./backend/src:/app/src:z
 
   ########################################
   # Watcher
@@ -149,7 +149,7 @@ services:
       - SPOTIFY_REDIRECT_URI
       - BRAWL_STARS_TOKEN
     volumes:
-      - ./backend/src:/app/src
+      - ./backend/src:/app/src:z
 
   # ########################################
   # # Frontend
@@ -167,7 +167,7 @@ services:
     ports:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
     volumes:
-      - ./frontend/src:/app/src
+      - ./frontend/src:/app/src:z
       - apk_folder:/app/public
 
 ########################################
