@@ -1,19 +1,73 @@
 {
   "service": [
     {
-      "code": "gmail",
-      "name": "Gmail"
-    },
-    {
       "code": "google",
       "name": "Google"
     },
     {
+      "code": "gmail",
+      "name": "Gmail"
+    },
+    {
       "code": "googleCalendar",
       "name": "Google Calendar"
+    },
+    {
+      "code": "googleTask",
+      "name": "Google Task"
+    },
+    {
+      "code": "openweather",
+      "name": "Open Weather"
+    },
+    {
+      "code": "discord",
+      "name": "Discord"
+    },
+    {
+      "code": "spotify",
+      "name": "Spotify"
+    },
+    {
+      "code": "cron",
+      "name": "Cron"
+    },
+    {
+      "code": "chess",
+      "name": "Chess.com"
+    },
+    {
+      "code": "brawlstars",
+      "name": "Brawl Stars"
     }
   ],
   "action_catalog": [
+    {
+      "code": "cron",
+      "service_code": "cron",
+      "auth": "none",
+      "description": "Recurring trigger every X minutes/hours/days",
+      "payload_schema": {
+        "properties": {
+          "minute": {"type": "number", "unit": "minutes" },
+          "hour": {"type": "number", "unit": "hour" },
+          "day": {"type": "number", "unit": "hour" }
+        },
+        "required": ["minute"],
+        "example": {
+          "minute": 1
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "executed_at": { "type": "number" }
+        },
+        "required": ["executed_at"],
+        "example": {
+          "executed_at": 1213
+        }
+      }
+    },
     {
       "code": "gmail.newMail",
       "service_code": "gmail",
@@ -43,6 +97,113 @@
           "from": "email@gmail.com",
           "subject": "Subject example",
           "body": "Body example"
+        }
+      }
+    },
+    {
+      "code": "openweather.rainAtLocation",
+      "service_code": "openweather",
+      "auth": "apiKey",
+      "description": "Trigger if it is raining in a given city",
+      "payload_schema": {
+        "properties": {
+          "city": { "type": "string" },
+          "country": { "type": "string" },
+          "time": { "type": "string", "format": "date" }
+        },
+        "required": ["city"],
+        "example": {
+          "city": "Paris",
+          "country": "FR",
+          "timestamp": "2025-10-05T18:00:00Z"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "city": { "type": "string" },
+          "precipitation": { "type": "boolean" }
+        },
+        "required": ["city", "country"],
+        "example": {
+          "city": "Paris",
+          "country": "FR",
+          "precipitation": true
+        }
+      }
+    },
+    {
+      "code": "chess.gameFinished",
+      "service_code": "chess",
+      "auth": "api_key",
+      "description": "Trigger if a game is finished at chess.com",
+      "payload_schema": {
+        "properties": {
+          "username": { "type": "string" },
+          "filter": { "type": "string", "default": "any", "values": ["any", "win", "loss", "draw"] }
+        },
+        "required": ["username"],
+        "example": {
+          "username": "estvbg",
+          "filter": "any"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "username": { "type": "string" },
+          "rating": { "type": "number" },
+          "opponent": { "type": "string" },
+          "opponent_rating": { "type": "number" },
+          "result": { "type": "string", "values": ["win", "loss", "draw"] }
+        },
+        "required": ["username", "opponent", "rating", "result"],
+        "example": {
+          "username": "estvbg",
+          "rating": 100,
+          "opponent": "sharkboy",
+          "opponent_rating": 0,
+          "result": "win"
+        }
+      }
+    },
+    {
+      "code": "brawlstars.gameFinished",
+      "service_code": "brawlstars",
+      "auth": "none",
+      "description": "Trigger if a game is finished in brawlstars",
+      "payload_schema": {
+        "properties": {
+          "tag": { "type": "string" }
+        },
+        "required": ["tag"],
+        "example": {
+          "tag": "LRL9CUPP"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "name": { "type": "string" },
+          "mode": { "type": "string" },
+          "map": { "type": "string" },
+          "type": { "type": "string" },
+          "duration": { "type": "number" },
+          "result": { "type": "string", "values": ["win", "loss", "draw"] },
+          "trophy_change": { "type": "number" },
+          "star_player": { "type": "json" },
+          "players": { "type": "array" }
+        },
+        "required": ["tag"],
+        "example": {
+          "name": "estvbg",
+          "mode": "Brawlball",
+          "map": "X",
+          "type": "X",
+          "duration": 5,
+          "result": "win",
+          "trophy_change": 7,
+          "star_player": {
+            "name": "estvbg"
+          },
+          "players": []
         }
       }
     }
@@ -109,6 +270,95 @@
         "example": {
           "id": "event_123456",
           "htmlLink": "https://calendar.google.com/event?eid=123456"
+        }
+      }
+    },
+    {
+      "code": "google.task.addTask",
+      "service_code": "googleTask",
+      "auth": "oauth2",
+      "description": "Create a new task in Google Task",
+      "payload_schema": {
+        "properties": {
+          "title": { "type": "string" },
+          "due_date": { "type": "string", "format": "date" },
+          "notes": { "type": "string" }
+        },
+        "required": ["title"],
+        "example": {
+          "title": "Finish project report",
+          "due_date": "2025-10-04T17:00:00Z",
+          "notes": "Don't forget to attach slides"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "title": { "type": "string" },
+          "due_date": { "type": "string", "format": "date" },
+          "web_link": { "type": "string" }
+        },
+        "required": ["title"],
+        "example": {
+          "title": "Finish project report",
+          "due_date": "2025-10-04T17:00:00Z",
+          "web_link": "https://to-do.office.com/task/00123"
+        }
+      }
+    },
+    {
+      "code": "discord.sendMessage",
+      "service_code": "discord",
+      "auth": "webhook",
+      "description": "Sending a message to a Discord channel",
+      "payload_schema": {
+        "properties": {
+          "url": { "type": "string" },
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      }
+    },
+    {
+      "code": "spotify.playSong",
+      "service_code": "spotify",
+      "auth": "oauth2",
+      "description": "Start playback of a Spotify song",
+      "payload_schema": {
+        "properties": {
+          "artist": { "type": "string" },
+          "track": { "type": "string" }
+        },
+        "required": ["artist", "track"],
+        "example": {
+          "artist": "The Weeknd",
+          "track": "Blinding Lights"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "artist": { "type": "string" },
+          "track": { "type": "string" },
+          "track_uri": {"type": "string" },
+          "web_link": {"type": "string" }
+        },
+        "required": ["artist", "track"],
+        "example": {
+          "artist": "The Weeknd",
+          "track": "Blinding Lights"
         }
       }
     }

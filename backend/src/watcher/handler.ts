@@ -4,6 +4,7 @@ import { ActionPayload, ActionResult } from '../types/actions.js';
 import { cronAction } from './actions/cron.js';
 import { chesscomGameFinished } from './actions/chess.gameFinished.js';
 import { brawlstarsGameFinished } from './actions/brawlstars.gameFinished.js';
+import { clashroyaleGameFinished } from './actions/clashroyale.gameFinished.js';
 
 export type ActionFunc<P = any, O = any> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 
@@ -27,7 +28,8 @@ export const actionHandlers: Record<string, ActionFunc<any, any>> = {
     'openweather.rainAtLocation': createHandler(openweatherRainAtLocation),
     'chess.gameFinished': createHandler(chesscomGameFinished),
     cron: createHandler(cronAction),
-    'brawlstars.gameFinished': createHandler(brawlstarsGameFinished)
+    'brawl-stars.gameFinished': createHandler(brawlstarsGameFinished),
+    'clash-royale.gameFinished': createHandler(clashroyaleGameFinished)
 };
 
 export default actionHandlers;

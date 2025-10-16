@@ -1,0 +1,129 @@
+{
+  "service": [
+    { "code": "google", "name": "Google" },
+    { "code": "discord", "name": "Discord" },
+    { "code": "brawlstars", "name": "Brawl Stars" }
+  ],
+  "action_catalog": [
+    {
+      "code": "clash-royale.gameFinished",
+      "service_code": "clashroyale",
+      "auth": "none",
+      "description": "Trigger if a game is finished in clash royale",
+      "payload_schema": {
+        "properties": {
+          "tag": { "type": "string" }
+        },
+        "required": ["tag"],
+        "example": {
+          "tag": "LRL9CUPP"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "mode": { "type": "string" },
+          "arena": { "type": "string" },
+          "result": { "type": "string", "values": ["win", "loss", "draw"] },
+          "team": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "crowns": { "type": "number" },
+                "startingTrophies": { "type": "number" },
+                "cards": {
+                  "type": "array",
+                  "items": { "type": "object", "properties": { "name": { "type": "string" } } }
+                },
+                "elixirLeaked": { "type": "number" }
+              }
+            }
+          },
+          "opponent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "crowns": { "type": "number" },
+                "startingTrophies": { "type": "number" },
+                "cards": {
+                  "type": "array",
+                  "items": { "type": "object", "properties": { "name": { "type": "string" } } }
+                },
+                "elixirLeaked": { "type": "number" }
+              }
+            }
+          }
+        },
+        "required": [],
+        "example": {
+        }
+      }
+    }
+  ],
+  "reaction_catalog": [
+    {
+      "code": "discord.sendMessage",
+      "service_code": "discord",
+      "auth": "webhook",
+      "description": "Sending a message to a Discord channel",
+      "payload_schema": {
+        "properties": {
+          "url": { "type": "string" },
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      }
+    }
+  ],
+  "user": [
+  ],
+  "key": [
+  ],
+  "area": [
+    {
+      "id": 1,
+      "user_id": 3,
+      "name": "",
+      "description": "",
+      "is_enabled": true
+    }
+  ],
+  "action": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "action_code": "clash-royale.gameFinished",
+      "payload": {
+        "tag": "G8QR208C"
+      }
+    }
+  ],
+  "reaction": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "reaction_code": "discord.sendMessage",
+      "payload": {
+        "url": "https://discord.com/api/webhooks/1425090261629010033/1K_rgu0AFJjEqJj7n4B40s-pF1dBA8WFtEfQsqQs9sg6vg06E0LmA11Plm-V2e_8lkm1",
+        "content": "Played a game of {mode} in arena {arena} -> **{result}**.\nPlayer(s):\n{{each team}}- {name} at **{trophies}** trophies, but leaked {elixirLeaked} elixir\nDeck: {{each cards}}{name}, {{/each}}\n{{/each}}Opponent(s):\n{{each opponent}}- {name} at **{trophies}** trophies, but leaked {elixirLeaked} elixir\nDeck: {{each cards}}{name}, {{/each}}\n{{/each}}\n"
+      }
+    }
+  ]
+}
