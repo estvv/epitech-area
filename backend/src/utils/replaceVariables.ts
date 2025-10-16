@@ -29,13 +29,12 @@ Handlebars.registerHelper('get', function lambda(this: unknown, path: string, op
     return getValueFromPath(root, path);
 });
 
-const normalizeEach = (template: string): string => {
-    // {{each var}} -> {{#each var}}
-    return template.replace(/\{\{\s*each\s+([^}]+?)\s*\}\}/g, (_, inner: string) => `{{#each ${inner.trim()}}}`);;
-};
+// {{each var}} -> {{#each var}}
+const normalizeEach = (template: string): string =>
+    template.replace(/\{\{\s*each\s+([^}]+?)\s*\}\}/g, (_, inner: string) => `{{#each ${inner.trim()}}}`);
 
+// {variable.value} -> {{get "variable.value"}}
 const normalizeVariable = (template: string): string => {
-    // {variable.value} -> {{get "variable.value"}}
     const formattedTemplate = template.replace(/(?<!\{)\{([\w.[\]$-]+?)\}(?!\})/g, (_, path) => {
         const safe = String(path).replace(/"/g, '\\"');
 
