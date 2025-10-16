@@ -29,21 +29,26 @@ Handlebars.registerHelper('get', function lambda(this: unknown, path: string, op
     return getValueFromPath(root, path);
 });
 
-const normalizeEachShorthand = (template: string): string => {
-    let formattedTemplate;
-
-    formattedTemplate = template.replace(/\{\{\s*each\s+([^}]+?)\s*\}\}/g, (_, inner) => `{{#each ${inner.trim()}}}`);
-    formattedTemplate = formattedTemplate.replace(/\{\{\s*\/\s*each\s*\}\}/g, '{{/each}}');
-    return formattedTemplate;
+const normalizeEach = (template: string): string => {
+    // {{each var}} -> {{#each var}}
+    return template.replace(/\{\{\s*each\s+([^}]+?)\s*\}\}/g, (_, inner: string) => `{{#each ${inner.trim()}}}`);;
 };
 
-const convertSingleBracesToGet = (template: string): string => {
+const normalizeVariable = (template: string): string => {
+    // {variable.value} -> {{get "variable.value"}}
     const formattedTemplate = template.replace(/(?<!\{)\{([\w.[\]$-]+?)\}(?!\})/g, (_, path) => {
         const safe = String(path).replace(/"/g, '\\"');
 
         return `{{get "${safe}"}}`;
     });
     return formattedTemplate;
+};
+
+const normalize = (template: string): string => {
+    let normalizedString = normalizeEach(template);
+
+    normalizedString = normalizeVariable(normalizedString);
+    return normalizedString;
 };
 
 export const replacePlaceholders = (result: any, payload: JsonObject): any => {
@@ -66,9 +71,7 @@ export const replacePlaceholders = (result: any, payload: JsonObject): any => {
     }
 
     try {
-        let normalized = normalizeEachShorthand(result);
-
-        normalized = convertSingleBracesToGet(normalized);
+        const normalized = normalize(result);
         const template = Handlebars.compile(normalized);
 
         return template(payload, { data: { root: payload } });

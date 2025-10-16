@@ -1,24 +1,15 @@
 {
   "service": [
-    {
-      "code": "google",
-      "name": "Google"
-    },
-    {
-      "code": "discord",
-      "name": "Discord"
-    },
-    {
-      "code": "brawlstars",
-      "name": "Brawl Stars"
-    }
+    { "code": "google", "name": "Google" },
+    { "code": "discord", "name": "Discord" },
+    { "code": "brawlstars", "name": "Brawl Stars" }
   ],
   "action_catalog": [
     {
-      "code": "brawl-stars.gameFinished",
-      "service_code": "brawlstars",
+      "code": "clash-royale.gameFinished",
+      "service_code": "clashroyale",
       "auth": "none",
-      "description": "Trigger if a game is finished in brawlstars",
+      "description": "Trigger if a game is finished in clash royale",
       "payload_schema": {
         "properties": {
           "tag": { "type": "string" }
@@ -31,24 +22,43 @@
       "output_schema": {
         "properties": {
           "mode": { "type": "string" },
-          "map": { "type": "string" },
-          "type": { "type": "string" },
-          "duration": { "type": "number" },
+          "arena": { "type": "string" },
           "result": { "type": "string", "values": ["win", "loss", "draw"] },
-          "star_player": { "type": "json" },
-          "players": { "type": "array" }
-        },
-        "required": ["tag"],
-        "example": {
-          "mode": "Brawlball",
-          "map": "X",
-          "type": "X",
-          "duration": 5,
-          "result": "win",
-          "star_player": {
-            "name": "estvbg"
+          "team": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "crowns": { "type": "number" },
+                "startingTrophies": { "type": "number" },
+                "cards": {
+                  "type": "array",
+                  "items": { "type": "object", "properties": { "name": { "type": "string" } } }
+                },
+                "elixirLeaked": { "type": "number" }
+              }
+            }
           },
-          "players": []
+          "opponent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "crowns": { "type": "number" },
+                "startingTrophies": { "type": "number" },
+                "cards": {
+                  "type": "array",
+                  "items": { "type": "object", "properties": { "name": { "type": "string" } } }
+                },
+                "elixirLeaked": { "type": "number" }
+              }
+            }
+          }
+        },
+        "required": [],
+        "example": {
         }
       }
     }
@@ -99,9 +109,9 @@
     {
       "id": 1,
       "area_id": 1,
-      "action_code": "brawl-stars.gameFinished",
+      "action_code": "clash-royale.gameFinished",
       "payload": {
-        "tag": "LRL9CUPP"
+        "tag": "G8QR208C"
       }
     }
   ],
@@ -112,7 +122,7 @@
       "reaction_code": "discord.sendMessage",
       "payload": {
         "url": "https://discord.com/api/webhooks/1425090261629010033/1K_rgu0AFJjEqJj7n4B40s-pF1dBA8WFtEfQsqQs9sg6vg06E0LmA11Plm-V2e_8lkm1",
-        "content": "Played a game of {mode} on map {map} -> **{result}**.\nType: {type}, Duration: {duration}s\nStar player: **{star_player.name}**\nPlayers:\n- {players[*].name} ({players[*].brawler}, {players[*].trophies} trophies)"
+        "content": "Played a game of {mode} in arena {arena} -> **{result}**.\nPlayer(s):\n{{each team}}- {name} at **{trophies}** trophies, but leaked {elixirLeaked} elixir\nDeck: {{each cards}}{name}, {{/each}}\n{{/each}}Opponent(s):\n{{each opponent}}- {name} at **{trophies}** trophies, but leaked {elixirLeaked} elixir\nDeck: {{each cards}}{name}, {{/each}}\n{{/each}}\n"
       }
     }
   ]

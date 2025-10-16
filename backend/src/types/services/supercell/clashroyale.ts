@@ -10,6 +10,7 @@ export interface ClashRoyalePlayer {
 
 export interface ClashRoyalePlayerObject {
     name: string;
+    crowns: number;
     startingTrophies: number;
     cards: Array<{
         name: string;

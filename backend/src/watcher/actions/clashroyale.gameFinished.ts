@@ -51,6 +51,7 @@ export async function clashroyaleGameFinished(payload: ActionPayload<ClashRoyale
         const mode = latestBattle.gameMode.name;
         const arena = latestBattle.arena.name;
         const { team, opponent } = latestBattle;
+        let result: 'win' | 'loss' | 'draw' = 'draw';
 
         console.log(latestBattle);
 
@@ -87,10 +88,19 @@ export async function clashroyaleGameFinished(payload: ActionPayload<ClashRoyale
             });
         });
 
+        const totalTeamCrowns = team.reduce((sum, p) => sum + (p.crowns ?? 0), 0);
+        const totalOpponentCrowns = opponent.reduce((sum, p) => sum + (p.crowns ?? 0), 0);
+
+        if (totalTeamCrowns > totalOpponentCrowns) {
+            result = 'win';
+        } else if (totalTeamCrowns < totalOpponentCrowns) {
+            result = 'loss';
+        }
+
         const resultBattle: ClashRoyaleResult = {
             mode,
             arena,
-            result: 'win',
+            result,
             team: formattedTeam,
             opponent: formattedOpponent
         };
