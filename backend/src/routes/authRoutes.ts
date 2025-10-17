@@ -1,4 +1,6 @@
 import { Router } from 'express';
+
+// Controllers
 import { userRegister, userLogin, userLogout, confirmEmail, resendConfirmationEmail } from '../controllers/authController.js';
 
 const router = Router();

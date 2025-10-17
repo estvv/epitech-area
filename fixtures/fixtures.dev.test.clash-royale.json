@@ -19,7 +19,7 @@
           "tag": "LRL9CUPP"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "mode": { "type": "string" },
           "arena": { "type": "string" },
@@ -80,7 +80,7 @@
           "content": "You got mail!"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "content": { "type": "string" }
         },

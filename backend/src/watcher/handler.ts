@@ -1,12 +1,15 @@
-import { gmailNewMail } from './actions/gmail.newMail.js';
-import { openweatherRainAtLocation } from './actions/openweather.rainAtLocation.js';
-import { ActionPayload, ActionResult } from '../types/action.js';
-import { cronAction } from './actions/cron.js';
-import { chesscomGameFinished } from './actions/chess.gameFinished.js';
-import { brawlstarsGameFinished } from './actions/brawlstars.gameFinished.js';
-import { clashroyaleGameFinished } from './actions/clashroyale.gameFinished.js';
+// Types
+import { ActionPayload, ActionResult } from '@/types/action/action.js';
 
-export type ActionFunc<P = any, O = any> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
+// Actions
+import { gmailNewMail } from '@/watcher/actions/gmail.newMail.js';
+import { openweatherRainAtLocation } from '@/watcher/actions/openweather.rainAtLocation.js';
+import { cronAction } from '@/watcher/actions/cron.js';
+import { chesscomGameFinished } from '@/watcher/actions/chess.gameFinished.js';
+import { brawlstarsGameFinished } from '@/watcher/actions/brawlstars.gameFinished.js';
+import { clashroyaleGameFinished } from '@/watcher/actions/clashroyale.gameFinished.js';
+
+export type ActionFunc<P, O> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 
 export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O | null>): ActionFunc<P, O> {
     return async (payload: ActionPayload<P>) => {
@@ -23,7 +26,7 @@ export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O
     };
 }
 
-export const actionHandlers: Record<string, ActionFunc<any, any>> = {
+export const actionHandlers = {
     'gmail.newMail': createHandler(gmailNewMail),
     'openweather.rainAtLocation': createHandler(openweatherRainAtLocation),
     'chess.gameFinished': createHandler(chesscomGameFinished),
@@ -32,4 +35,8 @@ export const actionHandlers: Record<string, ActionFunc<any, any>> = {
     'clash-royale.gameFinished': createHandler(clashroyaleGameFinished)
 };
 
-export default actionHandlers;
+export type ActionHandlers = typeof actionHandlers;
+
+export type ActionHandlerKey = keyof ActionHandlers;
+
+export const getHandler = <K extends keyof ActionHandlers>(key: K): ActionHandlers[K] | undefined => actionHandlers[key];

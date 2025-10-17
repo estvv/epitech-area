@@ -1,6 +1,8 @@
 import axios from 'axios';
-import { ReactionPayload } from '@/interfaces/reactions.js';
-import { DiscordSendMessagePayload, DiscordSendMessageResult } from '@/interfaces/services/discord.js';
+
+// Types
+import { ReactionPayload } from '@/types/reaction/reaction.js';
+import { DiscordSendMessagePayload, DiscordSendMessageResult } from '@/types/services/discord.js';
 
 export async function discordSendMessage(payload: ReactionPayload<DiscordSendMessagePayload>): Promise<DiscordSendMessageResult | null> {
     try {
@@ -13,8 +15,12 @@ export async function discordSendMessage(payload: ReactionPayload<DiscordSendMes
         await axios.post(url, { content });
         console.log('Message sent to Discord webhook successfully');
         return { url, content };
-    } catch (error) {
-        console.error('Error sending to Discord webhook:', error);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            console.error('Error sending to Discord webhook:', err.message);
+        } else {
+            console.error('Error sending to Discord webhook', err);
+        }
         return null;
     }
 }

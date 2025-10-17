@@ -1,32 +1,23 @@
 import { Response } from 'express';
-import {
-    AreaRequest,
-    CreateAreaRequest,
-    UpdateAreaRequest,
-    DeleteAreaRequest,
-    GetAreaRequest
-} from '@/types/area.js';
 
-import {
-    GetActionRequest,
-    GetActionsRequest,
-    CreateActionRequest,
-    UpdateActionRequest,
-    DeleteActionRequest
-} from '@/types/action.js';
-
+// Types
+import { AuthRequest } from '@/types/authentification.js';
+import { CreateAreaRequest, UpdateAreaRequest, DeleteAreaRequest, GetAreaRequest } from '@/types/area.js';
+import { GetActionRequest, GetActionsRequest, CreateActionRequest, UpdateActionRequest, DeleteActionRequest } from '@/types/action/action.js';
 import {
     GetReactionRequest,
     GetReactionsRequest,
     CreateReactionRequest,
     UpdateReactionRequest,
     DeleteReactionRequest
-} from '@/types/reaction.js';
+} from '@/types/reaction/reaction.js';
 
-import Area from '../models/area.js';
-import Action from '../models/action.js';
-import Reaction from '../models/reaction.js';
-import handlingError from '../utils/handlingErrors.js';
+// Models
+import Area from '@/models/area.js';
+import Action from '@/models/action.js';
+import Reaction from '@/models/reaction.js';
+
+import handlingError from '@/utils/handlingErrors.js';
 
 // Utils
 async function findAreaByIdAndUserId(areaId: number | string, userId: number) {
@@ -42,7 +33,7 @@ async function findReactionByIdAndAreaId(reactionId: number | string, areaId: nu
 }
 
 // AREAs
-export const getAreas = async (req: AreaRequest, res: Response) => {
+export const getAreas = async (req: AuthRequest, res: Response) => {
     try {
         const user_id = req.user?.user_id;
 
@@ -54,9 +45,12 @@ export const getAreas = async (req: AreaRequest, res: Response) => {
             where: { user_id }
         });
 
-        return res.json(areas);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch areas');
+        return res.status(200).json(areas);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch areas');
     }
 };
 
@@ -82,8 +76,11 @@ export const createArea = async (req: CreateAreaRequest, res: Response) => {
         });
 
         return res.status(201).json(newArea);
-    } catch (err) {
-        return handlingError(res, err, 'Error creating area');
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Error creating area');
     }
 };
 
@@ -103,14 +100,14 @@ export const getAreaActionsAndReactionsById = async (req: GetAreaRequest, res: R
             return res.status(404).json({ error: 'Area not found' });
         }
 
-        const [actions, reactions] = await Promise.all([
-            Action.findAll({ where: { area_id: id } }),
-            Reaction.findAll({ where: { area_id: id } })
-        ]);
+        const [actions, reactions] = await Promise.all([Action.findAll({ where: { area_id: id } }), Reaction.findAll({ where: { area_id: id } })]);
 
-        return res.json({ area, actions, reactions });
-    } catch (err) {
-        return handlingError(res, err, 'Error fetching actions and reactions for area');
+        return res.status(200).json({ area, actions, reactions });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Error fetching actions and reactions for area');
     }
 };
 
@@ -136,9 +133,12 @@ export const updateAreaById = async (req: UpdateAreaRequest, res: Response) => {
         }
 
         await area.update({ name, description, is_enabled });
-        return res.json(area);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to update area');
+        return res.status(200).json(area);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to update area');
     }
 };
 
@@ -158,9 +158,12 @@ export const deleteAreaById = async (req: DeleteAreaRequest, res: Response) => {
         }
 
         await area.destroy();
-        return res.json({ message: 'Area deleted successfully' });
-    } catch (err) {
-        return handlingError(res, err, 'Failed to delete area');
+        return res.status(200).json({ message: 'Area deleted successfully' });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to delete area');
     }
 };
 
@@ -180,9 +183,12 @@ export const enableAreaById = async (req: GetAreaRequest, res: Response) => {
         }
 
         await area.update({ is_enabled: true });
-        return res.json(area);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to enable area');
+        return res.status(200).json(area);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to enable area');
     }
 };
 
@@ -202,14 +208,17 @@ export const disableAreaById = async (req: GetAreaRequest, res: Response) => {
         }
 
         await area.update({ is_enabled: false });
-        return res.json(area);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to disable area');
+        return res.status(200).json(area);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to disable area');
     }
 };
 
 // Actions
-export const getAreaActionsById = async (req: GetActionsRequest, res: any) => {
+export const getAreaActionsById = async (req: GetActionsRequest, res: Response) => {
     try {
         const user_id = req.user?.user_id;
 
@@ -228,13 +237,46 @@ export const getAreaActionsById = async (req: GetActionsRequest, res: any) => {
             where: { area_id: id }
         });
 
-        return res.json(actions);
-    } catch (err) {
-        return handlingError(res, err, 'Error areas action');
+        return res.status(200).json(actions);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Error areas action');
     }
 };
 
-export const createAreaAction = async (req: CreateActionRequest, res: any) => {
+export const getAreaActionById = async (req: GetActionRequest, res: Response) => {
+    try {
+        const user_id = req.user?.user_id;
+
+        if (!user_id) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        const { id, action_id } = req.params;
+        const area = await findAreaByIdAndUserId(id, user_id);
+
+        if (!area) {
+            return res.status(404).json({ error: 'Area not found' });
+        }
+
+        const action = await findActionByIdAndAreaId(action_id, id);
+
+        if (!action) {
+            return res.status(404).json({ error: 'Action not found' });
+        }
+
+        return res.status(200).json(action);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch action');
+    }
+};
+
+export const createAreaAction = async (req: CreateActionRequest, res: Response) => {
     try {
         const user_id = req.user?.user_id;
 
@@ -262,39 +304,15 @@ export const createAreaAction = async (req: CreateActionRequest, res: any) => {
         });
 
         return res.status(201).json(newAction);
-    } catch (err) {
-        return handlingError(res, err, 'Error creating action');
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Error creating action');
     }
 };
 
-export const getAreaActionById = async (req: GetActionRequest, res: any) => {
-    try {
-        const user_id = req.user?.user_id;
-
-        if (!user_id) {
-            return res.status(401).json({ error: 'Unauthorized' });
-        }
-
-        const { id, action_id } = req.params;
-        const area = await findAreaByIdAndUserId(id, user_id);
-
-        if (!area) {
-            return res.status(404).json({ error: 'Area not found' });
-        }
-
-        const action = await findActionByIdAndAreaId(action_id, id);
-
-        if (!action) {
-            return res.status(404).json({ error: 'Action not found' });
-        }
-
-        return res.json(action);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch action');
-    }
-};
-
-export const updateAreaActionById = async (req: UpdateActionRequest, res: any) => {
+export const updateAreaActionById = async (req: UpdateActionRequest, res: Response) => {
     try {
         const user_id = req.user?.user_id;
 
@@ -322,13 +340,16 @@ export const updateAreaActionById = async (req: UpdateActionRequest, res: any) =
         }
 
         await action.update({ action_code, payload });
-        return res.json(action);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to update action');
+        return res.status(200).json(action);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to update action');
     }
 };
 
-export const deleteAreaActionById = async (req: DeleteActionRequest, res: any) => {
+export const deleteAreaActionById = async (req: DeleteActionRequest, res: Response) => {
     try {
         const user_id = req.user?.user_id;
 
@@ -350,9 +371,12 @@ export const deleteAreaActionById = async (req: DeleteActionRequest, res: any) =
         }
 
         await action.destroy();
-        return res.json({ message: 'Area deleted successfully' });
-    } catch (err) {
-        return handlingError(res, err, 'Failed to delete action');
+        return res.status(200).json({ message: 'Area deleted successfully' });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to delete action');
     }
 };
 
@@ -376,9 +400,42 @@ export const getAreaReactionsById = async (req: GetReactionsRequest, res: Respon
             where: { area_id: id }
         });
 
-        return res.json(reactions);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch reactions');
+        return res.status(200).json(reactions);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch reactions');
+    }
+};
+
+export const getAreaReactionById = async (req: GetReactionRequest, res: Response) => {
+    try {
+        const user_id = req.user?.user_id;
+
+        if (!user_id) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        const { id, reaction_id } = req.params;
+        const area = await findAreaByIdAndUserId(id, user_id);
+
+        if (!area) {
+            return res.status(404).json({ error: 'Area not found' });
+        }
+
+        const reaction = await findReactionByIdAndAreaId(reaction_id, id);
+
+        if (!reaction) {
+            return res.status(404).json({ error: 'Reaction not found' });
+        }
+
+        return res.status(200).json(reaction);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch reaction');
     }
 };
 
@@ -410,35 +467,11 @@ export const createAreaReaction = async (req: CreateReactionRequest, res: Respon
         });
 
         return res.status(201).json(reaction);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to create reaction');
-    }
-};
-
-export const getAreaReactionById = async (req: GetReactionRequest, res: Response) => {
-    try {
-        const user_id = req.user?.user_id;
-
-        if (!user_id) {
-            return res.status(401).json({ error: 'Unauthorized' });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
         }
-
-        const { id, reaction_id } = req.params;
-        const area = await findAreaByIdAndUserId(id, user_id);
-
-        if (!area) {
-            return res.status(404).json({ error: 'Area not found' });
-        }
-
-        const reaction = await findReactionByIdAndAreaId(reaction_id, id);
-
-        if (!reaction) {
-            return res.status(404).json({ error: 'Reaction not found' });
-        }
-
-        return res.json(reaction);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch reaction');
+        return handlingError(res, 'Failed to create reaction');
     }
 };
 
@@ -470,9 +503,12 @@ export const updateAreaReactionById = async (req: UpdateReactionRequest, res: Re
         }
 
         await reaction.update({ reaction_code, payload });
-        return res.json(reaction);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to update reaction');
+        return res.status(200).json(reaction);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to update reaction');
     }
 };
 
@@ -498,8 +534,11 @@ export const deleteAreaReactionById = async (req: DeleteReactionRequest, res: Re
         }
 
         await reaction.destroy();
-        return res.json({ message: 'Reaction deleted successfully' });
-    } catch (err) {
-        return handlingError(res, err, 'Failed to delete reaction');
+        return res.status(200).json({ message: 'Reaction deleted successfully' });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to delete reaction');
     }
 };

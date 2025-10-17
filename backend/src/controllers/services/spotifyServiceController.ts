@@ -2,9 +2,9 @@ import { Request, Response } from 'express';
 import querystring from 'querystring';
 import dotenv from 'dotenv';
 import axios from 'axios';
-import { authenticateToken } from '../../middlewares/authMiddleware.js';
-import { IService } from '../../types/services.js';
-import User from '../../models/user.js';
+import { authenticateToken } from '@/middlewares/authMiddleware.js';
+import { IService } from '@/types/services.js';
+import User from '@/models/user.js';
 
 dotenv.config();
 

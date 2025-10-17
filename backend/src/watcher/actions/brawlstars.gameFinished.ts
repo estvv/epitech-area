@@ -1,6 +1,8 @@
 import axios from 'axios';
-import type { ActionPayload } from '@/interfaces/actions.js';
-import { BrawlStarsPayload, BrawlStarsResult, BrawlStarsObject } from '@/interfaces/services/supercell/brawlstars.js';
+
+// Types
+import { ActionPayload } from '@/types/action/action.js';
+import { BrawlStarsPayload, BrawlStarsResult, BrawlStarsObject } from '@/types/services/supercell/brawlstars.js';
 
 const seenCache = new Map<number, string>();
 

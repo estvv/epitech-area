@@ -1,6 +1,8 @@
 import axios from 'axios';
-import type { ActionPayload } from '@/interfaces/actions.js';
-import { ChessPayload, ChessResult, ChessObject } from '@/interfaces/services/chess.js';
+
+// Types
+import { ActionPayload } from '@/types/action/action.js';
+import { ChessPayload, ChessResult, ChessObject } from '@/types/services/chess.js';
 
 const seenCache = new Map<number, number>();
 

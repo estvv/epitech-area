@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import app from './app.js';
 import setupSwagger from './swagger.js';
+
+// Models
 import models from './models/index.js';
 
 const filename = fileURLToPath(import.meta.url);

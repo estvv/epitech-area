@@ -1,9 +1,15 @@
 import axios from 'axios';
-import type { ReactionPayload } from '@/interfaces/reactions.js';
+
+// Types
+import { ReactionPayload } from '@/types/reaction/reaction.js';
+import { GmailSendMailPayload, GmailSendMailResult } from '@/types/services/google/mail.js';
+
+// Models
 import Key from '@/models/key.js';
 import User from '@/models/user.js';
+
+// Utils
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
-import { GmailSendMailPayload, GmailSendMailResult } from '@/interfaces/services/google/mail.js';
 
 async function getGoogleKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);
@@ -63,8 +69,12 @@ export async function gmailSendMail(payload: ReactionPayload<GmailSendMailPayloa
         );
 
         return { to, subject, body };
-    } catch (err: any) {
-        console.error('Failed to send Gmail message:', err.response?.data || err.message);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            console.error('Failed to send Gmail message:', err.message);
+        } else {
+            console.error('Failed to send Gmail message', err);
+        }
         return null;
     }
 }

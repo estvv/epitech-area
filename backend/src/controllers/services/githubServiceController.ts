@@ -1,9 +1,9 @@
 import passport from 'passport';
 import { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { IService } from '@/interfaces/services.js';
-import { getUserIdFromExpiredToken } from '../../middlewares/authMiddleware.js';
-import User from '../../models/user.js';
+import { IService } from '@/types/services.js';
+import { getUserIdFromExpiredToken } from '@/middlewares/authMiddleware.js';
+import User from '@/models/user.js';
 
 interface AuthenticatedUser {
     id: string;

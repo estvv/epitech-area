@@ -1,13 +1,7 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
-interface KeyAttributes {
-    id: number;
-    user_id: number;
-    service_code: string;
-    api_key: string;
-    refresh_key: string;
-    expires_at: Date;
-}
+// Types
+import { KeyAttributes } from '@/types/key.js';
 
 export default class Key extends Model<KeyAttributes, Optional<KeyAttributes, 'id'>> implements KeyAttributes {
     declare id: number;

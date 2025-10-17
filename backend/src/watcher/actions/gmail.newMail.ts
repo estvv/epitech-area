@@ -1,9 +1,15 @@
 import axios from 'axios';
-import type { ActionPayload } from '@/interfaces/actions.js';
+
+// Types
+import { ActionPayload } from '@/types/action/action.js';
+import { GmailNewMailPayload, GmailNewMailResult, GmailMessage, GmailObject } from '@/types/services/google/mail.js';
+
+// Models
 import User from '@/models/user.js';
 import Key from '@/models/key.js';
+
+// Utils
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
-import { GmailNewMailPayload, GmailNewMailResult, GmailMessage, GmailObject } from '@/interfaces/services/google/mail.js';
 
 const globalSeen = new Set<string>();
 const seenCache = new Map<string, string>();
@@ -93,6 +99,7 @@ export async function gmailGet(accessToken: string, id: string): Promise<GmailMe
         return null;
     }
 }
+
 export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>): Promise<GmailNewMailResult | null> {
     const key = await getGoogleKey(payload.user_id);
 
