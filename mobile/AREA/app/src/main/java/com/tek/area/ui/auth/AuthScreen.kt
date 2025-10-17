@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
@@ -240,6 +241,13 @@ fun AuthScreen(
                                 imeAction = if (isLogin) ImeAction.Done else ImeAction.Next,
                                 keyboardType = KeyboardType.Password
                             ),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    if (isLogin) {
+                                        viewModel.login(email, password)
+                                    }
+                                }
+                            ),
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -260,6 +268,13 @@ fun AuthScreen(
                                 keyboardOptions = KeyboardOptions(
                                     imeAction = ImeAction.Done,
                                     keyboardType = KeyboardType.Password
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = {
+                                        if (!isLogin) {
+                                            viewModel.register(name, email, password)
+                                        }
+                                    }
                                 ),
                                 modifier = Modifier.fillMaxWidth(),
                                 isError = !arePasswordMatching,
