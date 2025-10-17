@@ -8,7 +8,7 @@ import { cronAction } from '@/watcher/actions/cron.js';
 import { chesscomGameFinished } from '@/watcher/actions/chess.gameFinished.js';
 import { brawlstarsGameFinished } from '@/watcher/actions/brawlstars.gameFinished.js';
 import { clashroyaleGameFinished } from '@/watcher/actions/clashroyale.gameFinished.js';
-import { googleCalendarUpcomingEvent } from '@/watcher/actions/google.calendar.upcomingEvent.js'
+import { googleCalendarUpcomingEvent } from '@/watcher/actions/google.calendar.upcomingEvent.js';
 
 export type ActionFunc<P, O> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 

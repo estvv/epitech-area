@@ -27,7 +27,9 @@ async function getGoogleKey(userId: number): Promise<Key | null> {
     return await user.getKey('google');
 }
 
-export async function googleCalendarUpcomingEvent(payload: ActionPayload<GoogleCalendarUpcomingEventPayload>): Promise<GoogleCalendarUpcomingEventResult | null> {
+export async function googleCalendarUpcomingEvent(
+    payload: ActionPayload<GoogleCalendarUpcomingEventPayload>
+): Promise<GoogleCalendarUpcomingEventResult | null> {
     const key = await getGoogleKey(payload.user_id);
 
     if (!key) {
@@ -42,20 +44,17 @@ export async function googleCalendarUpcomingEvent(payload: ActionPayload<GoogleC
     const tenMinutesLater = new Date(now.getTime() + 10 * 60 * 1000);
 
     try {
-        const response = await axios.get(
-            'https://www.googleapis.com/calendar/v3/calendars/primary/events',
-            {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                },
-                params: {
-                    timeMin: now.toISOString(),
-                    timeMax: tenMinutesLater.toISOString(),
-                    singleEvents: true,
-                    orderBy: 'startTime',
-                },
+        const response = await axios.get('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
+            params: {
+                timeMin: now.toISOString(),
+                timeMax: tenMinutesLater.toISOString(),
+                singleEvents: true,
+                orderBy: 'startTime'
             }
-        );
+        });
 
         const events: Array<GoogleCalendarEventObject> = response.data.items || [];
 
@@ -90,7 +89,7 @@ export async function googleCalendarUpcomingEvent(payload: ActionPayload<GoogleC
             description: matchingEvent.description || 'No description',
             start: matchingEvent.start.dateTime.toString(), //.toLocaleString("fr-FR", options), // TODO améliorer la façon de print les dates jpense)
             end: matchingEvent.end.dateTime.toString(), //.toLocaleString("fr-FR", options),
-            location: matchingEvent.location || 'No location',
+            location: matchingEvent.location || 'No location'
         };
     } catch (err: unknown) {
         if (err instanceof Error) {

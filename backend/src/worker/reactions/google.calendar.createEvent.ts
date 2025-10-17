@@ -21,7 +21,9 @@ async function getGoogleKey(userId: number): Promise<Key | null> {
     return await user.getKey('google');
 }
 
-export async function googleCalendarAddEvent(payload: ReactionPayload<GoogleCalendarCreateEventPayload>): Promise<GoogleCalendarCreateEventResult | null> {
+export async function googleCalendarAddEvent(
+    payload: ReactionPayload<GoogleCalendarCreateEventPayload>
+): Promise<GoogleCalendarCreateEventResult | null> {
     const key = await getGoogleKey(payload.user_id);
 
     if (!key) {

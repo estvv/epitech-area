@@ -5,12 +5,12 @@ export interface GoogleCalendarCreateEventPayload {
     start: string;
     end: string;
     location?: string;
-};
+}
 
 export interface GoogleCalendarCreateEventResult {
     id: string;
     htmlLink: string;
-};
+}
 
 export interface GoogleCalendarEventObject {
     id: string;
@@ -23,12 +23,12 @@ export interface GoogleCalendarEventObject {
     end: {
         dateTime: Date;
     };
-};
+}
 
 export interface GoogleCalendarUpcomingEventPayload {
     summary_contains?: string;
     location?: string;
-};
+}
 
 export interface GoogleCalendarUpcomingEventResult {
     summary?: string;
@@ -36,4 +36,4 @@ export interface GoogleCalendarUpcomingEventResult {
     start: string;
     end: string;
     location?: string;
-};
+}
