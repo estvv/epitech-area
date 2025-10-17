@@ -27,7 +27,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -219,74 +218,28 @@ fun ProfileScreenContent(
                                 )
                             }
                         }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                        OutlinedTextField(
+                            value = newUserName,
+                            onValueChange = { newUserName = it },
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            Column {
-                                Text(
-                                    text = "User Name",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                OutlinedTextField(
-                                    value = newUserName,
-                                    onValueChange = { newUserName = it },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedContainerColor = Color.Transparent,
-                                        focusedContainerColor = Color.Transparent,
-                                        disabledContainerColor = Color.Transparent,
-                                        unfocusedBorderColor = Color.Transparent,
-                                        disabledBorderColor = Color.Transparent,
-                                        focusedBorderColor = MaterialTheme.colorScheme.primary
-                                    ),
-                                )
-                            }
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                            label = { Text(text = "User Name") }
+                        )
+                        OutlinedTextField(
+                            value = newUserEmail,
+                            onValueChange = {
+                                newUserEmail = it
+                            },
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            Column {
-                                Text(
-                                    text = "Email",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                OutlinedTextField(
-                                    value = newUserEmail,
-                                    onValueChange = {
-                                        newUserEmail = it
-                                    },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedContainerColor = Color.Transparent,
-                                        focusedContainerColor = Color.Transparent,
-                                        disabledContainerColor = Color.Transparent,
-                                        unfocusedBorderColor = Color.Transparent,
-                                        disabledBorderColor = Color.Transparent,
-                                        focusedBorderColor = MaterialTheme.colorScheme.primary
-                                    )
-                                )
+                            label = { Text(text = "User Email") }
+                        )
+                        Button(
+                            onClick = {
+                                userName = newUserName
+                                userEmail = newUserEmail
+                                onProfileUpdate(userName, userEmail)
                             }
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            Button(
-                                onClick = {
-                                    userName = newUserName
-                                    userEmail = newUserEmail
-                                    onProfileUpdate(userName, userEmail)
-                                }
-                            ) {
-                                Text(text = "Save Changes")
-                            }
+                            Text(text = "Save Changes")
                         }
                     }
                 }
