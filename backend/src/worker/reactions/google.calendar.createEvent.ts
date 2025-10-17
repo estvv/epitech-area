@@ -1,9 +1,9 @@
 import axios from 'axios';
-import type { ReactionPayload } from '@/types/reactions.js';
+import type { ReactionPayload } from '@/interfaces/reactions.js';
 import Key from '@/models/key.js';
 import User from '@/models/user.js';
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
-import { GoogleCalendarEventPayload, GoogleCalendarEventResult } from '@/types/services/google/calendar.js';
+import { GoogleCalendarEventPayload, GoogleCalendarEventResult } from '@/interfaces/services/google/calendar.js';
 
 async function getGoogleKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);

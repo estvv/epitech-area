@@ -1,6 +1,6 @@
 import { gmailNewMail } from './actions/gmail.newMail.js';
 import { openweatherRainAtLocation } from './actions/openweather.rainAtLocation.js';
-import { ActionPayload, ActionResult } from '../types/actions.js';
+import { ActionPayload, ActionResult } from '../types/action.js';
 import { cronAction } from './actions/cron.js';
 import { chesscomGameFinished } from './actions/chess.gameFinished.js';
 import { brawlstarsGameFinished } from './actions/brawlstars.gameFinished.js';

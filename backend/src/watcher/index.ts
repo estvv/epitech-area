@@ -1,6 +1,6 @@
 import { actionHandlers } from './handler.js';
 import { initDb, initRedis } from '../app/connexion.js';
-import { ActionPayload } from '../types/actions.js';
+import { ActionPayload } from '../types/action.js';
 import { getActionSchema, findActiveAreas, findActionsByArea, validatePayload, applyDefaults } from '../utils/schemas.js';
 import { pushEvent } from './queue.js';
 

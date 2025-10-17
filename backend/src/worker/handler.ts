@@ -1,4 +1,4 @@
-import type { ReactionPayload, ReactionResult } from '../types/reactions.js';
+import type { ReactionPayload, ReactionResult } from '../types/reaction.js';
 import { discordSendMessage } from './reactions/discord.sendMessage.js';
 import { gmailSendMail } from './reactions/gmail.sendMail.js';
 import { googleCalendarAddEvent } from './reactions/google.calendar.createEvent.js';

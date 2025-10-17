@@ -9,5 +9,5 @@ export interface GoogleCalendarEventPayload {
 
 export interface GoogleCalendarEventResult {
     id: string;
-    htmlLink: any;
+    htmlLink: string;
 }

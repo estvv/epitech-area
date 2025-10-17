@@ -1,9 +1,9 @@
 import axios from 'axios';
 import refreshSpotifyAccessToken from '@/utils/spotifyRefresh.js';
-import type { ReactionPayload } from '@/types/reactions.js';
+import type { ReactionPayload } from '@/interfaces/reactions.js';
 import Key from '@/models/key.js';
 import User from '@/models/user.js';
-import { SpotifyPlaySongPayload, SpotifyPlaySongResult } from '@/types/services/spotify.js';
+import { SpotifyPlaySongPayload, SpotifyPlaySongResult } from '@/interfaces/services/spotify.js';
 
 async function getSpotifyKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);

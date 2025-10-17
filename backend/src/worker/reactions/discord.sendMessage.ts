@@ -1,6 +1,6 @@
 import axios from 'axios';
-import { ReactionPayload } from '@/types/reactions.js';
-import { DiscordSendMessagePayload, DiscordSendMessageResult } from '@/types/services/discord.js';
+import { ReactionPayload } from '@/interfaces/reactions.js';
+import { DiscordSendMessagePayload, DiscordSendMessageResult } from '@/interfaces/services/discord.js';
 
 export async function discordSendMessage(payload: ReactionPayload<DiscordSendMessagePayload>): Promise<DiscordSendMessageResult | null> {
     try {
