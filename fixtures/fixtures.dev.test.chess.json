@@ -26,7 +26,7 @@
           "filter": "any"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "username": { "type": "string" },
           "rating": { "type": "number" },
@@ -62,7 +62,7 @@
           "content": "You got mail!"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "content": { "type": "string" }
         },

@@ -1,27 +1,26 @@
 import Handlebars from 'handlebars';
+import { JsonValue, JsonObject } from '@/types/json.js';
 
-type JsonObject = Record<string, any>;
-
-const getValueFromPath = (obj: JsonObject, path: string): any => {
+const getValueFromPath = (obj: JsonObject, path: string): JsonValue | undefined => {
     const parts = String(path)
         .replace(/\[(\d+)\]/g, '.$1')
         .split('.');
-    let current: any = obj;
+    let current: unknown = obj;
 
     // eslint-disable-next-line no-restricted-syntax
     for (const part of parts) {
-        if (current && typeof current === 'object' && part in current) {
-            current = current[part];
+        if (current && typeof current === 'object' && part in (current as Record<string, unknown>)) {
+            current = (current as Record<string, unknown>)[part];
         } else {
             return undefined;
         }
     }
-    return current;
+    return current as JsonValue;
 };
 
 Handlebars.registerHelper('get', function lambda(this: unknown, path: string, options: Handlebars.HelperOptions) {
-    const root = options?.data?.root ?? {};
-    const value = getValueFromPath(this as Record<string, any>, path);
+    const root = (options?.data?.root as JsonObject) ?? {};
+    const value = getValueFromPath(this as JsonObject, path);
 
     if (value !== undefined) {
         return value;
@@ -50,7 +49,7 @@ const normalize = (template: string): string => {
     return normalizedString;
 };
 
-export const replacePlaceholders = (result: any, payload: JsonObject): any => {
+export const replacePlaceholders = (result: JsonValue, payload: JsonObject): JsonValue => {
     if (typeof result !== 'string') {
         if (Array.isArray(result)) {
             return result.map(v => replacePlaceholders(v, payload));

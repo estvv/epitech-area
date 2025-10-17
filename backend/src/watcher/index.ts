@@ -1,8 +1,11 @@
-import { actionHandlers } from './handler.js';
-import { initDb, initRedis } from '../app/connexion.js';
-import { ActionPayload } from '../types/actions.js';
-import { getActionSchema, findActiveAreas, findActionsByArea, validatePayload, applyDefaults } from '../utils/schemas.js';
-import { pushEvent } from './queue.js';
+import { getHandler, actionHandlers } from '@/watcher/handler.js';
+import { initDb, initRedis } from '@/app/connexion.js';
+
+// Types
+import { ActionPayload } from '@/types/action/action.js';
+
+// Utils
+import { getActionSchema, findActiveAreas, findActionsByArea, validatePayload, applyDefaults } from '@/utils/schemas.js';
 
 const POLL_MS = 5000;
 
@@ -29,15 +32,27 @@ export async function startWatcher() {
             // eslint-disable-next-line no-restricted-syntax
             for (const act of actions) {
                 const action_code = act.get('action_code') as string;
-                const payload = act.get('payload') as any;
+                const payload = act.get('payload') as unknown;
 
-                const handler = actionHandlers[action_code];
+                if (!(action_code in actionHandlers)) {
+                    console.error(`Unknown action_code: ${action_code}`);
+                    continue;
+                }
+
+                const handler = getHandler(action_code as keyof typeof actionHandlers);
 
                 if (!handler) {
+                    console.error(`Can't find an Handler for ${action_code}`);
                     continue;
                 }
 
                 const schema = await getActionSchema(action_code);
+
+                if (!schema) {
+                    console.error(`Can't find a payload for ${action_code}`);
+                    continue;
+                }
+
                 const { ok, errors } = validatePayload(schema, payload);
 
                 if (!ok) {
@@ -45,14 +60,13 @@ export async function startWatcher() {
                     continue;
                 }
 
-                const fullPayload = applyDefaults(schema, payload);
-
-                const actionPayload: ActionPayload = { area_id, action_code, user_id, payload: fullPayload };
+                const payload_updated = applyDefaults(schema, payload);
+                const actionPayload: ActionPayload<any> = { area_id, action_code, user_id, payload: payload_updated };
 
                 const evt = await handler(actionPayload);
 
                 if (evt) {
-                    await pushEvent(redis, evt);
+                    await redis.lPush('event_queue', JSON.stringify(evt));
                     console.log('Watcher: pushed', action_code, 'for area', area_id, 'With payload', payload);
                 }
             }

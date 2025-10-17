@@ -1,5 +1,9 @@
 import express from 'express';
-import { authenticateToken } from '../middlewares/authMiddleware.js';
+
+// Middlewares
+import { authenticateToken } from '@/middlewares/authMiddleware.js';
+
+// Controllers
 import {
     getAreas,
     createArea,
@@ -18,7 +22,7 @@ import {
     getAreaReactionById,
     updateAreaReactionById,
     deleteAreaReactionById
-} from '../controllers/areaController.js';
+} from '@/controllers/areaController.js';
 
 const router = express.Router();
 
@@ -34,17 +38,15 @@ router.post('/:id/disable', authenticateToken, disableAreaById);
 
 // Actions
 router.get('/:id/actions', authenticateToken, getAreaActionsById);
-router.post('/:id/actions', authenticateToken, createAreaAction);
-
 router.get('/:id/actions/:action_id', authenticateToken, getAreaActionById);
+router.post('/:id/actions', authenticateToken, createAreaAction);
 router.put('/:id/actions/:action_id', authenticateToken, updateAreaActionById);
 router.delete('/:id/actions/:action_id', authenticateToken, deleteAreaActionById);
 
 // Reactions
 router.get('/:id/reactions', authenticateToken, getAreaReactionsById);
-router.post('/:id/reactions', authenticateToken, createAreaReaction);
-
 router.get('/:id/reactions/:reaction_id', authenticateToken, getAreaReactionById);
+router.post('/:id/reactions', authenticateToken, createAreaReaction);
 router.put('/:id/reactions/:reaction_id', authenticateToken, updateAreaReactionById);
 router.delete('/:id/reactions/:reaction_id', authenticateToken, deleteAreaReactionById);
 

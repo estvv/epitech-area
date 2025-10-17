@@ -1,4 +1,6 @@
 import dotenv from 'dotenv';
+
+// Models
 import models from './models/index.js';
 
 dotenv.config();

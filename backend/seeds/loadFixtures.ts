@@ -45,8 +45,8 @@ type JsonAny = Record<string, unknown>;
 
 type Fixtures = {
     service: Array<{ code: string; name: string }>;
-    action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
-    reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
+    action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
+    reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
     user: Array<{ id: number; name: string; email: string; role: string; password: string; google_id: string }>;
     area: Array<{ id: number; user_id: number; name: string; is_enabled: boolean; description: string }>;
     action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
@@ -84,8 +84,8 @@ async function loadActionCatalog(rows: NonNullable<Fixtures['action_catalog']>) 
             service_code: r.service_code,
             description: r.description,
             payload_schema: r.payload_schema,
-            output_schema: r.output_schema
-        } as any);
+            result_schema: r.result_schema
+        });
     }
     console.log('Action Catalog loaded.');
 }
@@ -97,8 +97,8 @@ async function loadReactionCatalog(rows: NonNullable<Fixtures['action_catalog']>
             service_code: r.service_code,
             description: r.description,
             payload_schema: r.payload_schema,
-            output_schema: r.output_schema
-        } as any);
+            result_schema: r.result_schema
+        });
     }
     console.log('Reaction Catalog loaded.');
 }
@@ -129,7 +129,7 @@ async function loadAreas(rows: NonNullable<Fixtures['area']>) {
             name: a.name,
             description: a.description,
             is_enabled: a.is_enabled
-        } as any);
+        });
     }
     console.log('Areas loaded.');
 }
@@ -160,7 +160,7 @@ async function loadReactions(rows: NonNullable<Fixtures['reaction']>) {
     console.log('Reactions loaded.');
 }
 
-const loaders: Record<string, (rows: any[]) => Promise<void>> = {
+const loaders: { [K in keyof Fixtures]: (rows: Fixtures[K]) => Promise<void> } = {
     service: loadServices,
     action_catalog: loadActionCatalog,
     reaction_catalog: loadReactionCatalog,
@@ -177,15 +177,11 @@ async function main() {
 
     console.log('Fixtures loading...');
 
-    for (const section of ['service', 'action_catalog', 'reaction_catalog', 'user', 'area', 'action', 'reaction', 'key']) {
+    for (const section of ['service', 'action_catalog', 'reaction_catalog', 'user', 'area', 'action', 'reaction', 'key'] as (keyof Fixtures)[]) {
         const rows = data[section];
 
-        if (rows && Array.isArray(rows) && rows.length) {
-            const fn = loaders[section as string];
-
-            if (fn) {
-                await fn(rows as any[]);
-            }
+        if (rows && rows.length > 0) {
+            await (loaders[section] as (rows: NonNullable<Fixtures[keyof Fixtures]>) => Promise<void>)(rows);
         }
     }
 

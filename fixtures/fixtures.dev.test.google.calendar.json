@@ -32,7 +32,7 @@
           "from": "email@gmail.com"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "from": { "type": "string" },
           "subject": { "type": "string" },
@@ -68,7 +68,7 @@
           "end": "2025-10-03T11:00:00Z"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "id": { "type": "string" },
           "htmlLink": { "type": "string" }

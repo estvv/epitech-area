@@ -3,13 +3,13 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-export const getHealth = (_req: Request, res: Response) => res.json({ status: 'ok' });
+export const getHealth = (_: Request, res: Response) => res.json({ status: 'ok' });
 
-export const getReady = (_req: Request, res: Response) => res.json({ ready: true });
+export const getReady = (_: Request, res: Response) => res.json({ ready: true });
 
-export const getTime = (_req: Request, res: Response) => res.json({ time: new Date().toISOString() });
+export const getTime = (_: Request, res: Response) => res.json({ time: new Date().toISOString() });
 
-export const getVersion = (_req: Request, res: Response) => {
+export const getVersion = (_: Request, res: Response) => {
     const version = process.env.APP_VERSION;
 
     return res.json({ version });

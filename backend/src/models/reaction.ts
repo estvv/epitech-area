@@ -1,11 +1,7 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
-interface ReactionAttributes {
-    id: number;
-    area_id: number;
-    reaction_code: string;
-    payload: object;
-}
+// Types
+import { ReactionAttributes } from '@/types/reaction/reaction.js';
 
 export default class Reaction extends Model<ReactionAttributes, Optional<ReactionAttributes, 'id'>> implements ReactionAttributes {
     declare id: number;

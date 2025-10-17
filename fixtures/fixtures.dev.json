@@ -58,7 +58,7 @@
           "minute": 1
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "executed_at": { "type": "number" }
         },
@@ -86,7 +86,7 @@
           "from": "email@gmail.com"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "from": { "type": "string" },
           "subject": { "type": "string" },
@@ -118,7 +118,7 @@
           "timestamp": "2025-10-05T18:00:00Z"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "city": { "type": "string" },
           "precipitation": { "type": "boolean" }
@@ -147,7 +147,7 @@
           "filter": "any"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "username": { "type": "string" },
           "rating": { "type": "number" },
@@ -179,7 +179,7 @@
           "tag": "LRL9CUPP"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "name": { "type": "string" },
           "mode": { "type": "string" },
@@ -227,7 +227,7 @@
           "body": "random body"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "to": { "type": "string" },
           "subject": { "type": "string" },
@@ -261,7 +261,7 @@
           "end": "2025-10-03T11:00:00Z"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "id": { "type": "string" },
           "htmlLink": { "type": "string" }
@@ -291,7 +291,7 @@
           "notes": "Don't forget to attach slides"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "title": { "type": "string" },
           "due_date": { "type": "string", "format": "date" },
@@ -321,7 +321,7 @@
           "content": "You got mail!"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "content": { "type": "string" }
         },
@@ -348,7 +348,7 @@
           "track": "Blinding Lights"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "artist": { "type": "string" },
           "track": { "type": "string" },

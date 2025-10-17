@@ -28,7 +28,7 @@
           "from": "email@gmail.com"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "from": { "type": "string" },
           "subject": { "type": "string" },
@@ -60,7 +60,7 @@
           "content": "You got mail!"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "content": { "type": "string" }
         },

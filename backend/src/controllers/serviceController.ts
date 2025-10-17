@@ -1,24 +1,37 @@
-import { NextFunction } from 'express';
-import { IService } from '../types/services.js';
-import Service from '../models/service.js';
-import AvailableActions from '../models/actionCatalog.js';
-import AvailableReactions from '../models/reactionCatalog.js';
-import GithubService from './services/githubServiceController.js';
-import SpotifyService from './services/spotifyServiceController.js';
-import GoogleService from './services/googleServiceController.js';
+import { Response, NextFunction } from 'express';
 
+// Types
+import { IService, ServiceRequest } from '@/types/services.js';
+import { ActionCatalogAttributes } from '@/types/action/actionCatalog.js';
+import { ReactionCatalogAttributes } from '@/types/reaction/reactionCatalog.js';
+
+// Models
+import Service from '@/models/service.js';
+import AvailableActions from '@/models/actionCatalog.js';
+import AvailableReactions from '@/models/reactionCatalog.js';
+
+// Controllers
+import GithubService from '@/controllers/services/githubServiceController.js';
+import SpotifyService from '@/controllers/services/spotifyServiceController.js';
+import GoogleService from '@/controllers/services/googleServiceController.js';
+
+// Utils
+import handlingError from '@/utils/handlingErrors.js';
+
+// Variables
 const services: Record<string, IService> = {
     spotify: new SpotifyService(),
     google: new GoogleService(),
     github: new GithubService()
 };
 
+// Utils
 function getService(serviceName: string): IService | null {
     return services[serviceName.toLowerCase()] || null;
 }
 
-// export async function connectService(req: Request, res: Response) {
-export const serviceLogin = async (req: any, res: any, next: NextFunction) => {
+// Services
+export const serviceLogin = async (req: ServiceRequest, res: Response, next: NextFunction) => {
     const { code } = req.params;
     const service = getService(code);
 
@@ -27,12 +40,15 @@ export const serviceLogin = async (req: any, res: any, next: NextFunction) => {
     }
     try {
         await service.login(req, res, next);
-    } catch (err: any) {
-        res.status(500).json({ error: err.message });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, `Login failed ${code}`);
     }
 };
 
-export const serviceCallback = async (req: any, res: any) => {
+export const serviceCallback = async (req: ServiceRequest, res: Response) => {
     const { code } = req.params;
     const service = getService(code);
 
@@ -41,12 +57,15 @@ export const serviceCallback = async (req: any, res: any) => {
     }
     try {
         await service.callback(req, res);
-    } catch (err: any) {
-        res.status(500).json({ error: err.message });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, `Callback failed ${code}`);
     }
 };
 
-export const serviceRefreshToken = async (req: any, res: any) => {
+export const serviceRefreshToken = async (req: ServiceRequest, res: Response) => {
     const { code } = req.params;
     const service = getService(code);
 
@@ -55,12 +74,15 @@ export const serviceRefreshToken = async (req: any, res: any) => {
     }
     try {
         await service.refreshToken(req, res);
-    } catch (err: any) {
-        res.status(500).json({ error: err.message });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, `Refresh failed ${code}`);
     }
 };
 
-export const serviceLogout = async (req: any, res: any) => {
+export const serviceLogout = async (req: ServiceRequest, res: Response) => {
     const { code } = req.params;
     const service = getService(code);
 
@@ -69,41 +91,48 @@ export const serviceLogout = async (req: any, res: any) => {
     }
     try {
         await service.logout(req, res);
-    } catch (err: any) {
-        res.status(500).json({ error: err.message });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, `Logout failed ${code}`);
     }
 };
 
-export const getServices = async (req: any, res: any) => {
+export const getServices = async (_: ServiceRequest, res: Response) => {
     try {
         const serv = await Service.findAll();
 
-        res.status(200).json(serv);
-    } catch (error) {
-        res.status(500).json({ message: 'Error fetching services' });
-        console.error('Error fetching services:', error);
+        return res.status(200).json(serv);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Error fetching services.');
     }
 };
 
-export const getServiceDetailById = async (req: any, res: any) => {
-    try {
-        const { code } = req.params;
+export const getServiceDetailById = async (req: ServiceRequest, res: Response) => {
+    const { code } = req.params;
 
+    try {
         const service = await Service.findOne({
             where: { code }
         });
 
-        res.status(200).json(service);
-    } catch (error) {
-        res.status(500).json({ message: 'Error fetching service' });
-        console.error('Error fetching service:', error);
+        return res.status(200).json(service);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, `Error fetching service ${code}`);
     }
 };
 
-export const getServiceActionsById = async (req: any, res: any) => {
-    try {
-        const { code } = req.params;
+export const getServiceActionsById = async (req: ServiceRequest, res: Response) => {
+    const { code } = req.params;
 
+    try {
         const service = await Service.findOne({
             where: { code }
         });
@@ -116,7 +145,7 @@ export const getServiceActionsById = async (req: any, res: any) => {
             where: { service_code: code }
         });
 
-        const transformedActions = actions.map((action: any, index: number) => {
+        const transformedActions = actions.map((action: ActionCatalogAttributes, index: number) => {
             const namePart = action.code.split('.').pop() || action.code;
             const name = namePart
                 .replace(/([A-Z])/g, ' $1')
@@ -136,21 +165,23 @@ export const getServiceActionsById = async (req: any, res: any) => {
                 },
                 icon: '⚡',
                 payload_schema: action.payload_schema,
-                output_schema: action.output_schema
+                result_schema: action.result_schema
             };
         });
 
-        res.status(200).json(transformedActions);
-    } catch (error) {
-        res.status(500).json({ message: 'Error fetching actions service' });
-        console.error('Error fetching actions service:', error);
+        return res.status(200).json(transformedActions);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, `Error fetching actions of service ${code}`);
     }
 };
 
-export const getServiceReactionsById = async (req: any, res: any) => {
-    try {
-        const { code } = req.params;
+export const getServiceReactionsById = async (req: ServiceRequest, res: Response) => {
+    const { code } = req.params;
 
+    try {
         const service = await Service.findOne({
             where: { code }
         });
@@ -163,9 +194,7 @@ export const getServiceReactionsById = async (req: any, res: any) => {
             where: { service_code: code }
         });
 
-        // Transform reactions to match frontend expectations
-        const transformedReactions = reactions.map((reaction: any, index: number) => {
-            // Extract name from code (e.g., "gmail.sendMail" -> "Send Mail")
+        const transformedReactions = reactions.map((reaction: ReactionCatalogAttributes, index: number) => {
             const namePart = reaction.code.split('.').pop() || reaction.code;
             const name = namePart
                 .replace(/([A-Z])/g, ' $1')
@@ -173,7 +202,7 @@ export const getServiceReactionsById = async (req: any, res: any) => {
                 .trim();
 
             return {
-                id: index + 1, // Generate a temporary ID
+                id: index + 1,
                 code: reaction.code,
                 name: reaction.description || name,
                 description: reaction.description,
@@ -185,13 +214,15 @@ export const getServiceReactionsById = async (req: any, res: any) => {
                 },
                 icon: '⚡',
                 payload_schema: reaction.payload_schema,
-                output_schema: reaction.output_schema
+                result_schema: reaction.result_schema
             };
         });
 
-        res.status(200).json(transformedReactions);
-    } catch (error) {
-        res.status(500).json({ message: 'Error fetching reactions service' });
-        console.error('Error fetching reactions service:', error);
+        return res.status(200).json(transformedReactions);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, `Error fetching reactions of service ${code}`);
     }
 };

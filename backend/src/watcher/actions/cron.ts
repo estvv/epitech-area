@@ -1,4 +1,5 @@
-import { ActionPayload } from '@/types/actions.js';
+// Types
+import { ActionPayload } from '@/types/action/action.js';
 import { CronPayload, CronResult } from '@/types/services/cron.js';
 
 const lastExecution = new Map<number, number>();

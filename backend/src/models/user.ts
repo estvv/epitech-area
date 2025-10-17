@@ -1,19 +1,11 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
-import Key from './key.js';
-import Service from './service.js';
 
-interface UserAttributes {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-    password?: string | null;
-    google_id?: string | null;
-    github_id?: string | null;
-    isEmailConfirmed?: boolean;
-    emailConfirmationToken?: string | null;
-    emailConfirmationTokenExpiry?: Date | null;
-}
+// Types
+import { UserAttributes } from '@/types/user.js';
+
+// Models
+import Key from '@/models/key.js';
+import Service from '@/models/service.js';
 
 export default class User extends Model<UserAttributes, Optional<UserAttributes, 'id'>> implements UserAttributes {
     declare id: number;

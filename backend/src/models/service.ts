@@ -1,9 +1,7 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
-interface ServiceAttributes {
-    code: string;
-    name: string;
-}
+// Types
+import { ServiceAttributes } from '@/types/services.js';
 
 export default class Service extends Model<ServiceAttributes, Optional<ServiceAttributes, 'code'>> implements ServiceAttributes {
     declare code: string;

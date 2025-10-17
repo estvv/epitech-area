@@ -28,7 +28,7 @@
           "from": "email@gmail.com"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "from": { "type": "string" },
           "subject": { "type": "string" },
@@ -62,7 +62,7 @@
           "body": "random body"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "to": { "type": "string" },
           "subject": { "type": "string" },

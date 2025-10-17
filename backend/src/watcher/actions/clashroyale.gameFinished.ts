@@ -1,5 +1,7 @@
 import axios from 'axios';
-import type { ActionPayload } from '@/types/actions.js';
+
+// Types
+import { ActionPayload } from '@/types/action/action.js';
 import { ClashRoyalePayload, ClashRoyaleResult, ClashRoyaleObject, ClashRoyalePlayer } from '@/types/services/supercell/clashroyale.js';
 
 const seenCache = new Map<number, string>();

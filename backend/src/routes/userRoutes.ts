@@ -1,5 +1,9 @@
 import express from 'express';
+
+// Middlewares
 import { authenticateToken, authenticateAdminToken } from '../middlewares/authMiddleware.js';
+
+// Controllers
 import {
     getUserProfile,
     updateUserProfile,

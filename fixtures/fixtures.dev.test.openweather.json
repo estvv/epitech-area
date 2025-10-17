@@ -36,7 +36,7 @@
           "timestamp": "2025-10-05T18:00:00Z"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "city": { "type": "string" },
           "precipitation": { "type": "boolean" }
@@ -69,7 +69,7 @@
           "body": "random body"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "to": { "type": "string" },
           "subject": { "type": "string" },
