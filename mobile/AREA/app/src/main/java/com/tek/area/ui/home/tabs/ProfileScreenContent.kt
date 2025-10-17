@@ -1,6 +1,8 @@
 package com.tek.area.ui.home.tabs
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,26 +10,113 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tek.area.R
+import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.theme.AREATheme
 
 @Composable
-fun ProfileScreenContent(
-    onLogout: () -> Unit
+fun SectionCard(
+    title: String = "",
+    icon: ImageVector,
+    content: @Composable () -> Unit = {}
 ) {
+    ElevatedCard(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        modifier = Modifier.padding(bottom = 4.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp, start = 16.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+            )
+            Spacer(
+                modifier = Modifier.width(8.dp)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+fun CircleInitialAvatar(
+    initials: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 50.dp,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(Color.LightGray)
+    ) {
+        Text(
+            text = initials,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSecondary
+        )
+    }
+}
+
+@Composable
+fun ProfileScreenContent(
+    onLogout: () -> Unit,
+    onProfileUpdate: (String, String) -> Unit
+) {
+    var userName by remember { mutableStateOf("John Doe") }
+    var userEmail by remember { mutableStateOf("john.doe@example.com") }
+    val initials = userName.trim().splitToSequence(" ", limit = 2)
+        .map { it.first() }
+        .joinToString("").uppercase()
+    var newUserName by remember { mutableStateOf(userName) }
+    var newUserEmail by remember { mutableStateOf(userEmail) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -35,7 +124,106 @@ fun ProfileScreenContent(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Spacer(modifier = Modifier.weight(1f))
+        SectionCard(
+            title = "Profile Information",
+            icon = Icons.Outlined.Person,
+            content = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Column {
+                            CircleInitialAvatar(initials)
+                        }
+                        Column {
+                            Text(
+                                text = userName,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = userEmail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Gray
+                            )
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Column {
+                            Text(
+                                text = "User Name",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            OutlinedTextField(
+                                value = newUserName,
+                                onValueChange = { newUserName = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedContainerColor = Color.Transparent,
+                                    disabledContainerColor = Color.Transparent,
+                                    unfocusedBorderColor = Color.Transparent,
+                                    disabledBorderColor = Color.Transparent,
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary
+                                ),
+                            )
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Column {
+                            Text(
+                                text = "Email",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            OutlinedTextField(
+                                value = newUserEmail,
+                                onValueChange = {
+                                    newUserEmail = it
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedContainerColor = Color.Transparent,
+                                    disabledContainerColor = Color.Transparent,
+                                    unfocusedBorderColor = Color.Transparent,
+                                    disabledBorderColor = Color.Transparent,
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary
+                                )
+                            )
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                userName = newUserName
+                                userEmail = newUserEmail
+                                onProfileUpdate(userName, userEmail)
+                            }
+                        ) {
+                            Text(text = "Save Changes")
+                        }
+                    }
+                }
+            }
+        )
 
         // Logout Button
         Surface(
@@ -74,6 +262,9 @@ fun ProfileScreenContent(
 @Composable
 fun ProfileScreenContentPreview() {
     AREATheme {
-        ProfileScreenContent(onLogout = { /* Do nothing for preview */ })
+        ProfileScreenContent(
+            onLogout = { /* Do nothing for preview */ },
+            onProfileUpdate = { _, _ -> }
+        )
     }
 }

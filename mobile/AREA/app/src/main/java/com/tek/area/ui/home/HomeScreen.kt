@@ -220,7 +220,8 @@ fun HomeScreen(
                         onLogout = {
                             homeViewModel.logout()
                             onLogout()
-                        }
+                        },
+                        onProfileUpdate = { _, _ -> } // TODO: Handle profile update
                     )
                 }
             }
