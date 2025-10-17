@@ -130,7 +130,7 @@ fun ServiceCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -143,7 +143,7 @@ fun ServiceCard(
             )
             Button(
                 onClick = { /* Do nothing for preview */ },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (service.isConnected) {
                         MaterialTheme.colorScheme.surface
