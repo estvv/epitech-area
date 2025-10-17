@@ -1,11 +1,11 @@
 export type SteamGamePayload = {
-    gameId: string | null;
+    gameId: number | null;
     gameName: string | null;
 }
 
 export type SteamGameResult = {
-    gameId: string | null;
+    gameId: number | null;
     gameName: string | null;
-    salePercentage: string;
+    salePercentage: number;
     price: string;
 }
