@@ -8,6 +8,7 @@ import { cronAction } from '@/watcher/actions/cron.js';
 import { chesscomGameFinished } from '@/watcher/actions/chess.gameFinished.js';
 import { brawlstarsGameFinished } from '@/watcher/actions/brawlstars.gameFinished.js';
 import { clashroyaleGameFinished } from '@/watcher/actions/clashroyale.gameFinished.js';
+import { googleCalendarUpcomingEvent } from '@/watcher/actions/google.calendar.upcomingEvent.js'
 
 export type ActionFunc<P, O> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 
@@ -32,7 +33,8 @@ export const actionHandlers = {
     'chess.gameFinished': createHandler(chesscomGameFinished),
     cron: createHandler(cronAction),
     'brawl-stars.gameFinished': createHandler(brawlstarsGameFinished),
-    'clash-royale.gameFinished': createHandler(clashroyaleGameFinished)
+    'clash-royale.gameFinished': createHandler(clashroyaleGameFinished),
+    'google.calendar.upcomingEvent': createHandler(googleCalendarUpcomingEvent)
 };
 
 export type ActionHandlers = typeof actionHandlers;

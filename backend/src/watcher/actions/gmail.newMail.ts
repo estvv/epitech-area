@@ -111,8 +111,6 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
     const query = buildQuery(payload.payload);
     const ids = await gmailListIds(accessToken, query);
 
-    console.log(ids);
-
     if (!ids.length) {
         return null;
     }

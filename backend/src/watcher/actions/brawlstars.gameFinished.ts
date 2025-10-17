@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Types
-import { ActionPayload } from '@/types/action/action.js';
+import { ActionPayload       } from '@/types/action/action.js';
 import { BrawlStarsPayload, BrawlStarsResult, BrawlStarsObject } from '@/types/services/supercell/brawlstars.js';
 
 const seenCache = new Map<number, string>();
@@ -75,6 +75,7 @@ export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPa
         };
 
         console.log(`New Brawl Stars match detected for ${tag}:`, resultBattle);
+
         return resultBattle;
     } catch (err) {
         console.error('Failed to fetch Brawl Stars battlelog:', err);

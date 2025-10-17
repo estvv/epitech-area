@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Types
 import { ReactionPayload } from '@/types/reaction/reaction.js';
-import { GoogleCalendarEventPayload, GoogleCalendarEventResult } from '@/types/services/google/calendar.js';
+import { GoogleCalendarCreateEventPayload, GoogleCalendarCreateEventResult } from '@/types/services/google/calendar.js';
 
 // Models
 import Key from '@/models/key.js';
@@ -21,7 +21,7 @@ async function getGoogleKey(userId: number): Promise<Key | null> {
     return await user.getKey('google');
 }
 
-export async function googleCalendarAddEvent(payload: ReactionPayload<GoogleCalendarEventPayload>): Promise<GoogleCalendarEventResult | null> {
+export async function googleCalendarAddEvent(payload: ReactionPayload<GoogleCalendarCreateEventPayload>): Promise<GoogleCalendarCreateEventResult | null> {
     const key = await getGoogleKey(payload.user_id);
 
     if (!key) {
@@ -40,7 +40,7 @@ export async function googleCalendarAddEvent(payload: ReactionPayload<GoogleCale
     const { data: userInfo } = await axios.get('https://www.googleapis.com/oauth2/v2/userinfo', {
         headers: { Authorization: `Bearer ${accessToken}` }
     });
-    console.log('→ Creating event for Google account:', userInfo.email);
+    console.log('Creating event for Google account:', userInfo.email);
 
     const event = {
         summary,
