@@ -28,7 +28,12 @@
       },
       {
         "name": "Google Calendar",
-        "actions": [],
+        "actions": [
+          {
+            "name": "Upcoming Event",
+            "description": "Trigger the action if an event is upcoming."
+          }
+        ],
         "reactions": [
           {
             "name": "Create Event",
@@ -88,6 +93,16 @@
       },
       {
         "name": "Brawl Stars",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
+          }
+        ],
+        "reactions": []
+      },
+      {
+        "name": "Clash Royale",
         "actions": [
           {
             "name": "Game finished",

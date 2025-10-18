@@ -75,6 +75,7 @@ export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPa
         };
 
         console.log(`New Brawl Stars match detected for ${tag}:`, resultBattle);
+
         return resultBattle;
     } catch (err) {
         console.error('Failed to fetch Brawl Stars battlelog:', err);
