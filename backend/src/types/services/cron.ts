@@ -1,10 +1,10 @@
 // Cron
-export interface CronPayload {
+export type CronPayload = {
     minute: number;
     hour?: number;
     day?: number;
 };
 
-export interface CronResult {
+export type CronResult = {
     executed_at: number;
 };

@@ -1,5 +1,5 @@
 // Notify
-export interface NotifyObject {
+export type NotifyObject = {
     data: {
         id: string;
         time: number;
@@ -12,13 +12,13 @@ export interface NotifyObject {
     };
 };
 
-export interface NotifyPayload {
+export type NotifyPayload = {
     topic: string;
     title: string;
     message: string;
     priority: number;
 };
 
-export interface NotifyResult {
+export type NotifyResult = {
     message: string;
 };
