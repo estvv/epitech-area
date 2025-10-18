@@ -9,7 +9,7 @@ export interface NotifyObject {
         title: string;
         message: string;
         priority: 5;
-    }
+    };
 }
 
 export interface NotifyPayload {
