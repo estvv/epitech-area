@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Types
 import { ReactionPayload } from '@/types/reaction/reaction.js';
-import { NotifyPayload, NotifyResult } from '@/types/services/notify.js';
+import { NotifyPayload, NotifyResult, NotifyObject } from '@/types/services/notify.js';
 
 // Models
 import User from '@/models/user.js';
@@ -33,10 +33,10 @@ export async function sendNotification(payload: ReactionPayload<NotifyPayload>):
     }
 
     try {
-        const response = await axios.post(url, message, { headers });
+        const response: NotifyObject = await axios.post(url, message, { headers });
 
         return {
-            message: response.data
+            message: response.data.message
         };
     } catch (err: unknown) {
         if (err instanceof Error) {
