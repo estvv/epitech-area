@@ -110,6 +110,16 @@
           }
         ],
         "reactions": []
+      },
+      {
+        "name": "Notify",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Send Notification",
+            "description": "Send a notification to a topic."
+          }
+        ]
       }
     ]
   }
