@@ -40,7 +40,7 @@ export async function googleCalendarAddEvent(payload: ReactionPayload<GoogleCale
     const { data: userInfo } = await axios.get('https://www.googleapis.com/oauth2/v2/userinfo', {
         headers: { Authorization: `Bearer ${accessToken}` }
     });
-    console.log('→ Creating event for Google account:', userInfo.email);
+    console.log('Creating event for Google account:', userInfo.email);
 
     const event = {
         summary,
