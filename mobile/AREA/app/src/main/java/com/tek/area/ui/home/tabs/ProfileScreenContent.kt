@@ -1,6 +1,7 @@
 package com.tek.area.ui.home.tabs
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Email
@@ -43,6 +45,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -195,10 +199,17 @@ fun ProfileScreenContent(
         ProfileService("GitHub", Icons.Default.Notifications, true)
     )
 
+    val focusManager = LocalFocusManager.current
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(16.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = {
+                    focusManager.clearFocus()
+                })
+            },
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
@@ -234,25 +245,43 @@ fun ProfileScreenContent(
                         OutlinedTextField(
                             value = currentUserName,
                             onValueChange = { currentUserName = it },
+                            singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text(text = stringResource(R.string.profile_label_user_name)) }
+                            label = { Text(text = stringResource(R.string.profile_label_user_name)) },
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                }
+                            ),
                         )
                         OutlinedTextField(
                             value = currentUserEmail,
                             onValueChange = {
                                 currentUserEmail = it
                             },
+                            singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text(text = stringResource(R.string.profile_label_user_email)) }
+                            label = { Text(text = stringResource(R.string.profile_label_user_email)) },
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                }
+                            ),
                         )
                         OutlinedTextField(
                             value = newPassword,
                             onValueChange = {
                                 newPassword = it
                             },
+                            singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text(text = stringResource(R.string.profile_label_user_new_password)) },
                             visualTransformation = PasswordVisualTransformation(),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                }
+                            ),
                         )
                         Button(
                             onClick = {

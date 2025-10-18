@@ -101,6 +101,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             authPreferences.setUserEmail(email)
             authPreferences.setUserPassword(password)
+            // TODO: Update user info trough API
             _userInfo.value = UserInfo(name, email)
         }
     }
