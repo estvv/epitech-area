@@ -5,44 +5,35 @@
       "name": "Google"
     },
     {
-      "code": "gmail",
-      "name": "Gmail"
-    },
-    {
       "code": "googleCalendar",
       "name": "Google Calendar"
     }
   ],
   "action_catalog": [
     {
-      "code": "gmail.newMail",
-      "service_code": "gmail",
+      "code": "google.calendar.upcomingEvent",
+      "service_code": "googleCalendar",
       "auth": "oauth2",
-      "description": "Receiving mail",
+      "description": "Trigger if an event is upcoming",
       "payload_schema": {
         "properties": {
-          "from": { "type": "string" },
-          "subject_contains": { "type": "string" },
-          "body_contains": { "type": "string" },
-          "mark_as_read": { "type": "boolean", "default": true }
+          "summary_contains": { "type": "string" },
+          "location": { "type": "string" }
         },
         "required": [],
         "example": {
-          "mark_as_read": true,
-          "from": "email@gmail.com"
         }
       },
       "result_schema": {
         "properties": {
-          "from": { "type": "string" },
-          "subject": { "type": "string" },
-          "body": { "type": "string" }
+          "summary": { "type": "string" },
+          "description": { "type": "string" },
+          "start": { "type": "string" },
+          "end": { "type": "string" },
+          "location": { "type": "string" }
         },
-        "required": ["from", "subject", "body"],
+        "required": ["summary", "start", "end"],
         "example": {
-          "from": "email@gmail.com",
-          "subject": "Subject example",
-          "body": "Body example"
         }
       }
     }
@@ -98,7 +89,7 @@
     {
       "id": 1,
       "area_id": 1,
-      "action_code": "gmail.newMail",
+      "action_code": "google.calendar.upcomingEvent",
       "payload": {}
     }
   ],

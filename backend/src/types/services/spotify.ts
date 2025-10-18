@@ -1,12 +1,12 @@
 // Spotify
-export interface SpotifyPlaySongPayload {
+export type SpotifyPlaySongPayload = {
     artist: string;
     track: string;
-}
+};
 
-export interface SpotifyPlaySongResult {
+export type SpotifyPlaySongResult = {
     artist: string;
     track: string;
     track_uri: string;
     web_link: string;
-}
+};
