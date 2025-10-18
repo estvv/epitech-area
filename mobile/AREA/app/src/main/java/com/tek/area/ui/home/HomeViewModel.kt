@@ -97,9 +97,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun updateProfile(name: String, email: String) {
+    fun updateProfile(name: String, email: String, password: String) {
         viewModelScope.launch {
             authPreferences.setUserEmail(email)
+            authPreferences.setUserPassword(password)
             _userInfo.value = UserInfo(name, email)
         }
     }

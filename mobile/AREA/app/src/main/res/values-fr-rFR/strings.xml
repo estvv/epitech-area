@@ -86,6 +86,7 @@
     <string name="profile_section_information">Informations du profil</string>
     <string name="profile_label_user_name">Nom d\'utilisateur</string>
     <string name="profile_label_user_email">Adresse e-mail</string>
+    <string name="profile_label_user_new_password">Nouveau mot de passe</string>
     <string name="profile_button_save_changes">Enregistrer les modifications</string>
     <string name="profile_section_connected_services">Services connectés</string>
     <string name="profile_button_disconnect">Déconnecter</string>

@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -174,10 +175,11 @@ fun ProfileScreenContent(
     userName: String,
     userEmail: String,
     onLogout: () -> Unit,
-    onProfileUpdate: (String, String) -> Unit
+    onProfileUpdate: (String, String, String) -> Unit
 ) {
     var currentUserName by rememberSaveable { mutableStateOf(userName) }
     var currentUserEmail by rememberSaveable { mutableStateOf(userEmail) }
+    var newPassword by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(userName, userEmail) {
         currentUserName = userName
@@ -243,9 +245,18 @@ fun ProfileScreenContent(
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text(text = stringResource(R.string.profile_label_user_email)) }
                         )
+                        OutlinedTextField(
+                            value = newPassword,
+                            onValueChange = {
+                                newPassword = it
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(text = stringResource(R.string.profile_label_user_new_password)) },
+                            visualTransformation = PasswordVisualTransformation(),
+                        )
                         Button(
                             onClick = {
-                                onProfileUpdate(currentUserName, currentUserEmail)
+                                onProfileUpdate(currentUserName, currentUserEmail, newPassword)
                             }
                         ) {
                             Text(text = stringResource(R.string.profile_button_save_changes))
@@ -391,7 +402,7 @@ fun ProfileScreenContentPreview() {
             userName = "John Doe",
             userEmail = "john.doe@example.com",
             onLogout = { /* Do nothing for preview */ },
-            onProfileUpdate = { _, _ -> }
+            onProfileUpdate = { _, _, _ -> }
         )
     }
 }

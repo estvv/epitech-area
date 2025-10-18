@@ -88,7 +88,8 @@
     <string name="profile_logout_button">Logout</string>
     <string name="profile_section_information">Profile Information</string>
     <string name="profile_label_user_name">User Name</string>
-    <string name="profile_label_user_email">User Email</string>
+    <string name="profile_label_user_email">Email</string>
+    <string name="profile_label_user_new_password">New Password</string>
     <string name="profile_button_save_changes">Save Changes</string>
     <string name="profile_section_connected_services">Connected Services</string>
     <string name="profile_button_disconnect">Disconnect</string>

@@ -225,8 +225,8 @@ fun HomeScreen(
                                 homeViewModel.logout()
                                 onLogout()
                             },
-                            onProfileUpdate = { name, email ->
-                                homeViewModel.updateProfile(name, email)
+                            onProfileUpdate = { name, email, password ->
+                                homeViewModel.updateProfile(name, email, password)
                             }
                         )
                     }
