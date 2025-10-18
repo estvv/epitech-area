@@ -47,9 +47,9 @@ type Fixtures = {
     service: Array<{ code: string; name: string }>;
     action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
     reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
-    user: Array<{ id: number; name: string; email: string; role: string; password: string; google_id: string }>;
+    user: Array<{ id: number; name: string; email: string; role: string; password: string; google_id: string; github_id: string }>;
     area: Array<{ id: number; user_id: number; name: string; is_enabled: boolean; description: string }>;
-    action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
+    action: Array<{ id: number; webhook_id: number; action_code: string; area_id: number; payload?: JsonAny }>;
     reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
     key: Array<{ id: number; user_id: number; service_code: string; api_key: string; expires_at: Date; refresh_key: string }>;
 };
@@ -116,7 +116,8 @@ async function loadUsers(rows: NonNullable<Fixtures['user']>) {
             email: u.email,
             role: u.role,
             password: hashedPassword,
-            google_id: u.google_id
+            google_id: u.google_id,
+            github_id: u.github_id
         });
     }
     console.log('Users loaded.');
@@ -139,6 +140,7 @@ async function loadActions(rows: NonNullable<Fixtures['action']>) {
         rows.map(a =>
             Action.upsert({
                 area_id: a.area_id,
+                webhook_id: a.webhook_id ?? null,
                 action_code: a.action_code,
                 payload: a.payload ?? {}
             })

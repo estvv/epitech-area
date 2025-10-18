@@ -10,9 +10,9 @@ interface UserAttributes {
     password?: string | null;
     google_id?: string | null;
     github_id?: string | null;
-    isEmailConfirmed?: boolean;
-    emailConfirmationToken?: string | null;
-    emailConfirmationTokenExpiry?: Date | null;
+    is_email_confirmed?: boolean;
+    email_confirmation_token?: string | null;
+    email_confirmation_token_expiry?: Date | null;
 }
 
 export default class User extends Model<UserAttributes, Optional<UserAttributes, 'id'>> implements UserAttributes {
@@ -30,11 +30,11 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
 
     declare github_id?: string | null;
 
-    declare isEmailConfirmed?: boolean;
+    declare is_email_confirmed?: boolean;
 
-    declare emailConfirmationToken?: string | null;
+    declare email_confirmation_token?: string | null;
 
-    declare emailConfirmationTokenExpiry?: Date | null;
+    declare email_confirmation_token_expiry?: Date | null;
 
     static initModel(sequelize: Sequelize) {
         return User.init(
@@ -74,15 +74,15 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
                     allowNull: true,
                     unique: true
                 },
-                isEmailConfirmed: {
+                is_email_confirmed: {
                     type: DataTypes.BOOLEAN,
                     defaultValue: false
                 },
-                emailConfirmationToken: {
+                email_confirmation_token: {
                     type: DataTypes.STRING,
                     allowNull: true
                 },
-                emailConfirmationTokenExpiry: {
+                email_confirmation_token_expiry: {
                     type: DataTypes.DATE,
                     allowNull: true
                 }
