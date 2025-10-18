@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -170,17 +171,22 @@ fun ServiceCard(
 
 @Composable
 fun ProfileScreenContent(
+    userName: String,
+    userEmail: String,
     onLogout: () -> Unit,
     onProfileUpdate: (String, String) -> Unit
 ) {
-    // Fake data
-    var userName by rememberSaveable { mutableStateOf("John Doe") }
-    var userEmail by rememberSaveable { mutableStateOf("john.doe@example.com") }
-    val initials = userName.trim().splitToSequence(" ", limit = 2)
+    var currentUserName by rememberSaveable { mutableStateOf(userName) }
+    var currentUserEmail by rememberSaveable { mutableStateOf(userEmail) }
+
+    LaunchedEffect(userName, userEmail) {
+        currentUserName = userName
+        currentUserEmail = userEmail
+    }
+
+    val initials = currentUserName.trim().splitToSequence(" ", limit = 2)
         .map { it.first() }
         .joinToString("").uppercase()
-    var newUserName by rememberSaveable { mutableStateOf(userName) }
-    var newUserEmail by rememberSaveable { mutableStateOf(userEmail) }
     val services = listOf(
         ProfileService("Gmail", Icons.Default.Email, true),
         ProfileService("Discord", Icons.Default.Notifications, false),
@@ -212,36 +218,34 @@ fun ProfileScreenContent(
                             }
                             Column {
                                 Text(
-                                    text = userName,
+                                    text = currentUserName,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = userEmail,
+                                    text = currentUserEmail,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
                             }
                         }
                         OutlinedTextField(
-                            value = newUserName,
-                            onValueChange = { newUserName = it },
+                            value = currentUserName,
+                            onValueChange = { currentUserName = it },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text(text = stringResource(R.string.profile_label_user_name)) }
                         )
                         OutlinedTextField(
-                            value = newUserEmail,
+                            value = currentUserEmail,
                             onValueChange = {
-                                newUserEmail = it
+                                currentUserEmail = it
                             },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text(text = stringResource(R.string.profile_label_user_email)) }
                         )
                         Button(
                             onClick = {
-                                userName = newUserName
-                                userEmail = newUserEmail
-                                onProfileUpdate(userName, userEmail)
+                                onProfileUpdate(currentUserName, currentUserEmail)
                             }
                         ) {
                             Text(text = stringResource(R.string.profile_button_save_changes))
@@ -384,6 +388,8 @@ fun ProfileScreenContent(
 fun ProfileScreenContentPreview() {
     AREATheme {
         ProfileScreenContent(
+            userName = "John Doe",
+            userEmail = "john.doe@example.com",
             onLogout = { /* Do nothing for preview */ },
             onProfileUpdate = { _, _ -> }
         )

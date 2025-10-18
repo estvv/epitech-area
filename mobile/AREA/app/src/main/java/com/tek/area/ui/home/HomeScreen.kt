@@ -96,6 +96,7 @@ fun HomeScreen(
     }
 
     val areasState by homeViewModel.areasState.collectAsState()
+    val userInfo by homeViewModel.userInfo.collectAsState()
 
     LaunchedEffect(selectedItemIndex) {
         if (selectedItemIndex == 0) {
@@ -216,13 +217,19 @@ fun HomeScreen(
                 2 -> CreateAreaScreen(onNavigateBack = { selectedItemIndex = 0 })
                 3 -> Text(stringResource(R.string.home_screen_activity))
                 4 -> {
-                    ProfileScreenContent(
-                        onLogout = {
-                            homeViewModel.logout()
-                            onLogout()
-                        },
-                        onProfileUpdate = { _, _ -> } // TODO: Handle profile update
-                    )
+                    userInfo?.let {
+                        ProfileScreenContent(
+                            userName = it.name,
+                            userEmail = it.email,
+                            onLogout = {
+                                homeViewModel.logout()
+                                onLogout()
+                            },
+                            onProfileUpdate = { name, email ->
+                                homeViewModel.updateProfile(name, email)
+                            }
+                        )
+                    }
                 }
             }
         }
