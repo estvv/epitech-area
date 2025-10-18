@@ -154,7 +154,9 @@ fun ServiceCard(
                 )
             ) {
                 Text(
-                    text = if (service.isConnected) "Disconnect" else "Connect",
+                    text = if (service.isConnected) stringResource(R.string.profile_button_disconnect) else stringResource(
+                        R.string.profile_button_connect
+                    ),
                     color = if (service.isConnected) {
                         MaterialTheme.colorScheme.onBackground
                     } else {
@@ -194,7 +196,7 @@ fun ProfileScreenContent(
 
         item {
             SectionCard(
-                title = "Profile Information",
+                title = stringResource(R.string.profile_section_information),
                 icon = Icons.Outlined.Person,
                 content = {
                     Column(
@@ -225,7 +227,7 @@ fun ProfileScreenContent(
                             value = newUserName,
                             onValueChange = { newUserName = it },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text(text = "User Name") }
+                            label = { Text(text = stringResource(R.string.profile_label_user_name)) }
                         )
                         OutlinedTextField(
                             value = newUserEmail,
@@ -233,7 +235,7 @@ fun ProfileScreenContent(
                                 newUserEmail = it
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text(text = "User Email") }
+                            label = { Text(text = stringResource(R.string.profile_label_user_email)) }
                         )
                         Button(
                             onClick = {
@@ -242,7 +244,7 @@ fun ProfileScreenContent(
                                 onProfileUpdate(userName, userEmail)
                             }
                         ) {
-                            Text(text = "Save Changes")
+                            Text(text = stringResource(R.string.profile_button_save_changes))
                         }
                     }
                 }
@@ -251,7 +253,7 @@ fun ProfileScreenContent(
 
         item {
             SectionCard(
-                title = "Connected Services",
+                title = stringResource(R.string.profile_section_connected_services),
                 icon = Icons.Outlined.Settings,
                 content = {
                     Column(
@@ -267,7 +269,7 @@ fun ProfileScreenContent(
 
         item {
             SectionCard(
-                title = "Account",
+                title = stringResource(R.string.profile_section_account),
                 icon = Icons.Outlined.Shield,
                 content = {
                     Column(
@@ -294,7 +296,7 @@ fun ProfileScreenContent(
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
                                 Text(
-                                    text = "Private Policy",
+                                    text = stringResource(R.string.profile_link_private_policy),
                                     color = MaterialTheme.colorScheme.onBackground,
                                     style = MaterialTheme.typography.bodyLarge
                                 )
@@ -328,7 +330,7 @@ fun ProfileScreenContent(
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
                                 Text(
-                                    text = "Terms of Service",
+                                    text = stringResource(R.string.profile_link_terms_of_service),
                                     color = MaterialTheme.colorScheme.onBackground,
                                     style = MaterialTheme.typography.bodyLarge
                                 )
