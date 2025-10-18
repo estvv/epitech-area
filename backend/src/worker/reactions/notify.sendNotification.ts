@@ -23,7 +23,6 @@ export async function sendNotification(payload: ReactionPayload<NotifyPayload>):
 
     const url = `https://ntfy.sh/${encodeURIComponent(topic)}`;
 
-    const notifyBody = message || 'Nouvelle notification';
     const headers: Record<string, string> = {};
 
     if (title) {
@@ -34,7 +33,7 @@ export async function sendNotification(payload: ReactionPayload<NotifyPayload>):
     }
 
     try {
-        const response = await axios.post(url, notifyBody, { headers });
+        const response = await axios.post(url, message, { headers });
 
         return {
             message: response.data
