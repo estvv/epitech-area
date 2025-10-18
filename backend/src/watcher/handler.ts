@@ -3,6 +3,7 @@ import { openweatherRainAtLocation } from './actions/openweather.rainAtLocation.
 import { ActionPayload, ActionResult } from '../types/actions.js';
 import { cronAction } from './actions/cron.js';
 import { chesscomGameFinished } from './actions/chess.gameFinished.js';
+import addGitHubWebhook from '../utils/githubUtils/githubWebhookSettup.js';
 
 export type ActionFunc<P = any, O = any> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 
@@ -25,7 +26,8 @@ export const actionHandlers: Record<string, ActionFunc<any, any>> = {
     'gmail.newMail': createHandler(gmailNewMail),
     'openweather.rainAtLocation': createHandler(openweatherRainAtLocation),
     'chess.gameFinished': createHandler(chesscomGameFinished),
-    cron: createHandler(cronAction)
+    cron: createHandler(cronAction),
+    'github.webhookTriggered': createHandler(addGitHubWebhook)
 };
 
 export default actionHandlers;

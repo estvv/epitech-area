@@ -1,5 +1,5 @@
 interface WebhookSummary {
-    message?: string;
+    message: string;
     event: string;
     user: string;
     repo: string;
@@ -17,7 +17,7 @@ function parseGitHubWebhook(event: string, payload: any): WebhookSummary | null 
         case 'push': {
             const user = payload.pusher?.name || payload.sender?.login || 'unknown';
             const branchRef = payload.ref || 'unknown';
-            const branch = branchRef.replace('refs/heads/', 'unknown');
+            const branch = branchRef.replace('refs/heads/', '');
 
             console.log(`[Push Event] User: ${user} pushed to repo: ${repo} on branch: ${branch}`);
 
@@ -62,7 +62,7 @@ function parseGitHubWebhook(event: string, payload: any): WebhookSummary | null 
             console.log(`PR Link: ${pr.html_url}, Source branch: ${branches[0]}, Target branch: ${branches[1]}`);
 
             return {
-                message: `[Pull Request] User: ${user} performed action: ${payload.action} on repo: ${repo}, PR Link: ${pr.html_url}, Source branch: ${branches[0]}, Target branch: ${branches[1]}`,
+                message: `[Pull Request] User: ${user} performed action: ${payload.action} on repo: ${repo}\nPR Link: ${pr.html_url}\nSource branch: ${branches[0]}\nTarget branch: ${branches[1]}`,
                 event,
                 user,
                 repo,
@@ -85,7 +85,7 @@ function parseGitHubWebhook(event: string, payload: any): WebhookSummary | null 
             console.log(`Comment: ${commentBody}`);
 
             return {
-                message: `[PR Review Comment] User: ${user} commented on repo: ${repo}, PR Link: ${pr.html_url}, Source branch: ${branches[0]}, Target branch: ${branches[1]}, Comment: ${commentBody}`,
+                message: `[PR Review Comment] User: ${user} commented on repo: ${repo}\nPR Link: ${pr.html_url}\nSource branch: ${branches[0]}\nTarget branch: ${branches[1]}\nComment: ${commentBody}`,
                 event,
                 user,
                 repo,
@@ -107,7 +107,7 @@ function parseGitHubWebhook(event: string, payload: any): WebhookSummary | null 
             console.log(`PR Link: ${pr.html_url}, Source branch: ${branches[0]}, Target branch: ${branches[1]}`);
 
             return {
-                message: `[PR Review] User: ${user} reviewed PR on repo: ${repo} with state: ${reviewState}, PR Link: ${pr.html_url}, Source branch: ${branches[0]}, Target branch: ${branches[1]}`,
+                message: `[PR Review] User: ${user} reviewed PR on repo: ${repo} with state: ${reviewState}\nPR Link: ${pr.html_url}\nSource branch: ${branches[0]}\nTarget branch: ${branches[1]}`,
                 event,
                 user,
                 repo,

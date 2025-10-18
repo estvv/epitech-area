@@ -4,12 +4,20 @@ import jwt from 'jsonwebtoken';
 import { IService } from '@/types/services.js';
 import { getUserIdFromExpiredToken } from '../../middlewares/authMiddleware.js';
 import User from '../../models/user.js';
-import parseGitHubWebhook from '../../middlewares/services_middlewares/githubWebhookParser.js';
+import parseGitHubWebhook from '../../utils/githubUtils/githubWebhookParser.js';
+import { pushEvent } from '../../watcher/queue.js';
+import { initRedis } from '../../app/connexion.js';
+import { GithubResult } from '../../types/services/github.js';
+import { ActionResult } from '../../types/actions.js';
+import Action from '../../models/action.js';
+import Area from '../../models/area.js';
 
 interface AuthenticatedUser {
     id: string;
     email: string;
 }
+
+const FRONTEND_REDIRECT_URI = process.env.SECURE_FRONTEND_URL!;
 
 export default class GithubService implements IService {
     // eslint-disable-next-line class-methods-use-this
@@ -23,30 +31,38 @@ export default class GithubService implements IService {
 
     // eslint-disable-next-line class-methods-use-this
     async callback(req: Request, res: Response): Promise<void> {
-        passport.authenticate('github', { session: false }, (err: Error | null, user: AuthenticatedUser | false) => {
-            if (err) {
-                console.error('GitHub OAuth error:', err);
-                res.status(401).json({ error: 'GitHub authentication failed.' });
-                return;
+        passport.authenticate(
+            'github',
+            { session: false, failureRedirect: `${FRONTEND_REDIRECT_URI}/auth/login` },
+            (err: Error | null, user: AuthenticatedUser | false) => {
+                if (err) {
+                    console.error('GitHub OAuth error:', err);
+                    res.status(401).json({ error: 'GitHub authentication failed.' });
+                    return;
+                }
+                if (!user) {
+                    res.status(401).json({ error: 'GitHub authentication failed: no user returned.' });
+                    return;
+                }
+
+                const token = jwt.sign(
+                    { user_id: (user as AuthenticatedUser).id, email: (user as AuthenticatedUser).email },
+                    process.env.JWT_SECRET!,
+                    {
+                        expiresIn: '1year'
+                    }
+                );
+
+                res.cookie('authcookie', token, {
+                    maxAge: 4 * 60 * 60 * 1000,
+                    httpOnly: true,
+                    sameSite: 'lax',
+                    secure: process.env.NODE_ENV === 'production'
+                });
+
+                res.redirect(process.env.SECURE_FRONTEND_URL!);
             }
-            if (!user) {
-                res.status(401).json({ error: 'GitHub authentication failed: no user returned.' });
-                return;
-            }
-
-            const token = jwt.sign({ user_id: (user as AuthenticatedUser).id, email: (user as AuthenticatedUser).email }, process.env.JWT_SECRET!, {
-                expiresIn: '1year'
-            });
-
-            res.cookie('authcookie', token, {
-                maxAge: 4 * 60 * 60 * 1000,
-                httpOnly: true,
-                sameSite: 'lax',
-                secure: process.env.NODE_ENV === 'production'
-            });
-
-            res.redirect(process.env.SECURE_FRONTEND_URL!);
-        })(req, res);
+        )(req, res);
     }
 
     // eslint-disable-next-line class-methods-use-this
@@ -90,8 +106,12 @@ export default class GithubService implements IService {
 
     // eslint-disable-next-line class-methods-use-this
     async webhookReceive(req: Request, res: Response): Promise<void> {
-        const event = req.headers['x-github-event'] as string;
-        const { body } = req;
+        const { body, headers } = req;
+        const event = headers['x-github-event'] as string;
+        const hookId = headers['x-github-hook-id'] as string;
+        const hookIdNumber = parseInt(hookId, 10);
+        const action = await Action.findOne({ where: { webhook_id: hookIdNumber } });
+        const area = await Area.findOne({ where: { id: action?.area_id } });
 
         const summary = parseGitHubWebhook(event, body);
 
@@ -99,6 +119,17 @@ export default class GithubService implements IService {
             res.status(400).json({ error: `Unhandled GitHub event: ${event}` });
             return;
         }
-        res.status(200).json({ message: 'Parsed github webhook', data: summary });
+        const redis = await initRedis();
+
+        const result: ActionResult<GithubResult> = {
+            area_id: action?.area_id || 0,
+            action_id: action?.id || 0,
+            action_code: action?.action_code || '',
+            user_id: area?.user_id || 0,
+            result: summary as GithubResult
+        };
+
+        await pushEvent(redis, result);
+        res.status(200).json({ payload: result });
     }
 }

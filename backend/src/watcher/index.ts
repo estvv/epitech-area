@@ -30,6 +30,7 @@ export async function startWatcher() {
             for (const act of actions) {
                 const action_code = act.get('action_code') as string;
                 const payload = act.get('payload') as any;
+                const action_id = act.get('id') as number;
 
                 const handler = actionHandlers[action_code];
 
@@ -47,7 +48,7 @@ export async function startWatcher() {
 
                 const fullPayload = applyDefaults(schema, payload);
 
-                const actionPayload: ActionPayload = { area_id, action_code, user_id, payload: fullPayload };
+                const actionPayload: ActionPayload = { area_id, action_code, user_id, payload: fullPayload, action_id };
 
                 const evt = await handler(actionPayload);
 
