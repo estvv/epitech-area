@@ -120,6 +120,21 @@
             "description": "Send a notification to a topic."
           }
         ]
+      },
+      {
+        "name": "Drive",
+        "actions": [
+          {
+            "name": "File created",
+            "description": "A file is created."
+          },
+          {
+            "name": "File updated",
+            "description": "A file is updated."
+          }
+        ],
+        "reactions": [
+        ]
       }
     ]
   }
