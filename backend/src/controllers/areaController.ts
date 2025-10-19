@@ -329,6 +329,19 @@ export const createAreaAction = async (req: CreateActionRequest, res: Response) 
             return res.status(404).json({ error: 'Area not found' });
         }
 
+        const { validatePayload, getActionSchema } = await import('../utils/schemas.js');
+        const schema = await getActionSchema(action_code);
+
+        if (schema) {
+            const { ok, errors } = validatePayload(schema, payload);
+            if (!ok) {
+                return res.status(400).json({
+                    error: 'Invalid action payload',
+                    details: errors?.map((err: any) => `${err.instancePath || err.schemaPath}: ${err.message}`).join(', ')
+                });
+            }
+        }
+
         const newAction = await Action.create({
             area_id: id,
             action_code,
@@ -518,6 +531,20 @@ export const createAreaReaction = async (req: CreateReactionRequest, res: Respon
 
         if (!area) {
             return res.status(404).json({ error: 'Area not found' });
+        }
+
+        // Validate payload against reaction schema
+        const { validatePayload, getReactionSchema } = await import('../utils/schemas.js');
+        const schema = await getReactionSchema(reaction_code);
+
+        if (schema) {
+            const { ok, errors } = validatePayload(schema, payload);
+            if (!ok) {
+                return res.status(400).json({
+                    error: 'Invalid reaction payload',
+                    details: errors?.map((err: any) => `${err.instancePath || err.schemaPath}: ${err.message}`).join(', ')
+                });
+            }
         }
 
         const reaction = await Reaction.create({
