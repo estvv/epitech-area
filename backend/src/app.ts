@@ -11,6 +11,7 @@ import serviceRoutes from './routes/serviceRoutes.js';
 import actionRoutes from './routes/actionRoutes.js';
 import reactionRoutes from './routes/reactionRoutes.js';
 import areaRoutes from './routes/areaRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { connectRedis } from './client.js';
 import passport from './config/passport.js';
 
@@ -46,6 +47,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/areas', areaRoutes);
 app.use('/api/services', serviceRoutes);
+app.use('/api/admin', adminRoutes);
 
 if (process.env.ENABLE_UNIT_TESTS === 'true') {
     app.use('/trigger/action', actionRoutes);
