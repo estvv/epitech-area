@@ -11,7 +11,10 @@ import systemRoutes from '@/routes/systemRoutes.js';
 import authRoutes from '@/routes/authRoutes.js';
 import userRoutes from '@/routes/userRoutes.js';
 import serviceRoutes from '@/routes/serviceRoutes.js';
+import actionRoutes from '@/routes/actionRoutes.js';
+import reactionRoutes from '@/routes/reactionRoutes.js';
 import areaRoutes from '@/routes/areaRoutes.js';
+import adminRoutes from '@/routes/adminRoutes.js';
 
 // Config
 import passport from '@/config/passport.js';
@@ -48,5 +51,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/areas', areaRoutes);
 app.use('/api/services', serviceRoutes);
+app.use('/api/actions', actionRoutes);
+app.use('/api/reactions', reactionRoutes);
+app.use('/api/admin', adminRoutes);
 
 export default app;
