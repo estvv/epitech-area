@@ -116,14 +116,24 @@ export default function AreaPage() {
     const invalidNodes = currentNodes.filter((node) => {
       const schema = node.data?.payload_schema || {}
       const payload = node.data?.payload || {}
-      const requiredFields = Object.keys(schema).filter((k) => schema[k]?.required)
+      const requiredFields = schema.required || []
       return requiredFields.some(
-        (k) => payload[k] === undefined || payload[k] === null || payload[k] === ''
+        (field: string) => payload[field] === undefined || payload[field] === null || payload[field] === ''
       )
     })
 
     if (invalidNodes.length > 0) {
-      alert(`Some nodes have missing required fields.`)
+      const errorDetails = invalidNodes.map(node => {
+        const schema = node.data?.payload_schema || {}
+        const payload = node.data?.payload || {}
+        const requiredFields = schema.required || []
+        const missingFields = requiredFields.filter(
+          (field: string) => payload[field] === undefined || payload[field] === null || payload[field] === ''
+        )
+        return `${node.data?.name || 'Unnamed node'}: ${missingFields.join(', ')}`
+      }).join('\n')
+
+      alert(`Champs obligatoires manquants :\n${errorDetails}`)
       return
     }
 
@@ -149,9 +159,9 @@ export default function AreaPage() {
     const schema = node.data?.payload_schema || {}
     const payload = node.data?.payload || {}
 
-    const requiredFields = Object.keys(schema).filter((key) => schema[key]?.required)
+    const requiredFields = schema.required || []
     const missing = requiredFields.filter(
-      (key) => payload[key] === undefined || payload[key] === null || payload[key] === ''
+      (field: string) => payload[field] === undefined || payload[field] === null || payload[field] === ''
     )
 
     return missing.length === 0
