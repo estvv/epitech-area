@@ -168,9 +168,19 @@ export default function AreaBuilder({actions, reactions, onNodesChange: onNodesC
             <p className="font-semibold text-gray-900 mb-1">💡 Tutorial</p>
             <p>• Drag and Drop Actions & Reactions</p>
             <p>• Click on them to configure</p>
-            <p>• Connect them</p>
+            <p>• Connect them (Action → Reaction)</p>
             <p>• Use Variables button to insert {`{variables}`}</p>
             <p>• Save it !</p>
+          </div>
+        </Panel>
+
+        <Panel position="top-right" className="bg-white/90 backdrop-blur-sm p-3 rounded-lg shadow-lg">
+          <div className="text-sm text-gray-600">
+            <p className="font-semibold text-gray-900 mb-1">📋 Règles de validation</p>
+            <p>• Au moins 1 action et 1 réaction</p>
+            <p>• Tous les nœuds doivent être connectés</p>
+            <p>• Au moins 1 connexion Action → Réaction</p>
+            <p>• Tous les champs requis remplis</p>
           </div>
         </Panel>
       </ReactFlow>
