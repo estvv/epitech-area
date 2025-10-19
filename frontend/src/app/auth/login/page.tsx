@@ -28,6 +28,10 @@ export default function LoginPage() {
     }
   }
 
+  const handleResendConfirmation = () => {
+    router.push(`/auth/resend-confirmation?email=${encodeURIComponent(email)}`)
+  }
+
   const handleGoogleLogin = () => {
     console.log('Google login initiated')
     const loginUrl = ServiceApi.getServiceLoginUrl('google');
@@ -55,7 +59,21 @@ export default function LoginPage() {
         <CardContent>
           {error && (
             <Alert variant="destructive" className="mb-4">
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription>
+                {error}
+                {error.includes('confirm your email') && (
+                  <div className="mt-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleResendConfirmation}
+                      className="text-xs"
+                    >
+                      Renvoyer le lien de confirmation
+                    </Button>
+                  </div>
+                )}
+              </AlertDescription>
             </Alert>
           )}
           <form onSubmit={handleSubmit} className="space-y-4">

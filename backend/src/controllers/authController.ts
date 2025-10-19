@@ -134,7 +134,27 @@ export const confirmEmail = async (req: Request, res: Response) => {
 
         await user.save();
 
-        res.redirect(`${process.env.SECURE_FRONTEND_URL}/auth/login`);
+        const jwtToken = jwt.sign({ user_id: user.id, email: user.email }, process.env.JWT_SECRET as string, { expiresIn: '1h' });
+
+        res.cookie('authcookie', jwtToken, {
+            maxAge: 4 * 60 * 60 * 1000, // 4 heures
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: process.env.NODE_ENV === 'production'
+        });
+
+        const acceptsJson = req.headers.accept?.includes('application/json');
+
+        if (acceptsJson) {
+            res.status(200).json({
+                message: 'Email confirmed successfully.',
+                user_id: user.id,
+                email: user.email,
+                token: jwtToken
+            });
+        } else {
+            res.redirect(`${process.env.SECURE_FRONTEND_URL}/?email_confirmed=true`);
+        }
     } catch (error) {
         console.error('Internal server error: ', error);
         res.status(500).json({ error: 'Internal server error.' });
