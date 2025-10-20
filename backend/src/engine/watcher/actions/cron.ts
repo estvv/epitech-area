@@ -3,20 +3,20 @@ import { ActionPayload } from '@/types/action/action.js';
 import { CronPayload, CronResult } from '@/types/services/cron.js';
 
 // Hooks
-import { isHookTriggered } from '@/hooker/triggers.js';
+import { isHookTriggered } from '@/engine/hooker/handler.js';
 
-const lastExecution = new Map<number, number>();
+const cache = new Map<number, number>();
 
 export async function cronAction(payload: ActionPayload<CronPayload>): Promise<CronResult | null> {
     const { area_id } = payload;
 
-    if (!isHookTriggered(payload.action_code, payload.payload, lastExecution)) {
+    if (!isHookTriggered(payload.action_code, payload.payload, cache)) {
         return null;
     }
 
     const now: Date = new Date();
 
-    lastExecution.set(area_id, now.getMinutes());
+    cache.set(area_id, now.getMinutes());
 
     const result: CronResult = {
         executed_at: now.getTime()

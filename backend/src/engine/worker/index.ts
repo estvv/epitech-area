@@ -1,4 +1,4 @@
-import { processEvent } from '@/worker/core.js';
+import { processEvent } from '@/engine/worker/core.js';
 import { initDb, initRedis } from '@/app/connexion.js';
 
 export async function runWorker() {

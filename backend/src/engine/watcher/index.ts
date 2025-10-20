@@ -1,4 +1,4 @@
-import { processArea } from '@/watcher/core.js';
+import { processArea } from '@/engine/watcher/core.js';
 import { initDb, initRedis } from '@/app/connexion.js';
 
 // Utils

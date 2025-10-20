@@ -1,4 +1,4 @@
-import { reactionHandlers, getHandler } from '@/worker/handler.js';
+import { reactionHandlers, getHandler } from '@/engine/worker/handler.js';
 
 // Types
 import { JsonValue } from '@/types/json.js';

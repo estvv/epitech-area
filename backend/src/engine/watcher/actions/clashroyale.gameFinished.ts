@@ -4,7 +4,10 @@ import axios from 'axios';
 import { ActionPayload } from '@/types/action/action.js';
 import { ClashRoyalePayload, ClashRoyaleResult, ClashRoyaleObject, ClashRoyalePlayer } from '@/types/services/supercell/clashroyale.js';
 
-const seenCache = new Map<number, string>();
+// Hooks
+import { isHookTriggered } from '@/engine/hooker/handler.js';
+
+const cache = new Map<number, string>();
 
 export async function clashroyaleGameFinished(payload: ActionPayload<ClashRoyalePayload>): Promise<ClashRoyaleResult | null> {
     const { tag } = payload.payload;
@@ -29,33 +32,21 @@ export async function clashroyaleGameFinished(payload: ActionPayload<ClashRoyale
             }
         });
 
-        const battles: Array<ClashRoyaleObject> = res.data ?? [];
-
-        if (battles.length === 0) {
+        if (!isHookTriggered(payload.action_code, payload.payload, cache, res.data ?? [])) {
             return null;
         }
 
+        const battles: Array<ClashRoyaleObject> = res.data;
         const latestBattle: ClashRoyaleObject = battles[0];
-        const lastBattleId = seenCache.get(payload.area_id) || null;
-
-        if (!lastBattleId) {
-            seenCache.set(payload.area_id, latestBattle.battleTime);
-            return null;
-        }
-
-        if (lastBattleId === latestBattle.battleTime) {
-            return null;
-        }
 
         // Add in cache the match
-        seenCache.set(payload.area_id, latestBattle.battleTime);
+        cache.set(payload.area_id, latestBattle.battleTime);
 
         const mode = latestBattle.gameMode.name;
         const arena = latestBattle.arena.name;
         const { team, opponent } = latestBattle;
-        let result: 'win' | 'loss' | 'draw' = 'draw';
 
-        console.log(latestBattle);
+        let result: 'win' | 'loss' | 'draw' = 'draw';
 
         const formattedTeam: Array<ClashRoyalePlayer> = [];
         const formattedOpponent: Array<ClashRoyalePlayer> = [];

@@ -11,8 +11,8 @@ import Key from '@/models/key.js';
 // Utils
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
 
-const globalSeen = new Set<string>();
-const seenCache = new Map<string, string>();
+const globalCache = new Set<string>();
+const cache = new Map<string, string>();
 
 function mailMatchesSchema(mail: GmailNewMailResult, schema: GmailNewMailPayload): boolean {
     if (schema.from && !mail.from.includes(schema.from)) {
@@ -115,21 +115,16 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
         return null;
     }
 
-    if (payload.payload.mark_as_read === undefined) {
-        // eslint-disable-next-line no-param-reassign
-        payload.payload.mark_as_read = false;
-    }
-
     let firstMail: GmailNewMailResult | null = null;
     const cacheKey = `${payload.user_id}:${payload.area_id}`;
 
     // eslint-disable-next-line no-restricted-syntax
     for (const id of ids) {
-        if (globalSeen.has(id)) {
+        if (globalCache.has(id)) {
             continue;
         }
 
-        const lastSeenId = seenCache.get(cacheKey);
+        const lastSeenId = cache.get(cacheKey);
         if (lastSeenId === id) {
             continue;
         }
@@ -149,8 +144,8 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
             continue;
         }
 
-        seenCache.set(cacheKey, id);
-        globalSeen.add(id);
+        cache.set(cacheKey, id);
+        globalCache.add(id);
 
         if (payload.payload.mark_as_read !== false) {
             await modifyMessageReadStatus(accessToken, id);

@@ -1,5 +1,5 @@
 import { Redis } from 'ioredis';
-import { getHandler, actionHandlers } from '@/watcher/handler.js';
+import { getHandler, actionHandlers } from '@/engine/watcher/handler.js';
 
 // Models
 import Area from '@/models/area.js';

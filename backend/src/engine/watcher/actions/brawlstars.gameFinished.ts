@@ -4,7 +4,10 @@ import axios from 'axios';
 import { ActionPayload } from '@/types/action/action.js';
 import { BrawlStarsPayload, BrawlStarsResult, BrawlStarsObject } from '@/types/services/supercell/brawlstars.js';
 
-const seenCache = new Map<number, string>();
+// Hooks
+import { isHookTriggered } from '@/engine/hooker/handler.js';
+
+const cache = new Map<number, string>();
 
 export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPayload>): Promise<BrawlStarsResult | null> {
     const { tag } = payload.payload;
@@ -22,6 +25,7 @@ export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPa
     }
 
     try {
+        console.log('Query');
         const res = await axios.get(`https://api.brawlstars.com/v1/players/%23${encodeURIComponent(tag)}/battlelog`, {
             headers: {
                 Authorization: `Bearer ${token}`,
@@ -29,26 +33,15 @@ export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPa
             }
         });
 
-        const battles: Array<BrawlStarsObject> = res.data.items ?? [];
-
-        if (battles.length === 0) {
+        if (!isHookTriggered(payload.action_code, payload.payload, cache, res.data.items ?? [])) {
             return null;
         }
 
+        const battles: Array<BrawlStarsObject> = res.data.items;
         const latestBattle: BrawlStarsObject = battles[0];
-        const lastBattleId = seenCache.get(payload.area_id) || null;
-
-        if (!lastBattleId) {
-            seenCache.set(payload.area_id, latestBattle.battleTime);
-            return null;
-        }
-
-        if (lastBattleId === latestBattle.battleTime) {
-            return null;
-        }
 
         // Add in cache the match
-        seenCache.set(payload.area_id, latestBattle.battleTime);
+        cache.set(payload.area_id, latestBattle.battleTime);
 
         const { mode, map } = latestBattle.event;
         const { type, result, duration, starPlayer, teams } = latestBattle.battle;
