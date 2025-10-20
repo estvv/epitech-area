@@ -28,12 +28,14 @@ export async function steamGameOnSale(payload: ActionPayload<SteamGamePayload>):
     const gameId = await getGameIdFromName(name);
 
     if (!gameId) {
-        console.error('Can\'t find an ID for the game', name);
+        console.error("Can't find an ID for the game", name);
         return null;
     }
 
     try {
-        const response: SteamObject = await axios.get(`https://store.steampowered.com/api/appdetails?appids=${gameId.toString()}&filters=basic,price_overview`);
+        const response: SteamObject = await axios.get(
+            `https://store.steampowered.com/api/appdetails?appids=${gameId.toString()}&filters=basic,price_overview`
+        );
         const game = response.data[gameId.toString()];
         const result: SteamGameResult = {
             name,

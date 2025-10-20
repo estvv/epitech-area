@@ -14,23 +14,23 @@ export type SteamPriceOverview = {
     final: number;
     discount_percent: number;
     final_formatted: string;
-}
+};
 
 export type SteamGameData = {
     type: string;
     name: string;
     steam_appid: number;
     price_overview?: SteamPriceOverview;
-}
+};
 
 export type SteamObject = {
     success: boolean;
     data: {
         [key: string]: {
             data: SteamGameData;
-        }
-    }
-}
+        };
+    };
+};
 
 export type SteamSearchResponse = {
     data: {
@@ -40,4 +40,4 @@ export type SteamSearchResponse = {
             id: number;
         }>;
     };
-}
+};
