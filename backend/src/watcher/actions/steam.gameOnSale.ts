@@ -1,42 +1,11 @@
 import axios from 'axios';
-import type { ActionPayload } from '../../types/actions.js';
+import { ActionPayload } from '@/types/action/action.js';
+import type { ApiResponse, SteamItemResponse } from '@/types/services/steam.js';
 import { SteamGamePayload, SteamGameResult } from '../../types/services/steam.js';
 
 let seenCacheGameId: number = 0;
 let seenCacheDiscoutPerc: number = 0;
 let nameCache: string = "";
-
-interface PriceOverview {
-  currency: string;
-  initial: number;
-  final: number;
-  discount_percent: number;
-  initial_formatted: string;
-  final_formatted: string;
-}
-
-interface ApiResponse {
-    [key: string]: {
-        success: boolean;
-        data: {
-            name: string;
-            steam_appid: number;
-            is_free: boolean;
-            price_overview: PriceOverview;
-        };
-  };
-}
-
-interface SteamItem {
-    type: string;
-    name: string;
-    id: number;
-}
-
-interface SteamItemResponse {
-  total: number;
-  items: SteamItem[];
-}
 
 async function getGameIdFromNameReq(name: string): Promise<number | null>
 {
