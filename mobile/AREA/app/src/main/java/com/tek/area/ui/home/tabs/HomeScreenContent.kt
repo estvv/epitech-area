@@ -48,7 +48,7 @@ data class HomeStats(
     val activeAreas: Int
 )
 
-data class Service(
+data class HomeService(
     val name: String,
     val icon: ImageVector,
     val isConnected: Boolean
@@ -104,7 +104,7 @@ fun StatCard(
 }
 
 @Composable
-fun ServiceItemCard(service: Service, color: CardColors = CardDefaults.cardColors()) {
+fun ServiceItemCard(service: HomeService, color: CardColors = CardDefaults.cardColors()) {
     Card(
         colors = color
     ) {
@@ -197,9 +197,9 @@ fun HomeScreenContent(
     val stats =
         HomeStats(connectedServices = 2, activeAreas = areasList.filter { it.isEnabled }.size)
     val services = listOf(
-        Service("Gmail", Icons.Default.Email, true),
-        Service("Discord", Icons.Default.Notifications, false),
-        Service("GitHub", Icons.Default.Notifications, true)
+        HomeService("Gmail", Icons.Default.Email, true),
+        HomeService("Discord", Icons.Default.Notifications, false),
+        HomeService("GitHub", Icons.Default.Notifications, true)
     )
 
     LazyColumn(
