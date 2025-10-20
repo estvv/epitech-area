@@ -38,6 +38,10 @@ class AuthPreferences(context: Context) {
         return getUserToken() != null
     }
 
+    fun clear() {
+        prefs.edit { clear() }
+    }
+
     companion object {
         private const val KEY_USER_EMAIL = "user_email"
         private const val KEY_USER_PASSWORD = "user_password"
