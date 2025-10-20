@@ -47,8 +47,8 @@ import com.tek.area.ui.theme.AREATheme
 
 data class BottomNavItem(
     val title: String,
-    val ContentTile: String,
-    val ContentDescription: String,
+    val contentTile: String,
+    val contentDescription: String,
     val icon: ImageVector
 )
 
@@ -114,14 +114,14 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = items[selectedItemIndex].ContentTile,
+                            text = items[selectedItemIndex].contentTile,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(start = 8.dp),
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                         Text(
-                            text = items[selectedItemIndex].ContentDescription,
+                            text = items[selectedItemIndex].contentDescription,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(start = 8.dp),
                             color = MaterialTheme.colorScheme.onPrimary
