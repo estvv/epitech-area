@@ -1,4 +1,4 @@
-package com.tek.area.ui.home
+package com.tek.area.ui.home.tabs
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +48,7 @@ data class HomeStats(
     val activeAreas: Int
 )
 
-data class Service(
+data class HomeService(
     val name: String,
     val icon: ImageVector,
     val isConnected: Boolean
@@ -104,7 +104,7 @@ fun StatCard(
 }
 
 @Composable
-fun ServiceItemCard(service: Service, color: CardColors = CardDefaults.cardColors()) {
+fun ServiceItemCard(service: HomeService, color: CardColors = CardDefaults.cardColors()) {
     Card(
         colors = color
     ) {
@@ -189,7 +189,7 @@ fun AreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
 
 @Composable
 fun HomeScreenContent(
-    onNavigateToAreas: () -> Unit,
+    onNavigateToAreaCreation: () -> Unit,
     areasList: List<Area>,
     onToggleArea: (Area, Boolean) -> Unit
 ) {
@@ -197,9 +197,9 @@ fun HomeScreenContent(
     val stats =
         HomeStats(connectedServices = 2, activeAreas = areasList.filter { it.isEnabled }.size)
     val services = listOf(
-        Service("Gmail", Icons.Default.Email, true),
-        Service("Discord", Icons.Default.Notifications, false),
-        Service("GitHub", Icons.Default.Notifications, true)
+        HomeService("Gmail", Icons.Default.Email, true),
+        HomeService("Discord", Icons.Default.Notifications, false),
+        HomeService("GitHub", Icons.Default.Notifications, true)
     )
 
     LazyColumn(
@@ -258,7 +258,7 @@ fun HomeScreenContent(
                     )
                     Spacer(Modifier.height(16.dp))
                     Button(
-                        onClick = onNavigateToAreas,
+                        onClick = onNavigateToAreaCreation,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -361,7 +361,7 @@ fun HomeScreenContent(
 fun HomeScreenContentPreview() {
     AREATheme {
         HomeScreenContent(
-            onNavigateToAreas = {},
+            onNavigateToAreaCreation = {},
             areasList = listOf(
                 Area(
                     1,

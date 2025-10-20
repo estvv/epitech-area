@@ -20,7 +20,7 @@
 				"timestamp": "3600"
 			}
 		},
-		"output_schema": {
+		"result_schema": {
 			"properties": {
 			},
 			"required": [],

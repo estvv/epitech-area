@@ -1,9 +1,15 @@
 import axios from 'axios';
-import type { ReactionPayload } from '@/types/reactions.js';
+
+// Types
+import { ReactionPayload } from '@/types/reaction/reaction.js';
+import { GoogleCalendarCreateEventPayload, GoogleCalendarCreateEventResult } from '@/types/services/google/calendar.js';
+
+// Models
 import Key from '@/models/key.js';
 import User from '@/models/user.js';
+
+// Utils
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
-import { GoogleCalendarEventPayload, GoogleCalendarEventResult } from '@/types/services/google/calendar.js';
 
 async function getGoogleKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);
@@ -15,7 +21,9 @@ async function getGoogleKey(userId: number): Promise<Key | null> {
     return await user.getKey('google');
 }
 
-export async function googleCalendarAddEvent(payload: ReactionPayload<GoogleCalendarEventPayload>): Promise<GoogleCalendarEventResult | null> {
+export async function googleCalendarAddEvent(
+    payload: ReactionPayload<GoogleCalendarCreateEventPayload>
+): Promise<GoogleCalendarCreateEventResult | null> {
     const key = await getGoogleKey(payload.user_id);
 
     if (!key) {
@@ -34,7 +42,7 @@ export async function googleCalendarAddEvent(payload: ReactionPayload<GoogleCale
     const { data: userInfo } = await axios.get('https://www.googleapis.com/oauth2/v2/userinfo', {
         headers: { Authorization: `Bearer ${accessToken}` }
     });
-    console.log('→ Creating event for Google account:', userInfo.email);
+    console.log('Creating event for Google account:', userInfo.email);
 
     const event = {
         summary,
@@ -62,8 +70,12 @@ export async function googleCalendarAddEvent(payload: ReactionPayload<GoogleCale
             id: response.data.id,
             htmlLink: response.data.htmlLink
         };
-    } catch (err: any) {
-        console.error('Failed to create Google Calendar event:', err.response?.data || err.message);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            console.error('Failed to create Google Calendar event:', err.message);
+        } else {
+            console.error('Failed to create Google Calendar event', err);
+        }
         return null;
     }
 }

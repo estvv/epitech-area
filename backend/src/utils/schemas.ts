@@ -7,7 +7,7 @@ import ReactionCatalog from '../models/reactionCatalog.js';
 
 const ajv = new Ajv({ allErrors: true, strict: false });
 
-export function validatePayload(schema: any, data: any) {
+export function validatePayload(schema: object, data: unknown) {
     if (!schema) {
         return { ok: true };
     }

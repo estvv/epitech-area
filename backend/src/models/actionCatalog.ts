@@ -1,12 +1,7 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
-interface ActionCatalogAttributes {
-    code: string;
-    service_code: string;
-    description: string;
-    payload_schema: object;
-    output_schema: object;
-}
+// Types
+import { ActionCatalogAttributes } from '@/types/action/actionCatalog.js';
 
 export default class ActionCatalog
     extends Model<ActionCatalogAttributes, Optional<ActionCatalogAttributes, 'code'>>
@@ -20,7 +15,7 @@ export default class ActionCatalog
 
     declare payload_schema: object;
 
-    declare output_schema: object;
+    declare result_schema: object;
 
     static initModel(sequelize: Sequelize) {
         return ActionCatalog.init(
@@ -41,7 +36,7 @@ export default class ActionCatalog
                     type: DataTypes.JSONB,
                     allowNull: false
                 },
-                output_schema: {
+                result_schema: {
                     type: DataTypes.JSONB,
                     allowNull: false
                 }

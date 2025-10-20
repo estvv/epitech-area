@@ -1,14 +1,14 @@
 import { Sequelize } from 'sequelize';
-import sequelize from '../config/database.js';
+import sequelize from '@/config/database.js';
 
-import User from './user.js';
-import Service from './service.js';
-import Key from './key.js';
-import Area from './area.js';
-import Action from './action.js';
-import ActionCatalog from './actionCatalog.js';
-import Reaction from './reaction.js';
-import ReactionCatalog from './reactionCatalog.js';
+import User from '@/models/user.js';
+import Service from '@/models/service.js';
+import Key from '@/models/key.js';
+import Area from '@/models/area.js';
+import Action from '@/models/action.js';
+import ActionCatalog from '@/models/actionCatalog.js';
+import Reaction from '@/models/reaction.js';
+import ReactionCatalog from '@/models/reactionCatalog.js';
 
 const models = {
     User: User.initModel(sequelize),

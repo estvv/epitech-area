@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import swaggerUi from 'swagger-ui-express';
-import type { Express } from 'express';
+import { Express } from 'express';
 
 export const setupSwagger = (app: Express) => {
     const swaggerPath = path.join(process.cwd(), './docs/openapi.json');

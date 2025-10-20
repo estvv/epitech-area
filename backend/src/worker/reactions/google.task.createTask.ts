@@ -1,9 +1,15 @@
 import axios from 'axios';
-import type { ReactionPayload } from '@/types/reactions.js';
+
+// Types
+import { ReactionPayload } from '@/types/reaction/reaction.js';
+import { GoogleTaskPayload, GoogleTaskResult } from '@/types/services/google/task.js';
+
+// Models
 import Key from '@/models/key.js';
 import User from '@/models/user.js';
+
+// utils
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
-import { GoogleTaskPayload, GoogleTaskResult } from '@/types/services/google/task.js';
 
 async function getGoogleKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);
@@ -60,8 +66,12 @@ export async function googleTaskAddTask(payload: ReactionPayload<GoogleTaskPaylo
             due_date: task.due || taskBody.due,
             web_link: task.selfLink || task.links?.find((l: any) => l.type === 'view')?.link
         };
-    } catch (err: any) {
-        console.error('Failed to create Google Task:', err.response?.data || err.message);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            console.error('Failed to create Google Task:', err.message);
+        } else {
+            console.error('Failed to create Google Task', err);
+        }
         return null;
     }
 }

@@ -1,9 +1,15 @@
 import axios from 'axios';
-import type { ActionPayload } from '@/types/actions.js';
+
+// Types
+import { ActionPayload } from '@/types/action/action.js';
+import { GmailNewMailPayload, GmailNewMailResult, GmailMessage, GmailObject } from '@/types/services/google/mail.js';
+
+// Models
 import User from '@/models/user.js';
 import Key from '@/models/key.js';
+
+// Utils
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
-import { GmailNewMailPayload, GmailNewMailResult, GmailMessage } from '@/types/services/google/mail.js';
 
 const globalSeen = new Set<string>();
 const seenCache = new Map<string, string>();
@@ -55,22 +61,25 @@ function buildQuery(payload: GmailNewMailPayload): string {
 }
 
 function header(headers: Array<{ name: string; value: string }> | undefined, key: string): string | undefined {
-    const rdm = headers?.find(h => h.name.toLowerCase() === key.toLowerCase());
+    const headerValue = headers?.find(h => h.name.toLowerCase() === key.toLowerCase());
 
-    return rdm?.value;
+    return headerValue?.value;
 }
 
-async function gmailListIds(accessToken: string, q: string): Promise<any> {
+async function gmailListIds(accessToken: string, query: string): Promise<Array<string>> {
     try {
         const params: Record<string, string> = { maxResults: '5' };
-        if (q) params.q = q;
+
+        if (query) {
+            params.q = query;
+        }
 
         const res = await axios.get('https://gmail.googleapis.com/gmail/v1/users/me/messages', {
             headers: { Authorization: `Bearer ${accessToken}` },
             params
         });
 
-        return (res.data.messages ?? []).map((m: any) => m.id);
+        return (res.data.messages ?? []).map((m: GmailObject) => m.id);
     } catch (err) {
         console.error('Failed to list Gmail message IDs:', err);
         return [];
@@ -90,6 +99,7 @@ export async function gmailGet(accessToken: string, id: string): Promise<GmailMe
         return null;
     }
 }
+
 export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>): Promise<GmailNewMailResult | null> {
     const key = await getGoogleKey(payload.user_id);
 
@@ -100,8 +110,8 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
     }
 
     const accessToken = await refreshGoogleAccessToken(payload.user_id);
-    const q = buildQuery(payload.payload);
-    const ids = await gmailListIds(accessToken, q);
+    const query = buildQuery(payload.payload);
+    const ids = await gmailListIds(accessToken, query);
 
     if (!ids.length) {
         return null;

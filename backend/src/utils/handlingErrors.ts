@@ -1,5 +1,7 @@
-function handlingError(res: any, error: any, message: string, status = 500) {
-    console.error(message, error);
+import { Response } from 'express';
+
+export function handlingError(res: Response, message: string, status = 500) {
+    console.error(message);
     return res.status(status).json({ error: message });
 }
 

@@ -1,13 +1,7 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
-interface AreaAttributes {
-    id: number;
-    user_id: number;
-    name: string;
-    description: string;
-    is_enabled: boolean;
-    last_executed?: string;
-}
+// Types
+import { AreaAttributes } from '@/types/area.js';
 
 export default class Area extends Model<AreaAttributes, Optional<AreaAttributes, 'id'>> implements AreaAttributes {
     declare id: number;

@@ -1,6 +1,8 @@
 import axios from 'axios';
-import type { ActionPayload } from '@/types/actions.js';
-import { BrawlStarsPayload, BrawlStarsResult } from '@/types/services/brawlstars.js';
+
+// Types
+import { ActionPayload } from '@/types/action/action.js';
+import { BrawlStarsPayload, BrawlStarsResult, BrawlStarsObject } from '@/types/services/supercell/brawlstars.js';
 
 const seenCache = new Map<number, string>();
 
@@ -12,7 +14,8 @@ export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPa
         return null;
     }
 
-    const token = process.env.BRAWL_STARS_TOKEN;
+    const token = process.env.BRAWL_STARS_TOKEN!;
+
     if (!token) {
         console.error('Missing BRAWL_STARS_TOKEN in environment variables');
         return null;
@@ -26,51 +29,56 @@ export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPa
             }
         });
 
-        const battles = res.data.items ?? [];
-        if (battles.length === 0) return null;
+        const battles: Array<BrawlStarsObject> = res.data.items ?? [];
 
-        const latestBattle = battles[0];
-        const battleId = latestBattle.battleTime;
+        if (battles.length === 0) {
+            return null;
+        }
 
+        const latestBattle: BrawlStarsObject = battles[0];
         const lastBattleId = seenCache.get(payload.area_id) || null;
 
         if (!lastBattleId) {
-            seenCache.set(payload.area_id, battleId);
+            seenCache.set(payload.area_id, latestBattle.battleTime);
             return null;
         }
 
-        if (lastBattleId === battleId) {
+        if (lastBattleId === latestBattle.battleTime) {
             return null;
         }
 
-        seenCache.set(payload.area_id, battleId);
+        // Add in cache the match
+        seenCache.set(payload.area_id, latestBattle.battleTime);
 
-        const { battle, event } = latestBattle;
+        const { mode, map } = latestBattle.event;
+        const { type, result, duration, starPlayer, teams } = latestBattle.battle;
+        const players: Array<{ name: string; brawler: string; trophies: number }> = [];
 
-        const outcome = battle?.result ?? 'unknown';
+        teams.forEach(team => {
+            team.forEach(player => {
+                players.push({
+                    name: player.name,
+                    brawler: player.brawler.name,
+                    trophies: player.brawler.trophies
+                });
+            });
+        });
 
-        const resultObj: BrawlStarsResult = {
-            name: latestBattle.player?.name,
-            mode: battle.mode,
-            map: event.map,
-            type: battle.type,
-            duration: battle.duration,
-            result: outcome,
-            trophy_change: battle.trophyChange ?? 0,
-            star_player: battle.starPlayer ? { name: battle.starPlayer.name } : { name: '' },
-            players: battle.teams
-                ? battle.teams.flat().map((p: any) => ({ name: p.name, brawler: p.brawler.name, trophies: p.brawler.trophies }))
-                : []
+        const resultBattle: BrawlStarsResult = {
+            mode,
+            map,
+            type,
+            duration,
+            result,
+            star_player: starPlayer ? { name: starPlayer.name } : { name: 'unknown' },
+            players
         };
 
-        console.log(`New Brawl Stars match detected for ${tag}:`, resultObj);
-        return resultObj;
+        console.log(`New Brawl Stars match detected for ${tag}:`, resultBattle);
+
+        return resultBattle;
     } catch (err) {
-        if (axios.isAxiosError(err) && err.response) {
-            console.error(`HTTP ${err.response.status}:`, err.response.data);
-        } else {
-            console.error('Failed to fetch Brawl Stars battlelog:', err);
-        }
+        console.error('Failed to fetch Brawl Stars battlelog:', err);
         return null;
     }
 }

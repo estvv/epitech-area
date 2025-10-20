@@ -1,0 +1,56 @@
+package com.tek.area.data.network
+
+import com.tek.area.BuildConfig
+import com.tek.area.data.model.ErrorResponse
+import com.tek.area.data.model.User
+import com.tek.area.data.preferences.AuthPreferences
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.HttpResponse
+import io.ktor.http.isSuccess
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+
+class ProfileApi(private val authPreferences: AuthPreferences) {
+    private val client = HttpClient(OkHttp) {
+        install(ContentNegotiation) {
+            json(Json {
+                prettyPrint = true
+                isLenient = true
+                ignoreUnknownKeys = true
+            })
+        }
+    }
+
+    private val baseUrl = BuildConfig.API_BASE_URL
+
+    private fun getAuthHeader(): String? {
+        val token = authPreferences.getUserToken() ?: return null
+        return "authcookie=$token"
+    }
+
+    suspend fun getUserInfo(): ApiResult<User> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+
+        return try {
+            val response: HttpResponse = client.get("$baseUrl/users/me") {
+                header("Cookie", authHeader)
+            }
+
+            if (response.status.isSuccess()) {
+                val user = response.body<User>()
+                ApiResult.Success(user)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+}

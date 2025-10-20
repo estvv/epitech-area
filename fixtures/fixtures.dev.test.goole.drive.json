@@ -1,58 +1,56 @@
 {
   "service": [
-    {
-      "code": "google",
-      "name": "Google"
-    },
-    {
-      "code": "discord",
-      "name": "Discord"
-    },
-    {
-      "code": "brawlstars",
-      "name": "Brawl Stars"
-    }
+    { "code": "google", "name": "Google" },
+    { "code": "discord", "name": "Discord" },
+    { "code": "googleDrive", "name": "Google Drive" }
   ],
   "action_catalog": [
     {
-      "code": "brawlstars.gameFinished",
-      "service_code": "brawlstars",
-      "auth": "none",
-      "description": "Trigger if a game is finished in brawlstars",
+      "code": "google.drive.newFile",
+      "service_code": "googleDrive",
+      "auth": "oauth2",
+      "description": "File is created",
       "payload_schema": {
         "properties": {
-          "tag": { "type": "string" }
+          "name_contains": { "type": "string" }
         },
-        "required": ["tag"],
+        "required": [],
         "example": {
-          "tag": "LRL9CUPP"
+          "name_contains": "filename"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "name": { "type": "string" },
-          "mode": { "type": "string" },
-          "map": { "type": "string" },
-          "type": { "type": "string" },
-          "duration": { "type": "number" },
-          "result": { "type": "string", "values": ["win", "loss", "draw"] },
-          "trophy_change": { "type": "number" },
-          "star_player": { "type": "json" },
-          "players": { "type": "array" }
+          "createdTime": { "type": "string" },
+          "webViewLink": { "type": "string" }
         },
-        "required": ["tag"],
+        "required": ["name"],
         "example": {
-          "name": "estvbg",
-          "mode": "Brawlball",
-          "map": "X",
-          "type": "X",
-          "duration": 5,
-          "result": "win",
-          "trophy_change": 7,
-          "star_player": {
-            "name": "estvbg"
-          },
-          "players": []
+        }
+      }
+    },
+    {
+      "code": "google.drive.editFile",
+      "service_code": "googleDrive",
+      "auth": "oauth2",
+      "description": "File is edited",
+      "payload_schema": {
+        "properties": {
+          "name_contains": { "type": "string" }
+        },
+        "required": [],
+        "example": {
+          "name_contains": "filename"
+        }
+      },
+      "result_schema": {
+        "properties": {
+          "name": { "type": "string" },
+          "webViewLink": { "type": "string" }
+        },
+        "required": ["name"],
+        "example": {
         }
       }
     }
@@ -74,7 +72,7 @@
           "content": "You got mail!"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "content": { "type": "string" }
         },
@@ -103,9 +101,9 @@
     {
       "id": 1,
       "area_id": 1,
-      "action_code": "brawlstars.gameFinished",
+      "action_code": "google.drive.editFile",
       "payload": {
-        "tag": "LRL9CUPP"
+        "name_contains": "test"
       }
     }
   ],
@@ -116,7 +114,7 @@
       "reaction_code": "discord.sendMessage",
       "payload": {
         "url": "https://discord.com/api/webhooks/1425090261629010033/1K_rgu0AFJjEqJj7n4B40s-pF1dBA8WFtEfQsqQs9sg6vg06E0LmA11Plm-V2e_8lkm1",
-        "content": "Played a game of {mode} on map {map} -> **{result}**.\nType: {type}, Duration: {duration}s\nStar player: **{star_player.name}**\nPlayers:\n- {players[*].name} ({players[*].brawler}, {players[*].trophies} trophies)"
+        "content": "Updated file in google drive {name}"
       }
     }
   ]

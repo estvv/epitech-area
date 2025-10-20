@@ -3,9 +3,9 @@ import axios from 'axios';
 import { NextFunction, Request, Response } from 'express';
 import querystring from 'querystring';
 import jwt from 'jsonwebtoken';
-import { IService } from '../../types/services.js';
-import User from '../../models/user.js';
-import { getUserIdFromExpiredToken } from '../../middlewares/authMiddleware.js';
+import { IService } from '@/types/services.js';
+import User from '@/models/user.js';
+import { getUserIdFromExpiredToken } from '@/middlewares/authMiddleware.js';
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!;
@@ -21,7 +21,8 @@ export default class GoogleService implements IService {
                 'https://www.googleapis.com/auth/calendar',
                 'https://www.googleapis.com/auth/gmail.modify',
                 'https://www.googleapis.com/auth/gmail.send',
-                'https://www.googleapis.com/auth/tasks'
+                'https://www.googleapis.com/auth/tasks',
+                'https://www.googleapis.com/auth/drive'
             ],
             accessType: 'offline',
             prompt: 'consent',

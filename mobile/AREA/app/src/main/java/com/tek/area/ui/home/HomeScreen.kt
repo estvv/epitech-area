@@ -39,6 +39,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
+import com.tek.area.ui.home.tabs.AREAsScreenContent
+import com.tek.area.ui.home.tabs.HomeScreenContent
+import com.tek.area.ui.home.tabs.ProfileScreenContent
+import com.tek.area.ui.home.tabs.create_area.CreateAreaScreen
 import com.tek.area.ui.theme.AREATheme
 
 data class BottomNavItem(
@@ -51,7 +55,8 @@ data class BottomNavItem(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    homeViewModel: HomeViewModel = viewModel()
+    homeViewModel: HomeViewModel = viewModel(),
+    onLogout: () -> Unit = {}
 ) {
     val items = listOf(
         BottomNavItem(
@@ -91,6 +96,7 @@ fun HomeScreen(
     }
 
     val areasState by homeViewModel.areasState.collectAsState()
+    val userInfo by homeViewModel.userInfo.collectAsState()
 
     LaunchedEffect(selectedItemIndex) {
         if (selectedItemIndex == 0) {
@@ -171,7 +177,7 @@ fun HomeScreen(
 
                         is AreasUiState.Success -> {
                             HomeScreenContent(
-                                onNavigateToAreas = {
+                                onNavigateToAreaCreation = {
                                     selectedItemIndex = 2
                                 },
                                 areasList = state.areas,
@@ -187,10 +193,44 @@ fun HomeScreen(
                     }
                 }
 
-                1 -> Text(stringResource(R.string.home_screen_areas))
-                2 -> Text(stringResource(R.string.home_screen_create))
+                1 -> {
+                    when (val state = areasState) {
+                        is AreasUiState.Loading -> {
+                            CircularProgressIndicator()
+                        }
+
+                        is AreasUiState.Success -> {
+                            AREAsScreenContent(
+                                areasList = state.areas,
+                                onToggleArea = { area, isEnabled ->
+                                    homeViewModel.toggleArea(area.id, isEnabled)
+                                }
+                            )
+                        }
+
+                        is AreasUiState.Error -> {
+                            Text(text = state.message)
+                        }
+                    }
+                }
+
+                2 -> CreateAreaScreen(onNavigateBack = { selectedItemIndex = 0 })
                 3 -> Text(stringResource(R.string.home_screen_activity))
-                4 -> Text(stringResource(R.string.home_screen_profile))
+                4 -> {
+                    userInfo?.let {
+                        ProfileScreenContent(
+                            userName = it.name,
+                            userEmail = it.email,
+                            onLogout = {
+                                homeViewModel.logout()
+                                onLogout()
+                            },
+                            onProfileUpdate = { name, email, password ->
+                                homeViewModel.updateProfile(name, email, password)
+                            }
+                        )
+                    }
+                }
             }
         }
     }

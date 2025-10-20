@@ -46,34 +46,34 @@
         }
       }
     },
-    {
+        {
       "code": "steam.gameOnSale",
       "service_code": "steam",
       "auth": "oauth2",
       "description": "Game on sale",
       "payload_schema": {
         "properties": {
-          "gameId": { "type": "string" },
+          "gameId": { "type": "number" },
           "gameName": { "type": "string" }
         },
         "required": [],
         "example": {
-          "gameId": "445",
+          "gameId": 445,
           "gameName": "Team Fortress 2"
         }
       },
       "output_schema": {
         "properties": {
-          "gameId": { "type": "string" },
+          "gameId": { "type": "number" },
           "gameName": { "type": "string" },
-          "salePercentage": { "type": "string" },
+          "salePercentage": { "type": "number" },
           "price": { "type": "string" }
         },
         "required": ["salePercentage", "price"],
         "example": {
-          "gameId": "445",
+          "gameId": 445,
           "gameName": "Team Fortress 2",
-          "salePercentage": "30",
+          "salePercentage": 30,
           "price": "10"
         }
       }
@@ -113,92 +113,49 @@
       }
     }
   ],
-  "user": [
-  ],
+  "user": [],
+  "key": [],
   "area": [
     {
       "id": 1,
       "user_id": 1,
       "name": "Receive/Sending mail without cfg",
       "description": "",
-      "is_enabled": true
+      "is_enabled": false
     },
     {
       "id": 2,
       "user_id": 1,
-      "name": "Receive/Sending mail with body",
-      "description": "",
-      "is_enabled": true
-    },
-    {
-      "id": 3,
-      "user_id": 1,
-      "name": "Receive/Sending mail with subject",
-      "description": "",
-      "is_enabled": true
-    },
-    {
-      "id": 4,
-      "user_id": 1,
-      "name": "Receive/Sending mail with subject and body",
+      "name": "steam game on sale/send mail (gameName)",
       "description": "",
       "is_enabled": true
     }
   ],
   "action": [
     {
-      "id": 4,
-      "area_id": 4,
-      "action_code": "gmail.newMail",
-      "payload": {
-        "from": "areabogoss@gmail.com",
-        "subject_contains": "SubjectContains",
-        "body_contains": "BodyContains",
-        "mark_as_read": true
-      }
-    },
-    {
-      "id": 3,
-      "area_id": 3,
-      "action_code": "gmail.newMail",
-      "payload": {
-        "subject_contains": "SubjectContains"
-      }
-    },
-    {
-      "id": 2,
-      "area_id": 2,
-      "action_code": "gmail.newMail",
-      "payload": {
-        "body_contains": "BodyContains"
-      }
-    },
-    {
       "id": 1,
       "area_id": 1,
       "action_code": "gmail.newMail",
       "payload": {}
+    },
+    {
+      "id": 2,
+      "area_id": 2,
+      "action_code": "steam.gameOnSale",
+      "payload": {
+          "gameName": "Detroit: Become Human"
+      }
     }
   ],
   "reaction": [
     {
-      "id": 4,
-      "area_id": 4,
+      "id": 1,
+      "area_id": 1,
       "reaction_code": "gmail.sendMail",
       "payload": {
         "to": "areabogoss@gmail.com",
-        "subject": "Subject Contains",
-        "body": "Body contains"
-      }
-    },
-    {
-      "id": 3,
-      "area_id": 3,
-      "reaction_code": "gmail.sendMail",
-      "payload": {
-        "to": "areabogoss@gmail.com",
-        "subject": "Subject Contains",
-        "body": "Random"
+        "subject": "Test mail",
+        "body": "Ceci est un test pour l'AREA !\nSigné par un bogoss"
       }
     },
     {
@@ -207,17 +164,7 @@
       "reaction_code": "gmail.sendMail",
       "payload": {
         "to": "areabogoss@gmail.com",
-        "subject": "Random",
-        "body": "Body contains"
-      }
-    },
-    {
-      "id": 1,
-      "area_id": 1,
-      "reaction_code": "gmail.sendMail",
-      "payload": {
-        "to": "areabogoss@gmail.com",
-        "subject": "Test mail !",
+        "subject": "Steam game on sale!! (gameName)",
         "body": "Ceci est un test pour l'AREA !\nSigné par un bogoss"
       }
     }

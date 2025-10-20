@@ -1,9 +1,15 @@
 import axios from 'axios';
-import refreshSpotifyAccessToken from '@/utils/spotifyRefresh.js';
-import type { ReactionPayload } from '@/types/reactions.js';
+
+// Types
+import { ReactionPayload } from '@/types/reaction/reaction.js';
+import { SpotifyPlaySongPayload, SpotifyPlaySongResult } from '@/types/services/spotify.js';
+
+// Models
 import Key from '@/models/key.js';
 import User from '@/models/user.js';
-import { SpotifyPlaySongPayload, SpotifyPlaySongResult } from '@/types/services/spotify.js';
+
+// Utils
+import refreshSpotifyAccessToken from '@/utils/spotifyRefresh.js';
 
 async function getSpotifyKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);
@@ -51,8 +57,12 @@ export async function spotifyPlaySong(payload: ReactionPayload<SpotifyPlaySongPa
             console.warn('No track found for query:', query);
             return null;
         }
-    } catch (err: any) {
-        console.error('Spotify search failed:', err.response?.data || err.message);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            console.error('Spotify search failed:', err.message);
+        } else {
+            console.error('Spotify search failed', err);
+        }
         return null;
     }
 
@@ -81,8 +91,12 @@ export async function spotifyPlaySong(payload: ReactionPayload<SpotifyPlaySongPa
             track_uri: finalTrackUri,
             web_link: `https://open.spotify.com/track/${finalTrackUri.split(':').pop()}`
         };
-    } catch (err: any) {
-        console.error('Failed to play Spotify track:', err.response?.data || err.message);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            console.error('Failed to play Spotify track:', err.message);
+        } else {
+            console.error('Failed to play Spotify track', err);
+        }
         return null;
     }
 }
