@@ -2,6 +2,7 @@ import Area from '../models/area.js';
 import Action from '../models/action.js';
 import Reaction from '../models/reaction.js';
 import handlingError from '../utils/handlingErrors.js';
+import deleteGitHubWebhook from '../utils/githubUtils/githubWebhookDelete.js';
 
 // Functions
 async function findAreaByIdAndUserId(areaId: number, userId: number) {
@@ -154,7 +155,13 @@ export const deleteAreaById = async (req: any, res: any) => {
         if (!area) {
             return res.status(404).json({ error: 'Area not found' });
         }
+        const actions = await Action.findAll({ where: { area_id: id } });
 
+        actions.forEach(async (action) => {
+            if (action.webhook_id) {
+                await deleteGitHubWebhook(req, action);
+            }
+        });
         await area.destroy();
         return res.json({ message: 'Area deleted successfully' });
     } catch (err) {
@@ -351,7 +358,9 @@ export const deleteAreaActionById = async (req: any, res: any) => {
         if (!action) {
             return res.status(404).json({ error: 'Action not found' });
         }
-
+        if (action.webhook_id) {
+            await deleteGitHubWebhook(req, action);
+        }
         await action.destroy();
         return res.json({ message: 'Area deleted successfully' });
     } catch (err) {

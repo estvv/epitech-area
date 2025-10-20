@@ -3,7 +3,7 @@ import { openweatherRainAtLocation } from './actions/openweather.rainAtLocation.
 import { ActionPayload, ActionResult } from '../types/actions.js';
 import { cronAction } from './actions/cron.js';
 import { chesscomGameFinished } from './actions/chess.gameFinished.js';
-import addGitHubWebhook from '../utils/githubUtils/githubWebhookSettup.js';
+import { addGitHubWebhook } from '../utils/githubUtils/githubWebhookSettup.js';
 
 export type ActionFunc<P = any, O = any> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 

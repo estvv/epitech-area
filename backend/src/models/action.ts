@@ -2,7 +2,7 @@ import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
 interface ActionAttributes {
     id: number;
-    webhook_id: number;
+    webhook_id?: number;
     area_id: number;
     action_code: string;
     payload: object;
@@ -11,7 +11,7 @@ interface ActionAttributes {
 export default class Action extends Model<ActionAttributes, Optional<ActionAttributes, 'id'>> implements ActionAttributes {
     declare id: number;
 
-    declare webhook_id: number;
+    declare webhook_id?: number;
 
     declare area_id: number;
 
