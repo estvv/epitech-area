@@ -36,7 +36,7 @@ export const actionHandlers = {
     'steam.gameOnSale': createHandler(steamGameOnSale),
     'chess.gameFinished': createHandler(chesscomGameFinished),
     'cron': createHandler(cronAction),
-    'brawlstars.gameFinished': createHandler(brawlstarsGameFinished),
+    'brawl-stars.gameFinished': createHandler(brawlstarsGameFinished),
     'clash-royale.gameFinished': createHandler(clashroyaleGameFinished),
     'google.calendar.upcomingEvent': createHandler(googleCalendarUpcomingEvent),
     'google.drive.newFile': createHandler(googleDriveNewFile),
