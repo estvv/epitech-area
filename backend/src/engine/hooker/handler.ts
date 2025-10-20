@@ -1,6 +1,6 @@
 // Types
 import { cronHook } from '@/engine/hooker/hooks/cron.js';
-import { gmailNewMailHook } from '@/engine/hooker/hooks/gmail.newMail.js';
+// import { gmailNewMailHook } from '@/engine/hooker/hooks/gmail.newMail.js';
 import { clashroyaleGameFinishedHook } from '@/engine/hooker/hooks/clashroyale.gameFinished.js';
 import { brawlstarsGameFinishedHook } from '@/engine/hooker/hooks/brawlstars.gameFinished.js';
 import { chessGameFinishedHook } from '@/engine/hooker/hooks/chess.gameFinished.js';
@@ -11,7 +11,7 @@ import { googleDriveEditFileHook } from '@/engine/hooker/hooks/google.drive.edit
 
 export const hooksHandler: Record<string, (payload: any, ...args: any[]) => boolean> = {
     cron: cronHook,
-    'gmail.newMail': gmailNewMailHook,
+    // 'gmail.newMail': gmailNewMailHook,
     'openweather.rainAtLocation': openweatherRainAtLocationHook,
     'chess.gameFinished': chessGameFinishedHook,
     'brawl-stars.gameFinished': brawlstarsGameFinishedHook,
