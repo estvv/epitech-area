@@ -28,7 +28,12 @@
       },
       {
         "name": "Google Calendar",
-        "actions": [],
+        "actions": [
+          {
+            "name": "Upcoming Event",
+            "description": "Trigger the action if an event is upcoming."
+          }
+        ],
         "reactions": [
           {
             "name": "Create Event",
@@ -95,6 +100,62 @@
           }
         ],
         "reactions": []
+      },
+      {
+        "name": "Brawl Stars",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
+          }
+        ],
+        "reactions": []
+      },
+      {
+        "name": "Clash Royale",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
+          }
+        ],
+        "reactions": []
+      },
+      {
+        "name": "Notify",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Send Notification",
+            "description": "Send a notification to a topic."
+          }
+        ]
+      },
+      {
+        "name": "Drive",
+        "actions": [
+          {
+            "name": "File created",
+            "description": "A file is created."
+          },
+          {
+            "name": "File updated",
+            "description": "A file is updated."
+          }
+        ],
+        "reactions": [
+        ]
+      },
+      {
+        "name": "Steam",
+        "actions": [
+          {
+            "name": "Discount on a game",
+            "description": "A game has a discount."
+          }
+        ],
+        "reactions": [
+        ]
       }
     ]
   }

@@ -32,7 +32,7 @@
           "from": "email@gmail.com"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "from": { "type": "string" },
           "subject": { "type": "string" },
@@ -64,7 +64,7 @@
           "track": "Blinding Lights"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "artist": { "type": "string" },
           "track": { "type": "string" },

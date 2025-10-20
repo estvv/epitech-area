@@ -1,16 +1,15 @@
-import passport from 'passport';
 import { NextFunction, Request, Response } from 'express';
+import passport from 'passport';
 import jwt from 'jsonwebtoken';
+import { getUserIdFromExpiredToken } from '@/middlewares/authMiddleware.js';
+import User from '@/models/user.js';
+import Action from '@/models/action.js';
+import Area from '@/models/area.js';
+import { initRedis } from '@/app/connexion.js';
+import parseGitHubWebhook from '@/utils/githubUtils/githubWebhookParser.js';
 import { IService } from '@/types/services.js';
-import { getUserIdFromExpiredToken } from '../../middlewares/authMiddleware.js';
-import User from '../../models/user.js';
-import parseGitHubWebhook from '../../utils/githubUtils/githubWebhookParser.js';
-import { pushEvent } from '../../watcher/queue.js';
-import { initRedis } from '../../app/connexion.js';
-import { GithubResult } from '../../types/services/github.js';
-import { ActionResult } from '../../types/actions.js';
-import Action from '../../models/action.js';
-import Area from '../../models/area.js';
+import { GithubResult } from '@/types/services/github.js';
+import { ActionResult } from '@/types/actions.js';
 
 interface AuthenticatedUser {
     id: string;
@@ -129,7 +128,7 @@ export default class GithubService implements IService {
             result: summary as GithubResult
         };
 
-        await pushEvent(redis, result);
+        await redis.lpush('event_queue', JSON.stringify(result));
         res.status(200).json({ payload: result });
     }
 }

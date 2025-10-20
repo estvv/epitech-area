@@ -15,6 +15,13 @@ data class UserData(
 )
 
 @Serializable
+data class User(
+    val id: Int,
+    val name: String,
+    val email: String
+)
+
+@Serializable
 data class AuthResponse(
     val message: String,
     val user_id: Int,

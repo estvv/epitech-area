@@ -1,12 +1,7 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
-interface ReactionCatalogAttributes {
-    code: string;
-    service_code: string;
-    description: string;
-    payload_schema: object;
-    output_schema: object;
-}
+// Types
+import { ReactionCatalogAttributes } from '@/types/reaction/reactionCatalog.js';
 
 export default class ReactionCatalog
     extends Model<ReactionCatalogAttributes, Optional<ReactionCatalogAttributes, 'code'>>
@@ -20,7 +15,7 @@ export default class ReactionCatalog
 
     declare payload_schema: object;
 
-    declare output_schema: object;
+    declare result_schema: object;
 
     static initModel(sequelize: Sequelize) {
         return ReactionCatalog.init(
@@ -41,7 +36,7 @@ export default class ReactionCatalog
                     type: DataTypes.JSONB,
                     allowNull: false
                 },
-                output_schema: {
+                result_schema: {
                     type: DataTypes.JSONB,
                     allowNull: false
                 }

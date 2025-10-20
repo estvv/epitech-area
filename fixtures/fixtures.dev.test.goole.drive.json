@@ -1,0 +1,121 @@
+{
+  "service": [
+    { "code": "google", "name": "Google" },
+    { "code": "discord", "name": "Discord" },
+    { "code": "googleDrive", "name": "Google Drive" }
+  ],
+  "action_catalog": [
+    {
+      "code": "google.drive.newFile",
+      "service_code": "googleDrive",
+      "auth": "oauth2",
+      "description": "File is created",
+      "payload_schema": {
+        "properties": {
+          "name_contains": { "type": "string" }
+        },
+        "required": [],
+        "example": {
+          "name_contains": "filename"
+        }
+      },
+      "result_schema": {
+        "properties": {
+          "name": { "type": "string" },
+          "createdTime": { "type": "string" },
+          "webViewLink": { "type": "string" }
+        },
+        "required": ["name"],
+        "example": {
+        }
+      }
+    },
+    {
+      "code": "google.drive.editFile",
+      "service_code": "googleDrive",
+      "auth": "oauth2",
+      "description": "File is edited",
+      "payload_schema": {
+        "properties": {
+          "name_contains": { "type": "string" }
+        },
+        "required": [],
+        "example": {
+          "name_contains": "filename"
+        }
+      },
+      "result_schema": {
+        "properties": {
+          "name": { "type": "string" },
+          "webViewLink": { "type": "string" }
+        },
+        "required": ["name"],
+        "example": {
+        }
+      }
+    }
+  ],
+  "reaction_catalog": [
+    {
+      "code": "discord.sendMessage",
+      "service_code": "discord",
+      "auth": "webhook",
+      "description": "Sending a message to a Discord channel",
+      "payload_schema": {
+        "properties": {
+          "url": { "type": "string" },
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      },
+      "result_schema": {
+        "properties": {
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      }
+    }
+  ],
+  "user": [
+  ],
+  "key": [
+  ],
+  "area": [
+    {
+      "id": 1,
+      "user_id": 3,
+      "name": "",
+      "description": "",
+      "is_enabled": true
+    }
+  ],
+  "action": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "action_code": "google.drive.editFile",
+      "payload": {
+        "name_contains": "test"
+      }
+    }
+  ],
+  "reaction": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "reaction_code": "discord.sendMessage",
+      "payload": {
+        "url": "https://discord.com/api/webhooks/1425090261629010033/1K_rgu0AFJjEqJj7n4B40s-pF1dBA8WFtEfQsqQs9sg6vg06E0LmA11Plm-V2e_8lkm1",
+        "content": "Updated file in google drive {name}"
+      }
+    }
+  ]
+}

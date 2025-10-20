@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
 import crypto from 'crypto';
-import User from '../models/user.js';
+import User from '@/models/user.js';
 
 const tokenExpiryHours = 8;
 

@@ -1,4 +1,8 @@
 // Gmail
+export type GmailObject = {
+    id: number;
+};
+
 export type GmailSendMailPayload = {
     from?: string;
     to: string;

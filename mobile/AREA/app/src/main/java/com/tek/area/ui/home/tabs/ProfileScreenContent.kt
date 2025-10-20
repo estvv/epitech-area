@@ -1,0 +1,437 @@
+package com.tek.area.ui.home.tabs
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.tek.area.R
+import com.tek.area.ui.common.ElevatedCard
+import com.tek.area.ui.theme.AREATheme
+
+data class ProfileService(
+    val name: String,
+    val icon: ImageVector,
+    val isConnected: Boolean
+)
+
+@Composable
+fun SectionCard(
+    title: String = "",
+    icon: ImageVector,
+    content: @Composable () -> Unit = {}
+) {
+    ElevatedCard(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        modifier = Modifier.padding(bottom = 4.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp, start = 16.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+            )
+            Spacer(
+                modifier = Modifier.width(8.dp)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+fun CircleInitialAvatar(
+    initials: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 50.dp,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(Color.LightGray)
+    ) {
+        Text(
+            text = initials,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSecondary
+        )
+    }
+}
+
+@Composable
+fun ServiceCard(
+    service: ProfileService
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondary
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(imageVector = service.icon, contentDescription = service.name)
+            Text(
+                text = service.name,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            Button(
+                onClick = { /* Do nothing for preview */ },
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (service.isConnected) {
+                        MaterialTheme.colorScheme.surface
+                    } else {
+                        MaterialTheme.colorScheme.primary
+
+                    }
+                )
+            ) {
+                Text(
+                    text = if (service.isConnected) stringResource(R.string.profile_button_disconnect) else stringResource(
+                        R.string.profile_button_connect
+                    ),
+                    color = if (service.isConnected) {
+                        MaterialTheme.colorScheme.onBackground
+                    } else {
+                        MaterialTheme.colorScheme.onPrimary
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ProfileScreenContent(
+    userName: String,
+    userEmail: String,
+    onLogout: () -> Unit,
+    onProfileUpdate: (String, String, String) -> Unit
+) {
+    var currentUserName by rememberSaveable { mutableStateOf(userName) }
+    var currentUserEmail by rememberSaveable { mutableStateOf(userEmail) }
+    var newPassword by rememberSaveable { mutableStateOf("") }
+
+    LaunchedEffect(userName, userEmail) {
+        currentUserName = userName
+        currentUserEmail = userEmail
+    }
+
+    val initials = currentUserName.trim().splitToSequence(" ", limit = 2)
+        .map { it.first() }
+        .joinToString("").uppercase()
+    val services = listOf(
+        ProfileService("Gmail", Icons.Default.Email, true),
+        ProfileService("Discord", Icons.Default.Notifications, false),
+        ProfileService("GitHub", Icons.Default.Notifications, true)
+    )
+
+    val focusManager = LocalFocusManager.current
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = {
+                    focusManager.clearFocus()
+                })
+            },
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+
+        item {
+            SectionCard(
+                title = stringResource(R.string.profile_section_information),
+                icon = Icons.Outlined.Person,
+                content = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Column {
+                                CircleInitialAvatar(initials)
+                            }
+                            Column {
+                                Text(
+                                    text = currentUserName,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = currentUserEmail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.Gray
+                                )
+                            }
+                        }
+                        OutlinedTextField(
+                            value = currentUserName,
+                            onValueChange = { currentUserName = it },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(text = stringResource(R.string.profile_label_user_name)) },
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                }
+                            ),
+                        )
+                        OutlinedTextField(
+                            value = currentUserEmail,
+                            onValueChange = {
+                                currentUserEmail = it
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(text = stringResource(R.string.profile_label_user_email)) },
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                }
+                            ),
+                        )
+                        OutlinedTextField(
+                            value = newPassword,
+                            onValueChange = {
+                                newPassword = it
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(text = stringResource(R.string.profile_label_user_new_password)) },
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardActions = KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                }
+                            ),
+                        )
+                        Button(
+                            onClick = {
+                                onProfileUpdate(currentUserName, currentUserEmail, newPassword)
+                            }
+                        ) {
+                            Text(text = stringResource(R.string.profile_button_save_changes))
+                        }
+                    }
+                }
+            )
+        }
+
+        item {
+            SectionCard(
+                title = stringResource(R.string.profile_section_connected_services),
+                icon = Icons.Outlined.Settings,
+                content = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        services.forEach { service ->
+                            ServiceCard(service)
+                        }
+                    }
+                }
+            )
+        }
+
+        item {
+            SectionCard(
+                title = stringResource(R.string.profile_section_account),
+                icon = Icons.Outlined.Shield,
+                content = {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            onClick = {},
+                            color = MaterialTheme.colorScheme.background,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Shield,
+                                    tint = MaterialTheme.colorScheme.onBackground,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.size(8.dp))
+                                Text(
+                                    text = stringResource(R.string.profile_link_private_policy),
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                                Icon(
+                                    imageVector = Icons.Outlined.ChevronRight,
+                                    tint = MaterialTheme.colorScheme.onBackground,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        Surface(
+                            onClick = {},
+                            color = MaterialTheme.colorScheme.background,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Shield,
+                                    tint = MaterialTheme.colorScheme.onBackground,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.size(8.dp))
+                                Text(
+                                    text = stringResource(R.string.profile_link_terms_of_service),
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                                Icon(
+                                    imageVector = Icons.Outlined.ChevronRight,
+                                    tint = MaterialTheme.colorScheme.onBackground,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        HorizontalDivider(thickness = 1.dp)
+                        Surface(
+                            onClick = onLogout,
+                            color = MaterialTheme.colorScheme.error,
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Logout,
+                                    tint = MaterialTheme.colorScheme.onError,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.size(8.dp))
+                                Text(
+                                    text = stringResource(R.string.profile_logout_button),
+                                    color = MaterialTheme.colorScheme.onError,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            }
+                        }
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ProfileScreenContentPreview() {
+    AREATheme {
+        ProfileScreenContent(
+            userName = "John Doe",
+            userEmail = "john.doe@example.com",
+            onLogout = { /* Do nothing for preview */ },
+            onProfileUpdate = { _, _, _ -> }
+        )
+    }
+}

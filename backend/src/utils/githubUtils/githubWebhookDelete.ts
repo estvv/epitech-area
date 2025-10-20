@@ -1,15 +1,9 @@
 import axios from 'axios';
-import type { Request } from 'express';
+import { DeleteAreaRequest } from '@/types/area.js';
 import { getGithubKey, getGitHubOwner } from './githubWebhookSettup.js';
 import Action from '../../models/action.js';
 
-interface RequestWithUser extends Request {
-    user?: {
-        user_id: number;
-    };
-}
-
-async function deleteGitHubWebhook(req: RequestWithUser, action: Action) {
+async function deleteGitHubWebhook(req: DeleteAreaRequest, action: Action) {
     const { repoName } = action.payload as { repoName: string };
     const user_id = req.user?.user_id;
 

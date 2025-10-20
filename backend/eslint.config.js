@@ -16,6 +16,7 @@ const compat = new FlatCompat({
 export default [
     ...compat.extends('airbnb-base', 'prettier', 'plugin:@typescript-eslint/recommended'),
     {
+        ignores: ['**/tests/*', 'eslint-config.js'],
         languageOptions: {
             globals: {
                 ...globals.node

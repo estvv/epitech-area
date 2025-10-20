@@ -1,7 +1,9 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as GitHubStrategy, Profile } from 'passport-github2';
-import User from '../models/user.js';
+
+// Models
+import User from '@/models/user.js';
 
 if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET || !process.env.GOOGLE_CALLBACK_URL) {
     throw new Error('GitHub OAuth environment variables missing.');

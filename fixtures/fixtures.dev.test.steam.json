@@ -1,0 +1,116 @@
+{
+  "service": [
+    {
+      "code": "gmail",
+      "name": "Gmail"
+    },
+    {
+      "code": "steam",
+      "name": "Steam"
+    },
+    {
+      "code": "google",
+      "name": "Google"
+    }
+  ],
+  "action_catalog": [
+    {
+      "code": "steam.gameOnSale",
+      "service_code": "steam",
+      "auth": "oauth2",
+      "description": "Game on sale",
+      "payload_schema": {
+        "properties": {
+          "name": { "type": "string" }
+        },
+        "required": ["name"],
+        "example": {
+          "name": "tunic"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "id": { "type": "number" },
+          "name": { "type": "string" },
+          "salePercentage": { "type": "number" },
+          "price": { "type": "string" }
+        },
+        "required": ["salePercentage", "price"],
+        "example": {
+          "id": 445,
+          "name": "Team Fortress 2",
+          "salePercentage": 30,
+          "price": "10"
+        }
+      }
+    }
+  ],
+  "reaction_catalog": [
+    {
+      "code": "gmail.sendMail",
+      "service_code": "gmail",
+      "auth": "oauth2",
+      "description": "Sending mail",
+      "payload_schema": {
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["to"],
+        "example": {
+          "to": "random@email.com",
+          "subject": "random subject",
+          "body": "random body"
+        }
+      },
+      "result_schema": {
+        "properties": {
+          "to": { "type": "string" },
+          "subject": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["to", "subject", "body"],
+        "example": {
+          "to": "random@email.com",
+          "subject": "random subject",
+          "body": "random body"
+        }
+      }
+    }
+  ],
+  "user": [
+  ],
+  "key": [
+  ],
+  "area": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "name": "Receive/Sending mail without cfg",
+      "description": "",
+      "is_enabled": true
+    }
+  ],
+  "action": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "action_code": "steam.gameOnSale",
+      "payload": {
+        "name": "tunic"
+      }
+    }
+  ],
+  "reaction": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "reaction_code": "discord.sendMessage",
+      "payload": {
+        "url": "https://discord.com/api/webhooks/1425041672642756649/mr8eQbR4t8u1qYe3n1u6a_tRy7eliad5ZDl0Js3-caSKbF1r0LowuQFzXnbeqfOSPUvP",
+        "content": "Jeu en discount, {name}: {sale_percentage}"
+      }
+    }
+  ]
+}

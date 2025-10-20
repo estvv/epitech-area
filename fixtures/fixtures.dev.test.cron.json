@@ -30,7 +30,7 @@
           "minute": 1
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "executed_at": { "type": "number" }
         },
@@ -60,7 +60,7 @@
           "body": "random body"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "to": { "type": "string" },
           "subject": { "type": "string" },

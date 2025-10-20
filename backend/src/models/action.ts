@@ -1,12 +1,7 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
-interface ActionAttributes {
-    id: number;
-    webhook_id?: number;
-    area_id: number;
-    action_code: string;
-    payload: object;
-}
+// Types
+import { ActionAttributes } from '@/types/action/action.js';
 
 export default class Action extends Model<ActionAttributes, Optional<ActionAttributes, 'id'>> implements ActionAttributes {
     declare id: number;
