@@ -11,11 +11,13 @@ import {
     UpdateReactionRequest,
     DeleteReactionRequest
 } from '@/types/reaction/reaction.js';
+import { ActionCatalogAttributes } from '@/types/action/actionCatalog.js';
 
 // Models
 import Area from '@/models/area.js';
 import Action from '@/models/action.js';
 import Reaction from '@/models/reaction.js';
+import ActionCatalog from '@/models/actionCatalog.js';
 
 import handlingError from '@/utils/handlingErrors.js';
 
@@ -218,6 +220,34 @@ export const disableAreaById = async (req: GetAreaRequest, res: Response) => {
 };
 
 // Actions
+export const getActionsList = async (req: AuthRequest, res: Response) => {
+    try {
+        const actions = await ActionCatalog.findAll();
+
+        // Group actions by service_code
+        const groupedActions = actions.reduce((acc: { [key: string]: ActionCatalogAttributes[] }, action) => {
+            if (!acc[action.service_code]) {
+                acc[action.service_code] = [];
+            }
+            acc[action.service_code].push(action);
+            return acc;
+        }, {});
+
+        // Format the response
+        const formatted = Object.entries(groupedActions).map(([service, actions]) => ({
+            service,
+            actions
+        }));
+
+        return res.status(200).json(formatted);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch actions list');
+    }
+};
+
 export const getAreaActionsById = async (req: GetActionsRequest, res: Response) => {
     try {
         const user_id = req.user?.user_id;

@@ -12,6 +12,7 @@ import {
     getAreaActionsAndReactionsById,
     enableAreaById,
     disableAreaById,
+    getActionsList,
     getAreaActionsById,
     createAreaAction,
     getAreaActionById,
@@ -37,6 +38,7 @@ router.post('/:id/enable', authenticateToken, enableAreaById);
 router.post('/:id/disable', authenticateToken, disableAreaById);
 
 // Actions
+router.get('/all/actions', getActionsList); // TODO: add authentication and check if service is available for the user
 router.get('/:id/actions', authenticateToken, getAreaActionsById);
 router.get('/:id/actions/:action_id', authenticateToken, getAreaActionById);
 router.post('/:id/actions', authenticateToken, createAreaAction);
