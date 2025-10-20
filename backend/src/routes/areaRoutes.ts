@@ -18,6 +18,7 @@ import {
     getAreaActionById,
     updateAreaActionById,
     deleteAreaActionById,
+    getReactionsList,
     getAreaReactionsById,
     createAreaReaction,
     getAreaReactionById,
@@ -46,6 +47,7 @@ router.put('/:id/actions/:action_id', authenticateToken, updateAreaActionById);
 router.delete('/:id/actions/:action_id', authenticateToken, deleteAreaActionById);
 
 // Reactions
+router.get('/all/reactions', getReactionsList); // TODO: add authentication and check if service is available for the user
 router.get('/:id/reactions', authenticateToken, getAreaReactionsById);
 router.get('/:id/reactions/:reaction_id', authenticateToken, getAreaReactionById);
 router.post('/:id/reactions', authenticateToken, createAreaReaction);

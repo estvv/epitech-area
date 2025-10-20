@@ -12,12 +12,14 @@ import {
     DeleteReactionRequest
 } from '@/types/reaction/reaction.js';
 import { ActionCatalogAttributes } from '@/types/action/actionCatalog.js';
+import { ReactionCatalogAttributes } from '@/types/reaction/reactionCatalog.js';
 
 // Models
 import Area from '@/models/area.js';
 import Action from '@/models/action.js';
 import Reaction from '@/models/reaction.js';
 import ActionCatalog from '@/models/actionCatalog.js';
+import ReactionCatalog from '@/models/reactionCatalog.js';
 
 import handlingError from '@/utils/handlingErrors.js';
 
@@ -411,6 +413,34 @@ export const deleteAreaActionById = async (req: DeleteActionRequest, res: Respon
 };
 
 // Reactions
+export const getReactionsList = async (req: AuthRequest, res: Response) => {
+    try {
+        const reactions = await ReactionCatalog.findAll();
+
+        // Group reactions by service_code
+        const groupedReactions = reactions.reduce((acc: { [key: string]: ReactionCatalogAttributes[] }, reaction) => {
+            if (!acc[reaction.service_code]) {
+                acc[reaction.service_code] = [];
+            }
+            acc[reaction.service_code].push(reaction);
+            return acc;
+        }, {});
+
+        // Format the response
+        const formatted = Object.entries(groupedReactions).map(([service, reaction]) => ({
+            service,
+            reaction
+        }));
+
+        return res.status(200).json(formatted);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch reactions list');
+    }
+};
+
 export const getAreaReactionsById = async (req: GetReactionsRequest, res: Response) => {
     try {
         const user_id = req.user?.user_id;
