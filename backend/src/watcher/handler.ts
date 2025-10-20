@@ -11,6 +11,7 @@ import { clashroyaleGameFinished } from '@/watcher/actions/clashroyale.gameFinis
 import { googleCalendarUpcomingEvent } from '@/watcher/actions/google.calendar.upcomingEvent.js';
 import { googleDriveNewFile } from '@/watcher/actions/google.drive.newFile.js';
 import { googleDriveEditFile } from '@/watcher/actions/google.drive.editFile.js';
+import { steamGameOnSale } from '@/watcher/actions/steam.gameOnSale.js';
 
 export type ActionFunc<P, O> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 
@@ -32,6 +33,7 @@ export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O
 export const actionHandlers = {
     'gmail.newMail': createHandler(gmailNewMail),
     'openweather.rainAtLocation': createHandler(openweatherRainAtLocation),
+    'steam.gameOnSale': createHandler(steamGameOnSale),
     'chess.gameFinished': createHandler(chesscomGameFinished),
     cron: createHandler(cronAction),
     'brawl-stars.gameFinished': createHandler(brawlstarsGameFinished),
