@@ -1,9 +1,9 @@
 import { gmailNewMail } from './actions/gmail.newMail.js';
 import { openweatherRainAtLocation } from './actions/openweather.rainAtLocation.js';
 import { ActionPayload, ActionResult } from '../types/actions.js';
-import steamGameOnSale from './actions/steam.gameOnSale.js';
 import { cronAction } from './actions/cron.js';
 import { chesscomGameFinished } from './actions/chess.gameFinished.js';
+import { steamGameOnSale } from './actions/steam.gameOnSale.js';
 import { brawlstarsGameFinished } from './actions/brawlstars.gameFinished.js';
 
 export type ActionFunc<P = any, O = any> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
