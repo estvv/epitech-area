@@ -29,7 +29,7 @@ export function createHandler<P, O>(fn: (payload: ActionPayload<P>) => Promise<O
     };
 }
 
-export const actionHandlers = {
+export const actionHandlers: Record<string, ActionFunc<any, any>> = {
     'gmail.newMail': createHandler(gmailNewMail),
     'openweather.rainAtLocation': createHandler(openweatherRainAtLocation),
     'chess.gameFinished': createHandler(chesscomGameFinished),
