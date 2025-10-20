@@ -11,7 +11,8 @@
     { "code": "chess", "name": "Chess.com" },
     { "code": "brawlstars", "name": "Brawl Stars" },
     { "code": "clashroyale", "name": "Clash Royale" },
-    { "code": "notify", "name": "Notify" }
+    { "code": "notify", "name": "Notify" },
+    { "code": "steam", "name": "steam" }
   ],
   "action_catalog": [
     {
@@ -260,6 +261,36 @@
         },
         "required": ["summary", "start", "end"],
         "example": {
+        }
+      }
+    },
+    {
+      "code": "steam.gameOnSale",
+      "service_code": "steam",
+      "auth": "none",
+      "description": "Game on sale",
+      "payload_schema": {
+        "properties": {
+          "name": { "type": "string" }
+        },
+        "required": ["name"],
+        "example": {
+          "name": "tunic"
+        }
+      },
+      "output_schema": {
+        "properties": {
+          "id": { "type": "number" },
+          "name": { "type": "string" },
+          "salePercentage": { "type": "number" },
+          "price": { "type": "string" }
+        },
+        "required": ["salePercentage", "price"],
+        "example": {
+          "id": 445,
+          "name": "Team Fortress 2",
+          "salePercentage": 30,
+          "price": "10"
         }
       }
     }

@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Types
 import { ActionPayload } from '@/types/action/action.js';
-import { GoogleDriveNewFilePayload, GoogleDriveNewFileResult, GoogleDriveObject } from '@/types/services/google/drive.js';
+import { GoogleDriveEditFilePayload, GoogleDriveEditFileResult, GoogleDriveObject } from '@/types/services/google/drive.js';
 
 // Models
 import User from '@/models/user.js';
@@ -10,7 +10,10 @@ import User from '@/models/user.js';
 // Utils
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
 
-const seenDriveCache = new Map<number, string>();
+// Hooks
+import { isHookTriggered } from '@/engine/hooker/handler.js';
+
+const cache = new Map<number, string>();
 
 async function getGoogleKey(userId: number) {
     const user = await User.findByPk(userId);
@@ -21,7 +24,7 @@ async function getGoogleKey(userId: number) {
     return user.getKey('google');
 }
 
-export async function googleDriveNewFile(payload: ActionPayload<GoogleDriveNewFilePayload>): Promise<GoogleDriveNewFileResult | null> {
+export async function googleDriveEditFile(payload: ActionPayload<GoogleDriveEditFilePayload>): Promise<GoogleDriveEditFileResult | null> {
     const key = await getGoogleKey(payload.user_id);
 
     if (!key) {
@@ -38,54 +41,46 @@ export async function googleDriveNewFile(payload: ActionPayload<GoogleDriveNewFi
 
     const { name_contains } = payload.payload;
 
-    const now = new Date();
-    const last10Minutes = new Date(now.getTime() - 10 * 60 * 1000).toISOString();
-
     try {
         const params: string[] = [];
 
-        params.push(`createdTime >= '${last10Minutes}'`);
         if (name_contains) {
             params.push(`name contains '${name_contains.replace("'", "\\'")}'`);
         }
 
         const query = params.join(' and ');
-        const response = await axios.get('https://www.googleapis.com/drive/v3/files', {
+        const res = await axios.get('https://www.googleapis.com/drive/v3/files', {
             headers: { Authorization: `Bearer ${accessToken}` },
             params: {
-                query,
-                orderBy: 'createdTime desc',
+                q: query,
+                orderBy: 'modifiedTime desc',
                 pageSize: 10,
-                fields: 'files(id,name,mimeType,createdTime,webViewLink)'
+                fields: 'files(id,name,mimeType,modifiedTime,webViewLink)'
             }
         });
 
-        const files: Array<GoogleDriveObject> = response.data.files || [];
-
-        console.log(files);
-
-        if (files.length === 0) {
+        if (!isHookTriggered(payload.action_code, payload.payload, cache, res.data.files || [])) {
             return null;
         }
 
-        const newest = files[0];
-        const lastSeen = seenDriveCache.get(payload.area_id);
+        // eslint-disable-next-line prefer-destructuring
+        const files: Array<GoogleDriveObject> = res.data.files;
 
-        if (lastSeen === newest.id) {
+        if (!files[0].modifiedTime) {
             return null;
         }
 
-        seenDriveCache.set(payload.area_id, newest.id);
+        cache.set(payload.area_id, files[0].modifiedTime);
 
         return {
-            name: newest.name,
-            createdTime: newest?.createdTime || '',
-            webViewLink: newest.webViewLink
+            name: files[0].name,
+            modifiedTime: files[0]?.modifiedTime || '',
+            webViewLink: files[0].webViewLink
         };
     } catch (err: unknown) {
-        console.error('googleDriveNewFile error', err);
+        console.error('googleDriveUpdatedFile error', err);
         return null;
     }
 }
 
-export default googleDriveNewFile;
+export default googleDriveEditFile;
