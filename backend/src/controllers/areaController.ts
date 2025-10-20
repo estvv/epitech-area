@@ -224,10 +224,10 @@ export const disableAreaById = async (req: GetAreaRequest, res: Response) => {
 // Actions
 export const getActionsList = async (req: AuthRequest, res: Response) => {
     try {
-        const actions = await ActionCatalog.findAll();
+        const actionsList = await ActionCatalog.findAll();
 
         // Group actions by service_code
-        const groupedActions = actions.reduce((acc: { [key: string]: ActionCatalogAttributes[] }, action) => {
+        const groupedActions = actionsList.reduce((acc: { [key: string]: ActionCatalogAttributes[] }, action) => {
             if (!acc[action.service_code]) {
                 acc[action.service_code] = [];
             }
@@ -415,10 +415,10 @@ export const deleteAreaActionById = async (req: DeleteActionRequest, res: Respon
 // Reactions
 export const getReactionsList = async (req: AuthRequest, res: Response) => {
     try {
-        const reactions = await ReactionCatalog.findAll();
+        const reactionsList = await ReactionCatalog.findAll();
 
         // Group reactions by service_code
-        const groupedReactions = reactions.reduce((acc: { [key: string]: ReactionCatalogAttributes[] }, reaction) => {
+        const groupedReactions = reactionsList.reduce((acc: { [key: string]: ReactionCatalogAttributes[] }, reaction) => {
             if (!acc[reaction.service_code]) {
                 acc[reaction.service_code] = [];
             }
@@ -427,9 +427,9 @@ export const getReactionsList = async (req: AuthRequest, res: Response) => {
         }, {});
 
         // Format the response
-        const formatted = Object.entries(groupedReactions).map(([service, reaction]) => ({
+        const formatted = Object.entries(groupedReactions).map(([service, reactions]) => ({
             service,
-            reaction
+            reactions
         }));
 
         return res.status(200).json(formatted);
