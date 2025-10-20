@@ -103,7 +103,7 @@ export async function gmailGet(accessToken: string, id: string): Promise<GmailMe
 export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>): Promise<GmailNewMailResult | null> {
     const key = await getGoogleKey(payload.user_id);
 
-    console.log("newmail");
+    console.log('newmail');
 
     if (!key) {
         return null;

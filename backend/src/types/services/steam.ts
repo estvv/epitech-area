@@ -1,22 +1,22 @@
 export type SteamGamePayload = {
     gameId: number | null;
     gameName: string | null;
-}
+};
 
 export type SteamGameResult = {
     gameId: number | null;
     gameName: string | null;
     salePercentage: number;
     price: string;
-}
+};
 
 export interface PriceOverview {
-  currency: string;
-  initial: number;
-  final: number;
-  discount_percent: number;
-  initial_formatted: string;
-  final_formatted: string;
+    currency: string;
+    initial: number;
+    final: number;
+    discount_percent: number;
+    initial_formatted: string;
+    final_formatted: string;
 }
 
 export interface ApiResponse {
@@ -28,7 +28,7 @@ export interface ApiResponse {
             is_free: boolean;
             price_overview: PriceOverview;
         };
-  };
+    };
 }
 
 export interface SteamItem {
@@ -38,6 +38,6 @@ export interface SteamItem {
 }
 
 export interface SteamItemResponse {
-  total: number;
-  items: SteamItem[];
+    total: number;
+    items: SteamItem[];
 }

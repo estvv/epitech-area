@@ -61,7 +61,7 @@ export async function refreshGoogleAccessToken(userId: number): Promise<string> 
         return access_token;
     } catch (err) {
         console.error(err);
-        return "";
+        return '';
     }
 }
 

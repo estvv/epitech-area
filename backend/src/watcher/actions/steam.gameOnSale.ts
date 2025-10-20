@@ -5,10 +5,9 @@ import { SteamGamePayload, SteamGameResult } from '../../types/services/steam.js
 
 let seenCacheGameId: number = 0;
 let seenCacheDiscoutPerc: number = 0;
-let nameCache: string = "";
+let nameCache: string = '';
 
-async function getGameIdFromNameReq(name: string): Promise<number | null>
-{
+async function getGameIdFromNameReq(name: string): Promise<number | null> {
     const url = `https://store.steampowered.com/api/storesearch/?term="${name}"&l=english&cc=us`;
     const response = await axios.get<SteamItemResponse>(url);
     const { total, items } = response.data;
@@ -20,8 +19,7 @@ async function getGameIdFromNameReq(name: string): Promise<number | null>
     return items[0].id;
 }
 
-async function getGameIdFromName(name: string): Promise<number | null>
-{
+async function getGameIdFromName(name: string): Promise<number | null> {
     if (name === nameCache) {
         return seenCacheGameId;
     }
@@ -33,28 +31,26 @@ async function getGameIdFromName(name: string): Promise<number | null>
     }
 }
 
-async function getGameId(payloadData: SteamGamePayload): Promise<number | null>
-{
+async function getGameId(payloadData: SteamGamePayload): Promise<number | null> {
     if (payloadData.gameId) {
         return payloadData.gameId;
     }
     if (payloadData.gameName) {
         return getGameIdFromName(payloadData.gameName);
     }
-    console.error("Steam.getGameOnSale: missing gameId or gameName");
-        return null;
+    console.error('Steam.getGameOnSale: missing gameId or gameName');
+    return null;
 }
 
-export async function steamGameOnSale(payload: ActionPayload<SteamGamePayload>): Promise<SteamGameResult | null>
-{
+export async function steamGameOnSale(payload: ActionPayload<SteamGamePayload>): Promise<SteamGameResult | null> {
     const payloadData: SteamGamePayload = payload.payload;
     let discountPercent: number = 0;
-    const gameId: number | null  = await getGameId(payloadData);
+    const gameId: number | null = await getGameId(payloadData);
 
     if (!gameId) {
         return null;
     }
-    const url = `https://store.steampowered.com/api/appdetails?appids=${gameId}&filters=basic,price_overview`
+    const url = `https://store.steampowered.com/api/appdetails?appids=${gameId}&filters=basic,price_overview`;
 
     try {
         const response = await axios.get<ApiResponse>(url);
@@ -64,16 +60,12 @@ export async function steamGameOnSale(payload: ActionPayload<SteamGamePayload>):
         if (price_overview.discount_percent) {
             discountPercent = Number(data.price_overview.discount_percent);
             if (discountPercent !== seenCacheDiscoutPerc || seenCacheGameId !== gameId) {
-                console.log("#is on discount: ", name);
+                console.log('#is on discount: ', name);
                 seenCacheGameId = gameId;
                 seenCacheDiscoutPerc = discountPercent;
                 nameCache = name;
                 if (discountPercent > 0) {
-                    return {gameId,
-                        gameName: name,
-                        salePercentage: price_overview.discount_percent,
-                        price: data.price_overview.final_formatted
-                    };
+                    return { gameId, gameName: name, salePercentage: price_overview.discount_percent, price: data.price_overview.final_formatted };
                 }
             }
         }
