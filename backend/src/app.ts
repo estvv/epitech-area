@@ -51,8 +51,11 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/areas', areaRoutes);
 app.use('/api/services', serviceRoutes);
-app.use('/api/actions', actionRoutes);
-app.use('/api/reactions', reactionRoutes);
 app.use('/api/admin', adminRoutes);
+
+if (process.env.ENABLE_UNIT_TESTS === 'true') {
+    app.use('/trigger/action', actionRoutes);
+    app.use('/trigger/reaction', reactionRoutes);
+}
 
 export default app;

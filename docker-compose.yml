@@ -154,9 +154,9 @@ services:
     volumes:
       - ./backend/src:/app/src:z
 
-  # ########################################
-  # # Frontend
-  # ########################################
+  ########################################
+  # Frontend
+  ########################################
   frontend:
     build:
       context: ./frontend
@@ -178,6 +178,3 @@ services:
 ########################################
 volumes:
   postgres_data:
-  gradle_cache:
-  android_sdk:
-  apk_folder:
