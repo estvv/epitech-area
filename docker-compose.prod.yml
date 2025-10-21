@@ -89,8 +89,6 @@ services:
     build:
       context: ./backend
       target: prod
-      args:
-        TARGET: src/watcher/core.ts
     restart: always
     depends_on:
       redis:
@@ -109,7 +107,7 @@ services:
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
     command: >
-      npx tsx src/engine/worker/core.ts
+      npx tsx src/engine/worker/index.ts
 
   ########################################
   # Watcher
@@ -136,7 +134,7 @@ services:
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
     command: >
-      npx tsx src/engine/watcher/core.ts
+      npx tsx src/engine/watcher/index.ts
 
   # ########################################
   # # Frontend
