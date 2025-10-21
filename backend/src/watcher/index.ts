@@ -2,7 +2,6 @@ import { actionHandlers } from './handler.js';
 import { initDb, initRedis } from '../app/connexion.js';
 import { ActionPayload } from '../types/actions.js';
 import { getActionSchema, findActiveAreas, findActionsByArea, validatePayload, applyDefaults } from '../utils/schemas.js';
-import { pushEvent } from './queue.js';
 
 const POLL_MS = 5000;
 
@@ -38,7 +37,7 @@ export async function startWatcher() {
                     continue;
                 }
 
-                const schema = await getActionSchema(action_code);
+                const schema = await getActionSchema(action_code) || {};
                 const { ok, errors } = validatePayload(schema, payload);
 
                 if (!ok) {
@@ -53,7 +52,7 @@ export async function startWatcher() {
                 const evt = await handler(actionPayload);
 
                 if (evt) {
-                    await pushEvent(redis, evt);
+                    await redis.lpush('event_queue', JSON.stringify(evt));
                     console.log('Watcher: pushed', action_code, 'for area', area_id, 'With payload', payload);
                 }
             }

@@ -1,9 +1,9 @@
-import { gmailNewMail } from './actions/gmail.newMail.js';
-import { openweatherRainAtLocation } from './actions/openweather.rainAtLocation.js';
-import { ActionPayload, ActionResult } from '../types/actions.js';
-import { cronAction } from './actions/cron.js';
-import { chesscomGameFinished } from './actions/chess.gameFinished.js';
-import { addGitHubWebhook } from '../utils/githubUtils/githubWebhookSettup.js';
+import { gmailNewMail } from '@/engine/watcher/actions/gmail.newMail.js';
+import { openweatherRainAtLocation } from '@/engine/watcher/actions/openweather.rainAtLocation.js';
+import { cronAction } from '@/engine/watcher/actions/cron.js';
+import { chesscomGameFinished } from '@/engine/watcher/actions/chess.gameFinished.js';
+import { addGitHubWebhook } from '@/utils/githubUtils/githubWebhookSettup.js';
+import { ActionPayload, ActionResult } from '@/types/actions.js';
 
 export type ActionFunc<P = any, O = any> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 
