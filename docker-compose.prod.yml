@@ -109,7 +109,7 @@ services:
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
     command: >
-      npx tsx src/worker/core.ts
+      npx tsx src/engine/worker/core.ts
 
   ########################################
   # Watcher
@@ -136,7 +136,7 @@ services:
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
     command: >
-      npx tsx src/watcher/core.ts
+      npx tsx src/engine/watcher/core.ts
 
   # ########################################
   # # Frontend
