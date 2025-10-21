@@ -13,6 +13,7 @@ env:
   SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
   ANSIBLE_VAULT_KEY: ${{ secrets.ANSIBLE_VAULT_KEY }}
   VPS_IPV4_ADDRESS: ${{ secrets.VPS_IPV4_ADDRESS }}
+  VPS2_IPV4_ADDRESS: ${{ secrets.VPS2_IPV4_ADDRESS }}
 
 jobs:
   abort_if_not_mirror:
@@ -50,10 +51,12 @@ jobs:
           # Remove old entries
           ssh-keygen -R github.com || true
           ssh-keygen -R "${VPS_IPV4_ADDRESS}" || true
+          ssh-keygen -R "${VPS2_IPV4_ADDRESS}" || true
 
           # Add fresh keys
           ssh-keyscan github.com >> ~/.ssh/known_hosts
           ssh-keyscan "${VPS_IPV4_ADDRESS}" >> ~/.ssh/known_hosts
+          ssh-keyscan "${VPS2_IPV4_ADDRESS}" >> ~/.ssh/known_hosts
 
       - name: Checkout Ansible repo
         uses: actions/checkout@v4
@@ -68,7 +71,7 @@ jobs:
           sudo apt-get install -y python3-pip
           python3 -m pip install --upgrade pip
           python3 -m pip install ansible docker packaging
-          
+
       - name: Add ~/.local/bin to PATH
         run: |
           echo "$HOME/.local/bin" >> $GITHUB_PATH
