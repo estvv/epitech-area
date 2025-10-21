@@ -37,6 +37,6 @@ data class ActionReaction(
     val icon: String? = null,
     @SerialName("payload_schema")
     val payloadSchema: JsonObject? = null,
-    @SerialName("output_schema")
+    @SerialName("result_schema")
     val outputSchema: JsonObject? = null
 )

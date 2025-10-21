@@ -24,7 +24,7 @@
           "repoName": "RepoTest"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "message": { "type": "string" },
           "event": { "type": "string" },
@@ -68,7 +68,7 @@
           "content": "webhook from github received: {message}"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "content": { "type": "string" }
         },

@@ -47,7 +47,7 @@ type Fixtures = {
     service: Array<{ code: string; name: string }>;
     action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
     reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
-    user: Array<{ id: number; name: string; email: string; role: string; password: string; google_id: string; github_id: string }>;
+    user: Array<{ id: number; name: string; email: string; role: string; password: string; google_id: string; github_id: string; is_email_confirmed?: boolean }>;
     area: Array<{ id: number; user_id: number; name: string; is_enabled: boolean; description: string }>;
     action: Array<{ id: number; webhook_id: number; action_code: string; area_id: number; payload?: JsonAny }>;
     reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
