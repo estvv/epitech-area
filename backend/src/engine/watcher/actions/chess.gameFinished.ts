@@ -23,7 +23,7 @@ export async function chesscomGameFinished(payload: ActionPayload<ChessPayload>)
         const latestGames = await axios.get(everyGames[everyGames.length - 1]);
         const games: Array<ChessObject> = latestGames.data.games ?? [];
 
-        if (!isHookTriggered(payload.action_code, payload.payload, cache, everyGames, games)) {
+        if (!isHookTriggered(payload, cache, everyGames, games)) {
             return null;
         }
 

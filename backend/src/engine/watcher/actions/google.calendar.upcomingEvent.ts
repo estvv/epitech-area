@@ -61,7 +61,7 @@ export async function googleCalendarUpcomingEvent(
 
         const events: Array<GoogleCalendarEventObject> = response.data.items || [];
 
-        if (!isHookTriggered(payload.action_code, payload.payload, cache, events)) {
+        if (!isHookTriggered(payload, cache, events)) {
             return null;
         }
 

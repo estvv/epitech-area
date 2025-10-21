@@ -10,7 +10,7 @@ const cache = new Map<number, number>();
 export async function cronAction(payload: ActionPayload<CronPayload>): Promise<CronResult | null> {
     const { area_id } = payload;
 
-    if (!isHookTriggered(payload.action_code, payload.payload, cache)) {
+    if (!isHookTriggered(payload, cache)) {
         return null;
     }
 

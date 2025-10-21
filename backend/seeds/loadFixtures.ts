@@ -8,6 +8,7 @@ import Area from '../src/models/area';
 import Action from '../src/models/action';
 import Reaction from '../src/models/reaction';
 import Key from '../src/models/key';
+import Links from '../src/models/links';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -28,7 +29,7 @@ dotenv.config({ path: resolve(__dirname, './../../.env') });
 const sequelize = new Sequelize(
     `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`,
     {
-        logging: false
+        logging: false //console.log
     }
 );
 
@@ -40,6 +41,7 @@ Area.initModel(sequelize);
 Action.initModel(sequelize);
 Reaction.initModel(sequelize);
 Key.initModel(sequelize);
+Links.initModel(sequelize);
 
 type JsonAny = Record<string, unknown>;
 
@@ -52,7 +54,24 @@ type Fixtures = {
     action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
     reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
     key: Array<{ id: number; user_id: number; service_code: string; api_key: string; expires_at: Date; refresh_key: string }>;
+    links: Array<{
+        id: number;
+        area_id: number;
+        actions: Array<{ from_action_id: Array<number> | null; to_action_ids: Array<number> | null; to_reaction_ids: Array<number> | null }>;
+        reactions: Array<{ from_reaction_id: Array<number> | null; to_action_ids: Array<number> | null; to_reaction_ids: Array<number> | null }>;
+    }>;
 };
+
+async function loadLinks(rows: NonNullable<Fixtures['links']>) {
+    for (const row of rows) {
+        await Links.upsert({
+            area_id: row.area_id,
+            actions: row.actions,
+            reactions: row.reactions
+        });
+    }
+    console.log('Links loaded.');
+}
 
 async function loadKeys(rows: NonNullable<Fixtures['key']>) {
     for (const row of rows) {
@@ -168,16 +187,28 @@ const loaders: { [K in keyof Fixtures]: (rows: Fixtures[K]) => Promise<void> } =
     area: loadAreas,
     action: loadActions,
     reaction: loadReactions,
-    key: loadKeys
+    key: loadKeys,
+    links: loadLinks
 };
 
 async function main() {
     await sequelize.authenticate();
+    await sequelize.sync({ force: true });
     const data = JSON.parse(readFileSync(`../fixtures/${process.env.FIXTURES_FILENAME}`, 'utf8')) as Fixtures;
 
     console.log('Fixtures loading...');
 
-    for (const section of ['service', 'action_catalog', 'reaction_catalog', 'user', 'area', 'action', 'reaction', 'key'] as (keyof Fixtures)[]) {
+    for (const section of [
+        'service',
+        'action_catalog',
+        'reaction_catalog',
+        'user',
+        'area',
+        'action',
+        'reaction',
+        'key',
+        'links'
+    ] as (keyof Fixtures)[]) {
         const rows = data[section];
 
         if (rows && rows.length > 0) {
@@ -186,6 +217,8 @@ async function main() {
     }
 
     console.log('...Fixtures loaded.');
+    console.log('Loaded fixture keys:', Object.keys(data));
+    console.log('Area rows:', data.area);
 }
 
 main()

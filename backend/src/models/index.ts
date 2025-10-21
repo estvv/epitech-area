@@ -9,6 +9,7 @@ import Action from '@/models/action.js';
 import ActionCatalog from '@/models/actionCatalog.js';
 import Reaction from '@/models/reaction.js';
 import ReactionCatalog from '@/models/reactionCatalog.js';
+import Links from '@/models/links.js';
 
 const models = {
     User: User.initModel(sequelize),
@@ -18,7 +19,8 @@ const models = {
     Action: Action.initModel(sequelize),
     ActionCatalog: ActionCatalog.initModel(sequelize),
     Reaction: Reaction.initModel(sequelize),
-    ReactionCatalog: ReactionCatalog.initModel(sequelize)
+    ReactionCatalog: ReactionCatalog.initModel(sequelize),
+    Links: Links.initModel(sequelize)
 };
 
 const setupAssociations = () => {

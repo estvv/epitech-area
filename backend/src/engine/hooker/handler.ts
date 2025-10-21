@@ -21,8 +21,8 @@ export const hooksHandler: Record<string, (payload: any, ...args: any[]) => bool
     'google.drive.editFile': googleDriveEditFileHook
 };
 
-export function isHookTriggered(action_code: string, payload: any, ...args: any[]): boolean {
-    const hook = hooksHandler[action_code];
+export function isHookTriggered(payload: any, ...args: any[]): boolean {
+    const hook = hooksHandler[payload.action_code];
 
     if (!hook) {
         console.warn("Can't trigger this action because there is no hooks linked to it.");

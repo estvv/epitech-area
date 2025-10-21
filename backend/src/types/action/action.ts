@@ -25,6 +25,10 @@ export type ActionResult<T> = {
     action_code: string;
     user_id: number;
     result: T;
+    link_target?: {
+        action_id?: number;
+        reaction_id?: number;
+    };
 };
 
 // Requests / Responses

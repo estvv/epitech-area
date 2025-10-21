@@ -32,7 +32,7 @@ export async function clashroyaleGameFinished(payload: ActionPayload<ClashRoyale
             }
         });
 
-        if (!isHookTriggered(payload.action_code, payload.payload, cache, res.data ?? [])) {
+        if (!isHookTriggered(payload, cache, res.data ?? [])) {
             return null;
         }
 

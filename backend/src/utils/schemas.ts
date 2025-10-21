@@ -4,6 +4,7 @@ import Action from '../models/action.js';
 import Reaction from '../models/reaction.js';
 import ActionCatalog from '../models/actionCatalog.js';
 import ReactionCatalog from '../models/reactionCatalog.js';
+import Links from '../models/links.js';
 
 const ajv = new Ajv({ allErrors: true, strict: false });
 
@@ -34,7 +35,7 @@ export function applyDefaults(schema: any, payload: any) {
 }
 
 export async function findReactionsByArea(areaId: number) {
-    return Reaction.findOne({ where: { area_id: areaId } });
+    return await Reaction.findAll({ where: { area_id: areaId } });
 }
 
 export async function getReactionSchema(reactionCode: string) {
@@ -50,9 +51,13 @@ export async function getActionSchema(actionCode: string) {
 }
 
 export async function findActiveAreas() {
-    return Area.findAll({ where: { is_enabled: true } });
+    return await Area.findAll({ where: { is_enabled: true } });
 }
 
-export async function findActionsByArea(areaId: number) {
-    return Action.findAll({ where: { area_id: areaId } });
+export async function findActionsByArea(area_id: number) {
+    return await Action.findAll({ where: { area_id } });
+}
+
+export async function findLinksByArea(area_id: number) {
+    return await Links.findOne({ where: { area_id } });
 }
