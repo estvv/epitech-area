@@ -37,7 +37,7 @@ export async function startWatcher() {
                     continue;
                 }
 
-                const schema = await getActionSchema(action_code) || {};
+                const schema = (await getActionSchema(action_code)) || {};
                 const { ok, errors } = validatePayload(schema, payload);
 
                 if (!ok) {

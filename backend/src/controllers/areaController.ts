@@ -24,7 +24,6 @@ import ReactionCatalog from '@/models/reactionCatalog.js';
 import handlingError from '@/utils/handlingErrors.js';
 import deleteGitHubWebhook from '@/utils/githubUtils/githubWebhookDelete.js';
 
-
 // Utils
 async function findAreaByIdAndUserId(areaId: number | string, userId: number) {
     return Area.findOne({ where: { id: areaId, user_id: userId } });
@@ -164,7 +163,7 @@ export const deleteAreaById = async (req: DeleteAreaRequest, res: Response) => {
         }
         const actions = await Action.findAll({ where: { area_id: id } });
 
-        actions.forEach(async (action) => {
+        actions.forEach(async action => {
             if (action.webhook_id) {
                 await deleteGitHubWebhook(req, action);
             }

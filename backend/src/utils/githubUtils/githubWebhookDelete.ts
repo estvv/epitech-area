@@ -30,7 +30,6 @@ async function deleteGitHubWebhook(req: DeleteAreaRequest, action: Action) {
         console.log(`Webhook deleted for repo: ${repoName}, ID: ${action.webhook_id}`);
 
         await Action.update({ webhook_id: undefined }, { where: { id: action.id } });
-
     } catch (err: any) {
         if (err.response && err.response.status === 404) {
             console.warn(`Webhook ${action.webhook_id} already deleted or not found.`);

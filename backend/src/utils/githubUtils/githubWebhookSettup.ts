@@ -13,7 +13,7 @@ async function getGitHubOwner(token: string, repoName: string): Promise<string |
         const response = await axios.get('https://api.github.com/user/repos', {
             headers: { Authorization: `Bearer ${token}` }
         });
-        const repo = response.data.find((r: {name: string}) => r.name === repoName);
+        const repo = response.data.find((r: { name: string }) => r.name === repoName);
         const owner = repo ? repo.owner.login : null;
         return owner;
     } catch (error) {
