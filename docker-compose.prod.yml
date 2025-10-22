@@ -73,6 +73,8 @@ services:
       - GITHUB_WEBHOOK_SECRET
       - AREA_EMAIL
       - AREA_EMAIL_PASSWORD
+      - BRAWL_STARS_TOKEN
+      - CLASH_ROYALE_TOKEN
 
   ########################################
   # APK Builder (Mobile)
@@ -110,6 +112,11 @@ services:
       - GITHUB_CALLBACK_URL
       - GITHUB_WEBHOOK_URL
       - GITHUB_WEBHOOK_SECRET
+      - SPOTIFY_CLIENT_ID
+      - SPOTIFY_CLIENT_SECRET
+      - SPOTIFY_REDIRECT_URI
+      - BRAWL_STARS_TOKEN
+      - CLASH_ROYALE_TOKEN
     command: >
       npx tsx src/engine/worker/index.ts
 
@@ -139,6 +146,11 @@ services:
       - GITHUB_CALLBACK_URL
       - GITHUB_WEBHOOK_URL
       - GITHUB_WEBHOOK_SECRET
+      - SPOTIFY_CLIENT_ID
+      - SPOTIFY_CLIENT_SECRET
+      - SPOTIFY_REDIRECT_URI
+      - BRAWL_STARS_TOKEN
+      - CLASH_ROYALE_TOKEN
     command: >
       npx tsx src/engine/watcher/index.ts
 
