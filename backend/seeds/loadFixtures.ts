@@ -21,15 +21,14 @@ dotenv.config({ path: resolve(__dirname, './../../.env') });
 // prod
 // const pwd = "";
 // `postgres://dev:${pwd}@${process.env.DB_HOST}:5454/dev_db`
+// ou
+// `postgres://${process.env.DB_USER}:${pwd}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`,
 
 // local
 // `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`
 
-//TODO change back to local
-const pwd = "8uA15}-4=Bc8j[&u1MC}w+Pg9";
 const sequelize = new Sequelize(
-    `postgres://${process.env.DB_USER}:${pwd}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`,
-    // `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`,
+    `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`,
     {
         logging: false
     }

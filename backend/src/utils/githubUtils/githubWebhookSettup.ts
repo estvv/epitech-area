@@ -8,19 +8,6 @@ import Action from '../../models/action.js';
 
 dotenv.config();
 
-//TODO a check integration
-// async function getGitHubRepos(token: string): Promise<string[] | null> {
-//   try {
-//     const response = await axios.get('https://api.github.com/user/repos', {
-//       headers: { Authorization: `Bearer ${token}` }
-//     });
-//     return response.data.map((repo: {full_name: string}) => repo.full_name);
-//   } catch (error) {
-//     console.error('Error fetching GitHub repositories:', error);
-//     return null;
-//   }
-// }
-
 async function getGitHubOwner(token: string, repoName: string): Promise<string | null> {
     try {
         const response = await axios.get('https://api.github.com/user/repos', {
