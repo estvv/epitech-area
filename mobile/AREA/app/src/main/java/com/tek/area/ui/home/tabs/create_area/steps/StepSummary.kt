@@ -43,8 +43,8 @@ fun StepSummary(
                 state.selectedAction?.let { it1 ->
                     AreaActionOrReactionInformation(
                         Icons.Outlined.Bolt,
-                        it.name,
-                        it1.name
+                        it1.code,
+                        it1.description
                     )
                 }
             }
@@ -57,15 +57,15 @@ fun StepSummary(
                 state.selectedReaction?.let { it1 ->
                     AreaActionOrReactionInformation(
                         Icons.Outlined.Bolt,
-                        it.name,
-                        it1.name
+                        it1.code,
+                        it1.description
                     )
                 }
             }
         }
 
         Text(
-            "When ${state.selectedAction?.name?.lowercase()} in ${state.selectedActionService?.name}, ${state.selectedReaction?.name?.lowercase()} automatically in ${state.selectedReactionService?.name}.",
+            "When ${state.selectedAction?.code?.lowercase()} in ${state.selectedActionService}, ${state.selectedReaction?.code?.lowercase()} automatically in ${state.selectedReactionService}.",
             style = MaterialTheme.typography.bodyLarge
         )
 

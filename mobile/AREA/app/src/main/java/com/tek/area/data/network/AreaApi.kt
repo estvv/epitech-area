@@ -1,10 +1,10 @@
 package com.tek.area.data.network
 
 import com.tek.area.BuildConfig
-import com.tek.area.data.model.ActionReaction
 import com.tek.area.data.model.Area
 import com.tek.area.data.model.ErrorResponse
-import com.tek.area.data.model.Service
+import com.tek.area.data.model.ServiceActions
+import com.tek.area.data.model.ServiceReactions
 import com.tek.area.data.preferences.AuthPreferences
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -89,42 +89,17 @@ class AreaApi(private val authPreferences: AuthPreferences) {
         return postAreaAction(areaId, "disable")
     }
 
-    suspend fun getServices(): ApiResult<List<Service>> {
+    suspend fun getActions(): ApiResult<List<ServiceActions>> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
 
         return try {
-            val response: HttpResponse = client.get("$baseUrl/services") {
+            val response: HttpResponse = client.get("$baseUrl/areas/all/actions") {
                 contentType(ContentType.Application.Json)
                 header("Cookie", authHeader)
             }
 
             if (response.status.isSuccess()) {
-                val services = response.body<List<Service>>()
-                ApiResult.Success(services)
-            } else {
-                val errorResponse = response.body<ErrorResponse>()
-                ApiResult.Error(errorResponse.error)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            ApiResult.Error(e.message ?: "An unknown error occurred")
-        }
-    }
-
-    private suspend fun getActionsOrReactions(
-        serviceId: String,
-        endpointType: String
-    ): ApiResult<List<ActionReaction>> {
-        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
-
-        return try {
-            val response: HttpResponse = client.get("$baseUrl/services/$serviceId/$endpointType") {
-                contentType(ContentType.Application.Json)
-                header("Cookie", authHeader)
-            }
-
-            if (response.status.isSuccess()) {
-                val data = response.body<List<ActionReaction>>()
+                val data = response.body<List<ServiceActions>>()
                 ApiResult.Success(data)
             } else {
                 val errorResponse = response.body<ErrorResponse>()
@@ -136,11 +111,25 @@ class AreaApi(private val authPreferences: AuthPreferences) {
         }
     }
 
-    suspend fun getServiceActions(serviceId: String): ApiResult<List<ActionReaction>> {
-        return getActionsOrReactions(serviceId, "actions")
-    }
+    suspend fun getReactions(): ApiResult<List<ServiceReactions>> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
 
-    suspend fun getServiceReactions(serviceId: String): ApiResult<List<ActionReaction>> {
-        return getActionsOrReactions(serviceId, "reactions")
+        return try {
+            val response: HttpResponse = client.get("$baseUrl/areas/all/reactions") {
+                contentType(ContentType.Application.Json)
+                header("Cookie", authHeader)
+            }
+
+            if (response.status.isSuccess()) {
+                val data = response.body<List<ServiceReactions>>()
+                ApiResult.Success(data)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
     }
 }

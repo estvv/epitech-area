@@ -52,13 +52,20 @@ fun CreateAreaScreen(
                 0 -> StepSelectAction(
                     state = uiState,
                     onServiceSelected = { viewModel.onActionServiceSelected(it) },
-                    onActionSelected = { viewModel.onActionSelected(it) }
+                    onActionSelected = { viewModel.onActionSelected(it) },
+                    onPayloadChanged = { key, value ->
+                        viewModel.onActionPayloadChanged(
+                            key,
+                            value
+                        )
+                    }
                 )
 
                 1 -> StepSelectReaction(
                     state = uiState,
                     onServiceSelected = { viewModel.onReactionServiceSelected(it) },
-                    onReactionSelected = { viewModel.onReactionSelected(it) }
+                    onReactionSelected = { viewModel.onReactionSelected(it) },
+                    onPayloadChanged = { key, value -> viewModel.onReactionPayloadChanged(key, value) }
                 )
 
                 2 -> StepSummary(

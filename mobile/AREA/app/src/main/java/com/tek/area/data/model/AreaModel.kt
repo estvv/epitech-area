@@ -2,7 +2,7 @@ package com.tek.area.data.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonElement
 
 @Serializable
 data class Area(
@@ -20,23 +20,50 @@ data class Area(
 )
 
 @Serializable
-data class Service(
-    val code: String,
-    val name: String
+data class Property(
+    val type: String,
+    val unit: String? = null
 )
 
 @Serializable
-data class ActionReaction(
-    val id: Int,
+data class Schema(
+    val example: Map<String, JsonElement>,
+    val required: List<String>,
+    val properties: Map<String, Property>
+)
+
+@Serializable
+data class Action(
     val code: String,
-    val name: String,
+    @SerialName("service_code")
+    val serviceCode: String,
     val description: String,
-    @SerialName("service_id")
-    val serviceId: String,
-    val service: Service,
-    val icon: String? = null,
     @SerialName("payload_schema")
-    val payloadSchema: JsonObject? = null,
+    val payloadSchema: Schema,
     @SerialName("result_schema")
-    val outputSchema: JsonObject? = null
+    val resultSchema: Schema
+)
+
+@Serializable
+data class Reaction(
+    val code: String,
+    @SerialName("service_code")
+    val serviceCode: String,
+    val description: String,
+    @SerialName("payload_schema")
+    val payloadSchema: Schema,
+    @SerialName("result_schema")
+    val resultSchema: Schema
+)
+
+@Serializable
+data class ServiceActions(
+    val service: String,
+    val actions: List<Action>
+)
+
+@Serializable
+data class ServiceReactions(
+    val service: String,
+    val reactions: List<Reaction>
 )
