@@ -81,8 +81,25 @@
     }
   ],
   "user": [
+    {
+      "id": 1,
+      "role": "user",
+      "name": "area8540@gmail.com",
+      "email": "area8540@gmail.com",
+      "password": "",
+      "github_id": "235320748",
+      "is_email_confirmed": true
+    }
   ],
   "key": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "service_code": "github",
+      "api_key": "add api key for tests",
+      "expires_at": "2025-10-07 07:53:47.278000 +00:00",
+      "refresh_key": ""
+    }
   ],
   "area": [
     {
