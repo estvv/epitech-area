@@ -69,6 +69,8 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+      - GITHUB_WEBHOOK_URL
+      - GITHUB_WEBHOOK_SECRET
       - AREA_EMAIL
       - AREA_EMAIL_PASSWORD
 
@@ -106,6 +108,8 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+      - GITHUB_WEBHOOK_URL
+      - GITHUB_WEBHOOK_SECRET
     command: >
       npx tsx src/engine/worker/index.ts
 
@@ -133,6 +137,8 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+      - GITHUB_WEBHOOK_URL
+      - GITHUB_WEBHOOK_SECRET
     command: >
       npx tsx src/engine/watcher/index.ts
 
