@@ -43,6 +43,7 @@ import com.tek.area.ui.home.tabs.AREAsScreenContent
 import com.tek.area.ui.home.tabs.HomeScreenContent
 import com.tek.area.ui.home.tabs.ProfileScreenContent
 import com.tek.area.ui.home.tabs.create_area.CreateAreaScreen
+import com.tek.area.ui.home.tabs.create_area.CreateAreaViewModel
 import com.tek.area.ui.theme.AREATheme
 
 data class BottomNavItem(
@@ -56,6 +57,7 @@ data class BottomNavItem(
 @Composable
 fun HomeScreen(
     homeViewModel: HomeViewModel = viewModel(),
+    createAreaViewModel: CreateAreaViewModel = viewModel(),
     onLogout: () -> Unit = {}
 ) {
     val items = listOf(
@@ -101,6 +103,9 @@ fun HomeScreen(
     LaunchedEffect(selectedItemIndex) {
         if (selectedItemIndex == 0) {
             homeViewModel.getAreas()
+        }
+        if (selectedItemIndex != 2) {
+            createAreaViewModel.resetState()
         }
     }
 
@@ -214,7 +219,11 @@ fun HomeScreen(
                     }
                 }
 
-                2 -> CreateAreaScreen(onNavigateBack = { selectedItemIndex = 0 })
+                2 -> CreateAreaScreen(
+                    viewModel = createAreaViewModel,
+                    onNavigateBack = { selectedItemIndex = 0 }
+                )
+
                 3 -> Text(stringResource(R.string.home_screen_activity))
                 4 -> {
                     userInfo?.let {

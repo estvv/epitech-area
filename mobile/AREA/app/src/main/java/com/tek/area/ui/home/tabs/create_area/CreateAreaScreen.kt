@@ -18,9 +18,9 @@ import com.tek.area.ui.theme.AREATheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateAreaScreen(
+    viewModel: CreateAreaViewModel,
     onNavigateBack: () -> Unit
 ) {
-    val viewModel: CreateAreaViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
@@ -114,6 +114,6 @@ private fun isNextStepEnabled(state: CreateAreaUiState): Boolean {
 @Composable
 private fun CreateAreaScreenPreview() {
     AREATheme {
-        CreateAreaScreen(onNavigateBack = {})
+        CreateAreaScreen(viewModel = viewModel(), onNavigateBack = {})
     }
 }

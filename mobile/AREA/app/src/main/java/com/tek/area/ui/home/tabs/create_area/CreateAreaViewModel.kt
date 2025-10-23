@@ -167,6 +167,27 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun resetState() {
+        _uiState.update {
+            it.copy(
+                currentStep = 0,
+                availableActions = emptyList(),
+                selectedActionService = null,
+                selectedAction = null,
+                actionPayload = emptyMap(),
+                availableReactions = emptyList(),
+                selectedReactionService = null,
+                selectedReaction = null,
+                reactionPayload = emptyMap(),
+                areaName = "",
+                areaDescription = "",
+                isEnabledOnCreate = true,
+                isLoading = false,
+                creationError = null
+            )
+        }
+    }
+
     fun createArea(onSuccess: () -> Unit) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, creationError = null) }
