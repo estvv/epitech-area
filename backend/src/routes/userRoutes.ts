@@ -11,7 +11,9 @@ import {
     createUserAsAdmin,
     getUserByIdAsAdmin,
     updateUserByIdAsAdmin,
-    deleteUserAsAdmin
+    deleteUserAsAdmin,
+    patchUserProfile,
+    getUserServices
 } from '../controllers/userController.js';
 
 const router = express.Router();
@@ -19,6 +21,8 @@ const router = express.Router();
 // User
 router.get('/me', authenticateToken, getUserProfile);
 router.put('/me', authenticateToken, updateUserProfile);
+router.patch('/me', authenticateToken, patchUserProfile);
+router.get('/services', authenticateToken, getUserServices);
 
 router.get('/', authenticateAdminToken, getUsersAsAdmin);
 router.post('/', authenticateAdminToken, createUserAsAdmin);
