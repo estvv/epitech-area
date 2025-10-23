@@ -10,11 +10,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,6 +34,7 @@ import com.tek.area.ui.home.tabs.create_area.CreateAreaUiState
 import com.tek.area.ui.home.tabs.create_area.ReactionCard
 import com.tek.area.ui.home.tabs.create_area.ServiceReactionCard
 
+@OptIn(ExperimentalMaterial3Api::class) // Added for ExposedDropdownMenuBox
 @Composable
 fun StepSelectReaction(
     state: CreateAreaUiState,
@@ -99,64 +108,108 @@ fun StepSelectReaction(
                         val isRequired = state.selectedReaction.payloadSchema.required.contains(key)
                         val labelText =
                             "${key.replaceFirstChar { it.uppercase() }}${if (isRequired) "*" else ""}"
+                        val value = state.reactionPayload[key] ?: ""
 
-                        when (property.type) {
-                            "boolean" -> {
-                                val isChecked =
-                                    state.reactionPayload[key]?.toBooleanStrictOrNull() ?: false
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(labelText)
-                                    Switch(
-                                        checked = isChecked,
-                                        onCheckedChange = { onPayloadChanged(key, it.toString()) }
-                                    )
-                                }
-                            }
+                        // Check if the property has a list of values
+                        if (!property.values.isNullOrEmpty()) {
+                            // --- Render Dropdown Menu ---
+                            var isExpanded by remember { mutableStateOf(false) }
 
-                            "number" -> {
-                                val value = state.reactionPayload[key] ?: ""
+                            ExposedDropdownMenuBox(
+                                expanded = isExpanded,
+                                onExpandedChange = { isExpanded = !isExpanded },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
                                 OutlinedTextField(
                                     value = value,
-                                    onValueChange = { newValue ->
-                                        if (newValue.all { it.isDigit() }) {
-                                            onPayloadChanged(key, newValue)
-                                        }
+                                    onValueChange = {}, // Not editable directly
+                                    readOnly = true,
+                                    label = { Text(labelText) },
+                                    trailingIcon = {
+                                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded)
                                     },
-                                    label = { Text(labelText) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    isError = isRequired && value.isBlank(),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
                                 )
-                                if (isRequired && value.isBlank()) {
-                                    Text(
-                                        text = stringResource(R.string.create_area_payload_required_field_error),
-                                        color = MaterialTheme.colorScheme.error,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier.padding(start = 16.dp)
-                                    )
+                                ExposedDropdownMenu(
+                                    expanded = isExpanded,
+                                    onDismissRequest = { isExpanded = false }
+                                ) {
+                                    property.values.forEach { selectionOption ->
+                                        DropdownMenuItem(
+                                            text = { Text(selectionOption) },
+                                            onClick = {
+                                                onPayloadChanged(key, selectionOption)
+                                                isExpanded = false
+                                            }
+                                        )
+                                    }
                                 }
                             }
+                        } else {
+                            // --- Render based on type (existing logic) ---
+                            when (property.type) {
+                                "boolean" -> {
+                                    val isChecked =
+                                        value.toBooleanStrictOrNull() ?: false
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(labelText)
+                                        Switch(
+                                            checked = isChecked,
+                                            onCheckedChange = {
+                                                onPayloadChanged(
+                                                    key,
+                                                    it.toString()
+                                                )
+                                            }
+                                        )
+                                    }
+                                }
 
-                            else -> { // Handles "string", etc.
-                                val value = state.reactionPayload[key] ?: ""
-                                OutlinedTextField(
-                                    value = value,
-                                    onValueChange = { onPayloadChanged(key, it) },
-                                    label = { Text(labelText) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    isError = isRequired && value.isBlank()
-                                )
-                                if (isRequired && value.isBlank()) {
-                                    Text(
-                                        text = stringResource(R.string.create_area_payload_required_field_error),
-                                        color = MaterialTheme.colorScheme.error,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier.padding(start = 16.dp)
+                                "number" -> {
+                                    OutlinedTextField(
+                                        value = value,
+                                        onValueChange = { newValue ->
+                                            if (newValue.all { it.isDigit() }) {
+                                                onPayloadChanged(key, newValue)
+                                            }
+                                        },
+                                        label = { Text(labelText) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        isError = isRequired && value.isBlank(),
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                                     )
+                                    if (isRequired && value.isBlank()) {
+                                        Text(
+                                            text = stringResource(R.string.create_area_payload_required_field_error),
+                                            color = MaterialTheme.colorScheme.error,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            modifier = Modifier.padding(start = 16.dp)
+                                        )
+                                    }
+                                }
+
+                                else -> { // Handles "string", etc.
+                                    OutlinedTextField(
+                                        value = value,
+                                        onValueChange = { onPayloadChanged(key, it) },
+                                        label = { Text(labelText) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        isError = isRequired && value.isBlank()
+                                    )
+                                    if (isRequired && value.isBlank()) {
+                                        Text(
+                                            text = stringResource(R.string.create_area_payload_required_field_error),
+                                            color = MaterialTheme.colorScheme.error,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            modifier = Modifier.padding(start = 16.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

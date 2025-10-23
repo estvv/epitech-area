@@ -85,8 +85,10 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update {
             it.copy(
                 selectedAction = action,
-                // Initialize payload map with empty strings for each property
-                actionPayload = action.payloadSchema.properties.keys.associateWith { "" }
+                // Initialize payload map with default values if they exist
+                actionPayload = action.payloadSchema.properties.mapValues { (_, property) ->
+                    property.default ?: ""
+                }
             )
         }
     }
@@ -117,7 +119,10 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update {
             it.copy(
                 selectedReaction = reaction,
-                reactionPayload = reaction.payloadSchema.properties.keys.associateWith { "" }
+                // Initialize payload map with default values if they exist
+                reactionPayload = reaction.payloadSchema.properties.mapValues { (_, property) ->
+                    property.default ?: ""
+                }
             )
         }
     }

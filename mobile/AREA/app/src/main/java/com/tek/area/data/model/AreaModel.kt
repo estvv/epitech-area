@@ -22,7 +22,9 @@ data class Area(
 @Serializable
 data class Property(
     val type: String,
-    val unit: String? = null
+    val unit: String? = null,
+    val values: List<String>? = null,
+    val default: String? = null
 )
 
 @Serializable
