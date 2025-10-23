@@ -16,7 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tek.area.R
 import com.tek.area.ui.home.tabs.AreaActionOrReactionInformation
 import com.tek.area.ui.home.tabs.create_area.CreateAreaUiState
 
@@ -32,7 +34,10 @@ fun StepSummary(
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Step 3: Summary", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            stringResource(R.string.create_area_step3_title),
+            style = MaterialTheme.typography.headlineSmall
+        )
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -65,7 +70,13 @@ fun StepSummary(
         }
 
         Text(
-            "When ${state.selectedAction?.code?.lowercase()} in ${state.selectedActionService}, ${state.selectedReaction?.code?.lowercase()} automatically in ${state.selectedReactionService}.",
+            stringResource(
+                R.string.create_area_summary_description,
+                state.selectedAction?.code.orEmpty(),
+                state.selectedActionService.orEmpty(),
+                state.selectedReaction?.code.orEmpty(),
+                state.selectedReactionService.orEmpty()
+            ),
             style = MaterialTheme.typography.bodyLarge
         )
 
@@ -74,7 +85,7 @@ fun StepSummary(
         OutlinedTextField(
             value = state.areaName,
             onValueChange = onNameChanged,
-            label = { Text("AREA Name*") },
+            label = { Text(stringResource(R.string.create_area_name_label)) },
             modifier = Modifier.fillMaxWidth(),
             isError = state.areaName.isBlank()
         )
@@ -82,7 +93,7 @@ fun StepSummary(
         OutlinedTextField(
             value = state.areaDescription,
             onValueChange = onDescriptionChanged,
-            label = { Text("AREA Description") },
+            label = { Text(stringResource(R.string.create_area_description_label)) },
             modifier = Modifier.fillMaxWidth()
         )
     }

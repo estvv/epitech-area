@@ -29,25 +29,6 @@ fun CreateAreaBottomBar(
     onBackClick: () -> Unit,
     onCreateClick: () -> Unit
 ) {
-//    Row(
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .padding(16.dp),
-//        horizontalArrangement = Arrangement.SpaceBetween
-//    ) {
-//        Button(onClick = onBackClick) {
-//            Text("Back")
-//        }
-//        if (currentStep < 2) {
-//            Button(onClick = onNextClick, enabled = isNextEnabled) {
-//                Text("Next")
-//            }
-//        } else {
-//            Button(onClick = onCreateClick, enabled = isNextEnabled) {
-//                Text("Create AREA")
-//            }
-//        }
-//    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -80,7 +61,7 @@ fun CreateAreaBottomBar(
         ) {
             Text(
                 if (currentStep == 2)
-                    "Create AREA"
+                    stringResource(R.string.home_create_area_button)
                 else
                     stringResource(R.string.nav_next)
             )

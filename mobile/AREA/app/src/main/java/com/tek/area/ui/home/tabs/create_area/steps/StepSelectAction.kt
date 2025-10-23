@@ -17,8 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.tek.area.R
 import com.tek.area.data.model.Action
 import com.tek.area.ui.home.tabs.create_area.ActionCard
 import com.tek.area.ui.home.tabs.create_area.CreateAreaUiState
@@ -33,14 +35,17 @@ fun StepSelectAction(
 ) {
     LazyColumn(modifier = Modifier.padding(horizontal = 16.dp)) {
         item {
-            Text("Step 1: Choose an Action", style = MaterialTheme.typography.headlineSmall)
-            Text("Select a service to see its available actions.")
+            Text(
+                stringResource(R.string.create_area_step1_title),
+                style = MaterialTheme.typography.headlineSmall
+            )
+            Text(stringResource(R.string.create_area_step1_description))
         }
 
         // --- Service Selection ---
         item {
             Text(
-                "Services",
+                stringResource(R.string.create_area_services_label),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 16.dp)
             )
@@ -57,7 +62,10 @@ fun StepSelectAction(
         if (state.selectedActionService != null) {
             item {
                 Text(
-                    "Actions for ${state.selectedActionService}",
+                    stringResource(
+                        R.string.create_area_actions_for_service_title,
+                        state.selectedActionService
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 16.dp)
                 )
@@ -71,7 +79,7 @@ fun StepSelectAction(
                     )
                 }
             } else {
-                item { Text("No actions available for this service.") }
+                item { Text(stringResource(R.string.create_area_no_actions_available)) }
             }
         }
 
@@ -80,7 +88,10 @@ fun StepSelectAction(
             item {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
                     Text(
-                        "Configure Action: ${state.selectedAction.code}",
+                        stringResource(
+                            R.string.create_area_configure_action_title,
+                            state.selectedAction.code
+                        ),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -122,7 +133,7 @@ fun StepSelectAction(
                                 )
                                 if (isRequired && value.isBlank()) {
                                     Text(
-                                        text = "This field is required.",
+                                        text = stringResource(R.string.create_area_payload_required_field_error),
                                         color = MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodySmall,
                                         modifier = Modifier.padding(start = 16.dp)
@@ -141,7 +152,7 @@ fun StepSelectAction(
                                 )
                                 if (isRequired && value.isBlank()) {
                                     Text(
-                                        text = "This field is required.",
+                                        text = stringResource(R.string.create_area_payload_required_field_error),
                                         color = MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodySmall,
                                         modifier = Modifier.padding(start = 16.dp)

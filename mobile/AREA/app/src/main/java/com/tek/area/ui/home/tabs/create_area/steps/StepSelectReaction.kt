@@ -17,8 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.tek.area.R
 import com.tek.area.data.model.Reaction
 import com.tek.area.ui.home.tabs.create_area.CreateAreaUiState
 import com.tek.area.ui.home.tabs.create_area.ReactionCard
@@ -33,14 +35,17 @@ fun StepSelectReaction(
 ) {
     LazyColumn(modifier = Modifier.padding(horizontal = 16.dp)) {
         item {
-            Text("Step 2: Choose a Reaction", style = MaterialTheme.typography.headlineSmall)
-            Text("Select a service to see its available reactions.")
+            Text(
+                stringResource(R.string.create_area_step2_title),
+                style = MaterialTheme.typography.headlineSmall
+            )
+            Text(stringResource(R.string.create_area_step2_description))
         }
 
         // --- Service Selection ---
         item {
             Text(
-                "Services",
+                stringResource(R.string.create_area_services_label),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 16.dp)
             )
@@ -57,7 +62,10 @@ fun StepSelectReaction(
         if (state.selectedReactionService != null) {
             item {
                 Text(
-                    "Reactions for ${state.selectedReactionService}",
+                    stringResource(
+                        R.string.create_area_reactions_for_service_title,
+                        state.selectedReactionService
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 16.dp)
                 )
@@ -71,7 +79,7 @@ fun StepSelectReaction(
                     )
                 }
             } else {
-                item { Text("No reactions available for this service.") }
+                item { Text(stringResource(R.string.create_area_no_reactions_available)) }
             }
         }
 
@@ -80,7 +88,10 @@ fun StepSelectReaction(
             item {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
                     Text(
-                        "Configure Reaction: ${state.selectedReaction.code}",
+                        stringResource(
+                            R.string.create_area_configure_reaction_title,
+                            state.selectedReaction.code
+                        ),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -107,7 +118,7 @@ fun StepSelectReaction(
                             }
 
                             "number" -> {
-                                val value = state.actionPayload[key] ?: ""
+                                val value = state.reactionPayload[key] ?: ""
                                 OutlinedTextField(
                                     value = value,
                                     onValueChange = { newValue ->
@@ -122,7 +133,7 @@ fun StepSelectReaction(
                                 )
                                 if (isRequired && value.isBlank()) {
                                     Text(
-                                        text = "This field is required.",
+                                        text = stringResource(R.string.create_area_payload_required_field_error),
                                         color = MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodySmall,
                                         modifier = Modifier.padding(start = 16.dp)
@@ -130,7 +141,7 @@ fun StepSelectReaction(
                                 }
                             }
 
-                            else -> { // Handles "string" etc.
+                            else -> { // Handles "string", etc.
                                 val value = state.reactionPayload[key] ?: ""
                                 OutlinedTextField(
                                     value = value,
@@ -141,7 +152,7 @@ fun StepSelectReaction(
                                 )
                                 if (isRequired && value.isBlank()) {
                                     Text(
-                                        text = "This field is required.",
+                                        text = stringResource(R.string.create_area_payload_required_field_error),
                                         color = MaterialTheme.colorScheme.error,
                                         style = MaterialTheme.typography.bodySmall,
                                         modifier = Modifier.padding(start = 16.dp)
