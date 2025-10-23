@@ -36,7 +36,8 @@ data class CreateAreaUiState(
 
     // Summary state
     val areaName: String = "",
-    val areaDescription: String = ""
+    val areaDescription: String = "",
+    val isEnabledOnCreate: Boolean = true // Added this line
 )
 
 class CreateAreaViewModel(application: Application) : AndroidViewModel(application) {
@@ -142,6 +143,11 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
 
     fun onAreaDescriptionChange(description: String) {
         _uiState.update { it.copy(areaDescription = description) }
+    }
+
+    // Added this function
+    fun onAreaEnabledChange(isEnabled: Boolean) {
+        _uiState.update { it.copy(isEnabledOnCreate = isEnabled) }
     }
 
     // --- Navigation Methods ---

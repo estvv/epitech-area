@@ -65,18 +65,14 @@ fun CreateAreaScreen(
                     state = uiState,
                     onServiceSelected = { viewModel.onReactionServiceSelected(it) },
                     onReactionSelected = { viewModel.onReactionSelected(it) },
-                    onPayloadChanged = { key, value ->
-                        viewModel.onReactionPayloadChanged(
-                            key,
-                            value
-                        )
-                    }
+                    onPayloadChanged = { key, value -> viewModel.onReactionPayloadChanged(key, value) }
                 )
 
                 2 -> StepSummary(
                     state = uiState,
                     onNameChanged = { viewModel.onAreaNameChange(it) },
-                    onDescriptionChanged = { viewModel.onAreaDescriptionChange(it) }
+                    onDescriptionChanged = { viewModel.onAreaDescriptionChange(it) },
+                    onEnabledChanged = { viewModel.onAreaEnabledChange(it) } // Added this line
                 )
             }
         }

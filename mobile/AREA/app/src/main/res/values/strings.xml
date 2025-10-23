@@ -119,5 +119,5 @@
     <string name="create_area_name_label">AREA Name*</string>
     <string name="create_area_description_label">AREA Description</string>
     <string name="create_area_summary_description">When %1$s in %2$s, %3$s automatically in %4$s.</string>
-
+    <string name="create_area_enable_label">Enable AREA after creation</string>
 </resources>

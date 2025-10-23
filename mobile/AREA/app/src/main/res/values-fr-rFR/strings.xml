@@ -116,4 +116,5 @@
     <string name="create_area_name_label">Nom de l\'AREA*</string>
     <string name="create_area_description_label">Description de l\'AREA</string>
     <string name="create_area_summary_description">Quand %1$s dans %2$s, %3$s automatiquement dans %4$s.</string>
+    <string name="create_area_enable_label">Activer l\'AREA après création</string>
 </resources>
