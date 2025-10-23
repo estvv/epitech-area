@@ -65,7 +65,12 @@ fun CreateAreaScreen(
                     state = uiState,
                     onServiceSelected = { viewModel.onReactionServiceSelected(it) },
                     onReactionSelected = { viewModel.onReactionSelected(it) },
-                    onPayloadChanged = { key, value -> viewModel.onReactionPayloadChanged(key, value) }
+                    onPayloadChanged = { key, value ->
+                        viewModel.onReactionPayloadChanged(
+                            key,
+                            value
+                        )
+                    }
                 )
 
                 2 -> StepSummary(
@@ -80,8 +85,23 @@ fun CreateAreaScreen(
 
 private fun isNextStepEnabled(state: CreateAreaUiState): Boolean {
     return when (state.currentStep) {
-        0 -> state.selectedAction != null
-        1 -> state.selectedReaction != null
+        // Step 0: Action
+        0 -> {
+            if (state.selectedAction == null) return false
+            // Check if all required fields in the action payload are filled
+            state.selectedAction.payloadSchema.required.all { requiredKey ->
+                state.actionPayload[requiredKey]?.isNotBlank() == true
+            }
+        }
+        // Step 1: Reaction
+        1 -> {
+            if (state.selectedReaction == null) return false
+            // Check if all required fields in the reaction payload are filled
+            state.selectedReaction.payloadSchema.required.all { requiredKey ->
+                state.reactionPayload[requiredKey]?.isNotBlank() == true
+            }
+        }
+        // Step 2: Summary
         2 -> state.areaName.isNotBlank()
         else -> false
     }
