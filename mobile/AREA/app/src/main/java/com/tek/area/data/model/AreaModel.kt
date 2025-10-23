@@ -5,6 +5,14 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
+data class CreateAreaRequest(
+    val name: String,
+    val description: String,
+    @SerialName("is_enabled")
+    val isEnabled: Boolean
+)
+
+@Serializable
 data class Area(
     val id: Int,
     @SerialName("user_id")

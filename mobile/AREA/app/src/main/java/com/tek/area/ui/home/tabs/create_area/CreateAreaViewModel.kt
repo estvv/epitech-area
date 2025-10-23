@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tek.area.data.model.Action
+import com.tek.area.data.model.CreateAreaRequest
 import com.tek.area.data.model.Reaction
 import com.tek.area.data.model.ServiceActions
 import com.tek.area.data.model.ServiceReactions
@@ -37,7 +38,11 @@ data class CreateAreaUiState(
     // Summary state
     val areaName: String = "",
     val areaDescription: String = "",
-    val isEnabledOnCreate: Boolean = true // Added this line
+    val isEnabledOnCreate: Boolean = true,
+
+    // API state
+    val isLoading: Boolean = false,
+    val creationError: String? = null
 )
 
 class CreateAreaViewModel(application: Application) : AndroidViewModel(application) {
@@ -145,7 +150,6 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update { it.copy(areaDescription = description) }
     }
 
-    // Added this function
     fun onAreaEnabledChange(isEnabled: Boolean) {
         _uiState.update { it.copy(isEnabledOnCreate = isEnabled) }
     }
@@ -163,10 +167,33 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun createArea() {
-        // This is where you would make the API call.
-        // For now, we just print the state.
-        println("Creating AREA with state: ${_uiState.value}")
-        // Here you could navigate away or.
+    fun createArea(onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, creationError = null) }
+
+            val state = _uiState.value
+            val request = CreateAreaRequest(
+                name = state.areaName,
+                description = state.areaDescription,
+                isEnabled = state.isEnabledOnCreate
+            )
+
+            when (val result = api.createArea(request)) {
+                is ApiResult.Success -> {
+                    _uiState.update { it.copy(isLoading = false) }
+                    // TODO: In the future, save the result.data.id to link actions/reactions
+                    onSuccess() // Navigate back
+                }
+
+                is ApiResult.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            creationError = result.message
+                        )
+                    }
+                }
+            }
+        }
     }
 }

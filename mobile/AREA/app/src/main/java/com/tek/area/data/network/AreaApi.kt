@@ -2,6 +2,7 @@ package com.tek.area.data.network
 
 import com.tek.area.BuildConfig
 import com.tek.area.data.model.Area
+import com.tek.area.data.model.CreateAreaRequest
 import com.tek.area.data.model.ErrorResponse
 import com.tek.area.data.model.ServiceActions
 import com.tek.area.data.model.ServiceReactions
@@ -13,6 +14,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
@@ -36,6 +38,29 @@ class AreaApi(private val authPreferences: AuthPreferences) {
     private fun getAuthHeader(): String? {
         val token = authPreferences.getUserToken() ?: return null
         return "authcookie=$token"
+    }
+
+    suspend fun createArea(request: CreateAreaRequest): ApiResult<Area> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+
+        return try {
+            val response: HttpResponse = client.post("$baseUrl/areas") {
+                contentType(ContentType.Application.Json)
+                header("Cookie", authHeader)
+                setBody(request)
+            }
+
+            if (response.status.isSuccess()) {
+                val newArea = response.body<Area>()
+                ApiResult.Success(newArea)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
     }
 
     suspend fun getAreas(): ApiResult<List<Area>> {

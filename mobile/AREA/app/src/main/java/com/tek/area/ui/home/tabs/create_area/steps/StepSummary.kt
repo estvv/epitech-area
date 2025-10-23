@@ -24,7 +24,7 @@ fun StepSummary(
     state: CreateAreaUiState,
     onNameChanged: (String) -> Unit,
     onDescriptionChanged: (String) -> Unit,
-    onEnabledChanged: (Boolean) -> Unit // Added this parameter
+    onEnabledChanged: (Boolean) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -36,8 +36,6 @@ fun StepSummary(
             stringResource(R.string.create_area_step3_title),
             style = MaterialTheme.typography.headlineSmall
         )
-
-        // ... (Your existing commented-out Row) ...
 
         Text(
             stringResource(
@@ -79,6 +77,16 @@ fun StepSummary(
             Switch(
                 checked = state.isEnabledOnCreate,
                 onCheckedChange = onEnabledChanged
+            )
+        }
+
+        if (state.creationError != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = state.creationError,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
