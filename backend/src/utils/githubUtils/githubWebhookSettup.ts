@@ -37,43 +37,55 @@ async function getGithubKey(userId: number): Promise<Key | null> {
 }
 
 async function addGitHubWebhook(payload: ActionPayload<GithubPayload>) {
-    const { repoName } = payload.payload;
+    try {
+        const { repoName } = payload.payload;
 
-    const githubKey = await getGithubKey(payload.user_id);
-    if (!githubKey) {
-        throw new Error('GitHub token not found for user');
-    }
-    const owner = await getGitHubOwner(githubKey.api_key, repoName);
-    if (!owner) {
-        throw new Error('GitHub owner not found');
-    }
-
-    const headers = { Authorization: `Bearer ${githubKey.api_key}` };
-    const hooksUrl = `https://api.github.com/repos/${owner}/${repoName}/hooks`;
-
-    const hooksResponse = await axios.get(hooksUrl, { headers });
-    const existing = hooksResponse.data.find((hook: { config?: { url?: string } }) => hook.config?.url === process.env.GITHUB_WEBHOOK_URL);
-
-    if (existing) return null;
-
-    const body = {
-        name: 'web',
-        active: true,
-        events: ['push', 'create', 'pull_request', 'pull_request_review', 'pull_request_review_comment'],
-        config: {
-            url: process.env.GITHUB_WEBHOOK_URL,
-            content_type: 'json',
-            secret: process.env.GITHUB_WEBHOOK_SECRET,
-            insecure_ssl: '0'
+        const githubKey = await getGithubKey(payload.user_id);
+        if (!githubKey) {
+            throw new Error('GitHub token not found for user');
         }
-    };
 
-    const createResponse = await axios.post(hooksUrl, body, { headers });
+        const owner = await getGitHubOwner(githubKey.api_key, repoName);
+        if (!owner) {
+            throw new Error('GitHub owner not found');
+        }
 
-    await Action.update({ webhook_id: createResponse.data.id }, { where: { id: payload.action_id } });
+        const headers = { Authorization: `Bearer ${githubKey.api_key}` };
+        const hooksUrl = `https://api.github.com/repos/${owner}/${repoName}/hooks`;
 
-    console.log(`Created new webhook for ${repoName}: ID ${createResponse.data.id}`);
-    return null;
+        const hooksResponse = await axios.get(hooksUrl, { headers });
+        const existing = hooksResponse.data.find((hook: { config?: { url?: string } }) => hook.config?.url === process.env.GITHUB_WEBHOOK_URL);
+
+        if (existing) {
+            return null;
+        }
+
+        if (!process.env.GITHUB_WEBHOOK_URL || !process.env.GITHUB_WEBHOOK_SECRET) {
+            throw new Error('addGitHubWebhook environment variables not set');
+        }
+
+        const body = {
+            name: 'web',
+            active: true,
+            events: ['push', 'create', 'pull_request', 'pull_request_review', 'pull_request_review_comment'],
+            config: {
+                url: process.env.GITHUB_WEBHOOK_URL,
+                content_type: 'json',
+                secret: process.env.GITHUB_WEBHOOK_SECRET,
+                insecure_ssl: '0'
+            }
+        };
+
+        const createResponse = await axios.post(hooksUrl, body, { headers });
+
+        await Action.update({ webhook_id: createResponse.data.id }, { where: { id: payload.action_id } });
+
+        console.log(`Created new webhook for ${repoName}: ID ${createResponse.data.id}`);
+        return null;
+    } catch (error) {
+        console.error('Error in addGitHubWebhook:', error);
+        throw error;
+    }
 }
 
 export { addGitHubWebhook, getGitHubOwner, getGithubKey };
