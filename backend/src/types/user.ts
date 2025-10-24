@@ -12,6 +12,7 @@ export interface UserAttributes {
     password?: string | null;
     google_id?: string | null;
     github_id?: string | null;
+    microsoft_id?: string | null;
     isEmailConfirmed?: boolean;
     emailConfirmationToken?: string | null;
     emailConfirmationTokenExpiry?: Date | null;

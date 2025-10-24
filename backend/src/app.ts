@@ -1,4 +1,5 @@
 import express from 'express';
+import session from "express-session";
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
@@ -30,10 +31,27 @@ app.use(
     })
 );
 
+if (!process.env.SESSION_SECRET) {
+    throw new Error('SESSION_SECRET environment variable missing.');
+}
+
+app.use(
+    session({
+        secret: process.env.SESSION_SECRET!,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            secure: process.env.NODE_ENV === "production",
+            sameSite: 'lax',
+        },
+    })
+);
+
 // Middlewares
 app.use(express.json());
 app.use(cookieParser());
 app.use(passport.initialize());
+app.use(passport.session());
 
 await connectRedis();
 

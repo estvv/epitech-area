@@ -10,19 +10,21 @@ import Service from '@/models/service.js';
 import AvailableActions from '@/models/actionCatalog.js';
 import AvailableReactions from '@/models/reactionCatalog.js';
 
+// Utils
+import handlingError from '@/utils/handlingErrors.js';
+
 // Controllers
 import GithubService from '@/controllers/services/githubServiceController.js';
 import SpotifyService from '@/controllers/services/spotifyServiceController.js';
 import GoogleService from '@/controllers/services/googleServiceController.js';
-
-// Utils
-import handlingError from '@/utils/handlingErrors.js';
+import MicrosoftService from './services/microsoftServiceController.js';
 
 // Variables
 const services: Record<string, IService> = {
     spotify: new SpotifyService(),
     google: new GoogleService(),
-    github: new GithubService()
+    github: new GithubService(),
+    microsoft: new MicrosoftService()
 };
 
 // Utils

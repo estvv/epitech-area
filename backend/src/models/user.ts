@@ -22,6 +22,8 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
 
     declare github_id?: string | null;
 
+    declare microsoft_id?: string | null;
+
     declare isEmailConfirmed?: boolean;
 
     declare emailConfirmationToken?: string | null;
@@ -62,6 +64,11 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
                     unique: true
                 },
                 github_id: {
+                    type: DataTypes.STRING,
+                    allowNull: true,
+                    unique: true
+                },
+                microsoft_id: {
                     type: DataTypes.STRING,
                     allowNull: true,
                     unique: true
