@@ -3,6 +3,8 @@ import { Response } from 'express';
 
 // Models
 import User from '@/models/user.js';
+import Service from '@/models/service.js';
+import Key from '@/models/key.js';
 
 // Types
 import {
@@ -75,6 +77,41 @@ export const updateUserProfile = async (req: UpdateUserProfileRequest, res: Resp
             return handlingError(res, err.message);
         }
         return handlingError(res, 'Failed to update user');
+    }
+};
+
+export const getUserServices = async (req: GetUserProfileRequest, res: Response) => {
+    try {
+        const user_id = req.user?.user_id;
+
+        if (!user_id) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        const user = await User.findByPk(user_id);
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        const services = await Service.findAll();
+        const keys = await Key.findAll({ where: { user_id } });
+
+        const response = services.map(service => {
+            const connected = keys.some(k => k.service_code === service.code);
+            return {
+                code: service.code,
+                name: service.name,
+                connected
+            };
+        });
+
+        return res.status(200).json(response);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch user services');
     }
 };
 
@@ -182,5 +219,42 @@ export const deleteUserAsAdmin = async (req: DeleteUserByIdAsAdminRequest, res: 
             return handlingError(res, err.message);
         }
         return handlingError(res, 'Failed to delete user');
+    }
+};
+
+export const patchUserProfile = async (req: GetUserProfileRequest, res: Response) => {
+    try {
+        const user_id = req.user?.user_id;
+        if (!user_id) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        const user = await User.findByPk(user_id);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        const updates: Record<string, string> = {};
+        const allowedFields = ['name', 'email', 'password'];
+
+        // eslint-disable-next-line
+        for (const [key, value] of Object.entries(req.query)) {
+            if (allowedFields.includes(key)) {
+                updates[key] = String(value);
+            }
+        }
+
+        if (updates.password) {
+            updates.password = await bcrypt.hash(updates.password, 10);
+        }
+
+        await user.update(updates);
+
+        return res.status(200).json({ message: 'Profile updated successfully.', user });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to update user profile');
     }
 };

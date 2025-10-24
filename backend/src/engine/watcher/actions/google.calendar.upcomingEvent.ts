@@ -15,7 +15,10 @@ import User from '@/models/user.js';
 // Utils
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
 
-const seenCache = new Map<number, string>();
+// Hooks
+import { isHookTriggered } from '@/engine/hooker/handler.js';
+
+const cache = new Map<number, string>();
 
 async function getGoogleKey(userId: number): Promise<Key | null> {
     const user = await User.findByPk(userId);
@@ -58,7 +61,7 @@ export async function googleCalendarUpcomingEvent(
 
         const events: Array<GoogleCalendarEventObject> = response.data.items || [];
 
-        if (events.length === 0) {
+        if (!isHookTriggered(payload.action_code, payload.payload, cache, events)) {
             return null;
         }
 
@@ -67,28 +70,15 @@ export async function googleCalendarUpcomingEvent(
             const locationMatch = location ? event.location?.toLowerCase().includes(location.toLowerCase()) : true;
 
             return summaryMatch && locationMatch;
-        });
+        })!;
 
-        if (!matchingEvent || seenCache.get(payload.area_id) === matchingEvent.id) {
-            return null;
-        }
-
-        seenCache.set(payload.area_id, matchingEvent.id);
-
-        // const options = {
-        //     year: "numeric",
-        //     month: "long",
-        //     day: "numeric",
-        //     hour: "2-digit",
-        //     minute: "2-digit",
-        //     timeZoneName: "short"
-        // } as const;
+        cache.set(payload.area_id, matchingEvent.id);
 
         return {
             summary: matchingEvent.summary || 'No title',
             description: matchingEvent.description || 'No description',
-            start: matchingEvent.start.dateTime.toString(), //.toLocaleString("fr-FR", options), // TODO améliorer la façon de print les dates jpense)
-            end: matchingEvent.end.dateTime.toString(), //.toLocaleString("fr-FR", options),
+            start: matchingEvent.start.dateTime.toString(),
+            end: matchingEvent.end.dateTime.toString(),
             location: matchingEvent.location || 'No location'
         };
     } catch (err: unknown) {

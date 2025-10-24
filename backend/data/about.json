@@ -135,6 +135,17 @@
         ],
         "reactions": [
         ]
+      },
+      {
+        "name": "Steam",
+        "actions": [
+          {
+            "name": "Discount on a game",
+            "description": "A game has a discount."
+          }
+        ],
+        "reactions": [
+        ]
       }
     ]
   }

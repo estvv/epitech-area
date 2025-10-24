@@ -29,3 +29,5 @@ dist/
 fixtures/fixtures.dev.secret.json
 
 components.json
+
+coverage/

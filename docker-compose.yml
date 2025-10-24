@@ -94,7 +94,7 @@ services:
       context: ./backend
       target: dev
       args:
-        TARGET: src/worker/index.ts
+        TARGET: src/engine/worker/index.ts
     restart: always
     depends_on:
       redis:
@@ -128,7 +128,7 @@ services:
       context: ./backend
       target: dev
       args:
-        TARGET: src/watcher/index.ts
+        TARGET: src/engine/watcher/index.ts
     restart: always
     depends_on:
       redis:
