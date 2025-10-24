@@ -131,6 +131,7 @@ fun StepSelectReaction(
                                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .menuAnchor()
                                 )
                                 ExposedDropdownMenu(
                                     expanded = isExpanded,
