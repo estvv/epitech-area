@@ -145,7 +145,6 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .wrapContentHeight()
-                        .weight(2f, fill = false)
                 )
                 AreaStatusPill(isEnabled = area.isEnabled)
                 Spacer(modifier = Modifier.weight(1f))
