@@ -32,3 +32,9 @@ data class AuthResponse(
 data class ErrorResponse(
     val error: String
 )
+
+@Serializable
+data class UpdateUserResponse(
+    val message: String,
+    val user: User
+)

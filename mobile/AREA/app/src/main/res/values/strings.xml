@@ -97,6 +97,11 @@
     <string name="profile_section_account">Account</string>
     <string name="profile_link_private_policy">Private Policy</string>
     <string name="profile_link_terms_of_service">Terms of Service</string>
+    <string name="profile_label_user_new_password_confirm">Confirm New Password</string>
+    <string name="profile_show_password">Show password</string>
+    <string name="profile_passwords_do_not_match">Passwords do not match</string>
+    <string name="profile_update_success">Profile updated successfully</string>
+    <string name="profile_update_error">Failed to update profile: %s</string>
 
     <string name="unknown_error">Unknown error</string>
 

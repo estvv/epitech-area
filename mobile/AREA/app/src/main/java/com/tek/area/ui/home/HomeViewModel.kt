@@ -18,6 +18,13 @@ sealed class AreasUiState {
     data class Error(val message: String) : AreasUiState()
 }
 
+sealed interface ProfileUpdateState {
+    object Idle : ProfileUpdateState
+    object Loading : ProfileUpdateState
+    object Success : ProfileUpdateState
+    data class Error(val message: String) : ProfileUpdateState
+}
+
 data class UserInfo(val name: String, val email: String)
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
@@ -30,6 +37,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _userInfo = MutableStateFlow<UserInfo?>(null)
     val userInfo: StateFlow<UserInfo?> = _userInfo
+
+    private val _profileUpdateState =
+        MutableStateFlow<ProfileUpdateState>(ProfileUpdateState.Idle)
+    val profileUpdateState: StateFlow<ProfileUpdateState> = _profileUpdateState
 
     init {
         getAreas()
@@ -45,7 +56,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 is ApiResult.Error -> {
-                    _userInfo.value = UserInfo("User", "user@area.com")
+                    // Load default or saved email
+                    val savedEmail = authPreferences.getUserEmail() ?: "user@area.com"
+                    _userInfo.value = UserInfo("User", savedEmail)
                 }
             }
         }
@@ -97,13 +110,34 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun updateProfile(name: String, email: String, password: String) {
+    fun updateProfile(name: String, password: String) {
         viewModelScope.launch {
-            authPreferences.setUserEmail(email)
-            authPreferences.setUserPassword(password)
-            // TODO: Update user info trough API
-            _userInfo.value = UserInfo(name, email)
+            _profileUpdateState.value = ProfileUpdateState.Loading
+            when (val result = profileApi.updateUserProfile(name, password)) {
+                is ApiResult.Success -> {
+                    // Extract the nested user object from the response
+                    val user = result.data.user
+                    _userInfo.value = UserInfo(user.name, user.email)
+
+                    // IMPORTANT: Update credentials in preferences if password changed
+                    if (password.isNotBlank()) {
+                        authPreferences.setUserPassword(password)
+                    }
+                    // Email might have changed if API allowed it, update it too
+                    authPreferences.setUserEmail(user.email)
+
+                    _profileUpdateState.value = ProfileUpdateState.Success
+                }
+
+                is ApiResult.Error -> {
+                    _profileUpdateState.value = ProfileUpdateState.Error(result.message)
+                }
+            }
         }
+    }
+
+    fun clearProfileUpdateState() {
+        _profileUpdateState.value = ProfileUpdateState.Idle
     }
 
     fun logout() {

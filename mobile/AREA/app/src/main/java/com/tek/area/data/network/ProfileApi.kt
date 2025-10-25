@@ -2,6 +2,7 @@ package com.tek.area.data.network
 
 import com.tek.area.BuildConfig
 import com.tek.area.data.model.ErrorResponse
+import com.tek.area.data.model.UpdateUserResponse
 import com.tek.area.data.model.User
 import com.tek.area.data.preferences.AuthPreferences
 import io.ktor.client.HttpClient
@@ -10,6 +11,8 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
@@ -44,6 +47,33 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
             if (response.status.isSuccess()) {
                 val user = response.body<User>()
                 ApiResult.Success(user)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+
+    suspend fun updateUserProfile(name: String, password: String?): ApiResult<UpdateUserResponse> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+
+        return try {
+            val response: HttpResponse = client.patch("$baseUrl/users/me") {
+                header("Cookie", authHeader)
+                // Send parameters as query strings, as per the backend code (req.query)
+                parameter("name", name)
+                if (!password.isNullOrBlank()) {
+                    parameter("password", password)
+                }
+            }
+
+            if (response.status.isSuccess()) {
+                // Parse the full wrapper object
+                val responseWrapper = response.body<UpdateUserResponse>()
+                ApiResult.Success(responseWrapper)
             } else {
                 val errorResponse = response.body<ErrorResponse>()
                 ApiResult.Error(errorResponse.error)
