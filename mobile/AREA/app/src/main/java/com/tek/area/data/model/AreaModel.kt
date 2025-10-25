@@ -77,3 +77,41 @@ data class ServiceReactions(
     val service: String,
     val reactions: List<Reaction>
 )
+
+@Serializable
+data class CreateActionRequest(
+    @SerialName("action_code")
+    val actionCode: String,
+    val payload: Map<String, JsonElement>
+)
+
+@Serializable
+data class CreateReactionRequest(
+    @SerialName("reaction_code")
+    val reactionCode: String,
+    val payload: Map<String, JsonElement>
+)
+
+@Serializable
+data class ActionDetails(
+    val id: Int,
+    @SerialName("area_id")
+    val areaId: Int,
+    @SerialName("action_code")
+    val actionCode: String,
+    val payload: Map<String, JsonElement>,
+    val createdAt: String,
+    val updatedAt: String
+)
+
+@Serializable
+data class ReactionDetails(
+    val id: Int,
+    @SerialName("area_id")
+    val areaId: Int,
+    @SerialName("reaction_code")
+    val reactionCode: String,
+    val payload: Map<String, JsonElement>,
+    val createdAt: String,
+    val updatedAt: String
+)

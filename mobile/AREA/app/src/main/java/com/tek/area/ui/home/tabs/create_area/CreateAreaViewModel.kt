@@ -4,8 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tek.area.data.model.Action
+import com.tek.area.data.model.CreateActionRequest
 import com.tek.area.data.model.CreateAreaRequest
+import com.tek.area.data.model.CreateReactionRequest
 import com.tek.area.data.model.Reaction
+import com.tek.area.data.model.Schema
 import com.tek.area.data.model.ServiceActions
 import com.tek.area.data.model.ServiceReactions
 import com.tek.area.data.network.ApiResult
@@ -16,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 
 
 data class CreateAreaUiState(
@@ -188,29 +193,94 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    /**
+     * Converts the UI's payload (Map<String, String>) into a JSON-compatible
+     * payload (Map<String, JsonElement>) based on the schema definition.
+     */
+    private fun preparePayload(
+        payloadMap: Map<String, String>,
+        schema: Schema
+    ): Map<String, JsonElement> {
+        return payloadMap.mapValues { (key, value) ->
+            val propertyType = schema.properties[key]?.type
+            when (propertyType) {
+                "number" -> JsonPrimitive(value.toIntOrNull() ?: 0)
+                "boolean" -> JsonPrimitive(value.toBooleanStrictOrNull() ?: false)
+                else -> JsonPrimitive(value) // Default to string
+            }
+        }
+    }
+
     fun createArea(onSuccess: () -> Unit) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, creationError = null) }
 
             val state = _uiState.value
-            val request = CreateAreaRequest(
+            val areaRequest = CreateAreaRequest(
                 name = state.areaName,
                 description = state.areaDescription,
                 isEnabled = state.isEnabledOnCreate
             )
 
-            when (val result = api.createArea(request)) {
+            // 1. Create the AREA
+            when (val areaResult = api.createArea(areaRequest)) {
                 is ApiResult.Success -> {
-                    _uiState.update { it.copy(isLoading = false) }
-                    // TODO: In the future, save the result.data.id to link actions/reactions
-                    onSuccess() // Navigate back
+                    val newAreaId = areaResult.data.id
+
+                    // 2. Create the Action
+                    val actionRequest = CreateActionRequest(
+                        actionCode = state.selectedAction!!.code,
+                        payload = preparePayload(
+                            state.actionPayload,
+                            state.selectedAction.payloadSchema
+                        )
+                    )
+                    when (val actionResult = api.createAreaAction(newAreaId, actionRequest)) {
+                        is ApiResult.Success -> {
+
+                            // 3. Create the Reaction
+                            val reactionRequest = CreateReactionRequest(
+                                reactionCode = state.selectedReaction!!.code,
+                                payload = preparePayload(
+                                    state.reactionPayload,
+                                    state.selectedReaction.payloadSchema
+                                )
+                            )
+                            when (val reactionResult =
+                                api.createAreaReaction(newAreaId, reactionRequest)) {
+                                is ApiResult.Success -> {
+                                    // All steps succeeded
+                                    _uiState.update { it.copy(isLoading = false) }
+                                    onSuccess()
+                                }
+
+                                is ApiResult.Error -> {
+                                    _uiState.update {
+                                        it.copy(
+                                            isLoading = false,
+                                            creationError = "Failed to create reaction: ${reactionResult.message}"
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        is ApiResult.Error -> {
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    creationError = "Failed to create action: ${actionResult.message}"
+                                )
+                            }
+                        }
+                    }
                 }
 
                 is ApiResult.Error -> {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            creationError = result.message
+                            creationError = "Failed to create AREA: ${areaResult.message}"
                         )
                     }
                 }
