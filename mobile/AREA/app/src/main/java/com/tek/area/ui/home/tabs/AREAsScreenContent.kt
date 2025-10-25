@@ -1,6 +1,7 @@
 package com.tek.area.ui.home.tabs
 
 import android.annotation.SuppressLint
+import android.text.format.DateUtils
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
@@ -57,6 +59,8 @@ import com.tek.area.data.model.Area
 import com.tek.area.data.model.ReactionDetails
 import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.theme.AREATheme
+import java.time.Instant
+import java.time.format.DateTimeParseException
 import java.util.Locale
 
 @Composable
@@ -112,6 +116,53 @@ fun AreaActionOrReactionInformation(icon: ImageVector, title: String, descriptio
                 color = Color.Gray
             )
         }
+    }
+}
+
+/**
+ * Parses an ISO 8601 timestamp and returns a relative time string.
+ */
+@Composable
+private fun FormattedRelativeTime(
+    timestamp: String?,
+    icon: ImageVector? = null,
+    defaultText: String = "Never"
+) {
+    val relativeTime = remember(timestamp) {
+        if (timestamp.isNullOrBlank()) {
+            return@remember defaultText
+        }
+        try {
+            val instant = Instant.parse(timestamp)
+            val now = System.currentTimeMillis()
+            val time = instant.toEpochMilli()
+
+            DateUtils.getRelativeTimeSpanString(
+                time,
+                now,
+                DateUtils.MINUTE_IN_MILLIS
+            ).toString()
+        } catch (_: DateTimeParseException) {
+            "Invalid date" // Fallback for parsing errors
+        }
+    }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = Color.Gray,
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .size(16.dp)
+            )
+        }
+        Text(
+            text = relativeTime,
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Gray
+        )
     }
 }
 
@@ -206,30 +257,20 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row {
-                    Icon(
-                        imageVector = Icons.Outlined.Timer,
-                        contentDescription = null,
-                        tint = Color.Gray,
-                        modifier = Modifier
-                            .padding(end = 4.dp)
-                            .size(16.dp)
-                    )
-                    Text(
-                        text = "x hours ago",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
-                    )
-                }
+                FormattedRelativeTime(
+                    timestamp = area.lastExecuted,
+                    icon = Icons.Outlined.Timer,
+                    defaultText = "Never run"
+                )
                 Text(
                     text = "x triggers",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
-                Text(
-                    text = "Created 2025-10-11",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
+                FormattedRelativeTime(
+                    timestamp = area.updatedAt,
+                    icon = Icons.Outlined.Edit,
+                    defaultText = "Just now"
                 )
             }
         }
