@@ -238,6 +238,9 @@ fun HomeScreen(
                                 areasList = state.areas,
                                 onToggleArea = { area, isEnabled ->
                                     homeViewModel.toggleArea(area.id, isEnabled)
+                                },
+                                onDeleteArea = { area ->
+                                    homeViewModel.deleteArea(area)
                                 }
                             )
                         }

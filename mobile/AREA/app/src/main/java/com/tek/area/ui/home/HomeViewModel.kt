@@ -132,6 +132,39 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun deleteArea(area: Area) {
+        viewModelScope.launch {
+            area.actions.forEach { action ->
+                val actionResult = areaApi.deleteAreaAction(area.id, action.id)
+                if (actionResult is ApiResult.Error) {
+                    getAreas()
+                    return@launch
+                }
+            }
+
+            area.reactions.forEach { reaction ->
+                val reactionResult = areaApi.deleteAreaReaction(area.id, reaction.id)
+                if (reactionResult is ApiResult.Error) {
+                    getAreas()
+                    return@launch
+                }
+            }
+
+            val areaResult = areaApi.deleteArea(area.id)
+            if (areaResult is ApiResult.Error) {
+                getAreas()
+                return@launch
+            }
+
+            val currentState = _areasState.value
+            if (currentState is AreasUiState.Success) {
+                _areasState.value = AreasUiState.Success(
+                    currentState.areas.filter { it.id != area.id }
+                )
+            }
+        }
+    }
+
     fun updateProfile(name: String, password: String) {
         viewModelScope.launch {
             _profileUpdateState.value = ProfileUpdateState.Loading

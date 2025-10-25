@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
@@ -31,6 +32,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -168,7 +171,7 @@ private fun FormattedRelativeTime(
 
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
-fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
+fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit, onDelete: () -> Unit) {
     val action = area.actions.firstOrNull()
     val reaction = area.reactions.firstOrNull()
 
@@ -226,6 +229,17 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                 )
                 AreaStatusPill(isEnabled = area.isEnabled)
                 Spacer(modifier = Modifier.weight(1f))
+                IconButton(
+                    onClick = onDelete,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete AREA"
+                    )
+                }
                 Switch(
                     checked = area.isEnabled,
                     onCheckedChange = onToggle
@@ -286,7 +300,8 @@ enum class AreaFilter {
 @Composable
 fun AREAsScreenContent(
     areasList: List<Area>,
-    onToggleArea: (Area, Boolean) -> Unit
+    onToggleArea: (Area, Boolean) -> Unit,
+    onDeleteArea: (Area) -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf(AreaFilter.All) }
@@ -393,7 +408,10 @@ fun AREAsScreenContent(
                 items(filteredAreas) { area ->
                     AreaAreaItemCard(
                         area = area,
-                        onToggle = { isEnabled -> onToggleArea(area, isEnabled) }
+                        onToggle = { isEnabled -> onToggleArea(area, isEnabled) },
+                        onDelete = {
+                            onDeleteArea(area)
+                        }
                     )
                 }
             }
@@ -436,7 +454,8 @@ fun AreaItemCardPreview() {
                     )
                 )
             ),
-            onToggle = {}
+            onToggle = {},
+            onDelete = {}
         )
     }
 }
@@ -508,7 +527,8 @@ fun AREAsScreenContentPreview() {
                     )
                 )
             ),
-            onToggleArea = { _, _ -> }
+            onToggleArea = { _, _ -> },
+            onDeleteArea = { _ -> }
         )
     }
 }

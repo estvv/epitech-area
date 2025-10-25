@@ -16,6 +16,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -235,5 +236,60 @@ class AreaApi(private val authPreferences: AuthPreferences) {
             e.printStackTrace()
             ApiResult.Error(e.message ?: "An unknown error occurred")
         }
+    }
+
+    suspend fun deleteArea(areaId: Int): ApiResult<Unit> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+
+        return try {
+            val response: HttpResponse = client.delete("$baseUrl/areas/$areaId") {
+                contentType(ContentType.Application.Json)
+                header("Cookie", authHeader)
+            }
+
+            if (response.status.isSuccess()) {
+                ApiResult.Success(Unit)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+
+    private suspend fun deleteAreaSubItem(
+        areaId: Int,
+        subItemId: Int,
+        subItemType: String
+    ): ApiResult<Unit> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+
+        return try {
+            val response: HttpResponse =
+                client.delete("$baseUrl/areas/$areaId/$subItemType/$subItemId") {
+                    contentType(ContentType.Application.Json)
+                    header("Cookie", authHeader)
+                }
+
+            if (response.status.isSuccess()) {
+                ApiResult.Success(Unit)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+
+    suspend fun deleteAreaAction(areaId: Int, actionId: Int): ApiResult<Unit> {
+        return deleteAreaSubItem(areaId, actionId, "actions")
+    }
+
+    suspend fun deleteAreaReaction(areaId: Int, reactionId: Int): ApiResult<Unit> {
+        return deleteAreaSubItem(areaId, reactionId, "reactions")
     }
 }
