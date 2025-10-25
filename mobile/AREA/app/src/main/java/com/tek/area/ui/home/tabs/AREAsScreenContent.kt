@@ -52,9 +52,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tek.area.R
+import com.tek.area.data.model.ActionDetails
 import com.tek.area.data.model.Area
+import com.tek.area.data.model.ReactionDetails
 import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.theme.AREATheme
+import java.util.Locale
 
 @Composable
 fun AreaStatusPill(isEnabled: Boolean) {
@@ -115,6 +118,30 @@ fun AreaActionOrReactionInformation(icon: ImageVector, title: String, descriptio
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
+    val action = area.actions.firstOrNull()
+    val reaction = area.reactions.firstOrNull()
+
+    fun getCodeParts(code: String?): Pair<String, String> {
+        if (code.isNullOrBlank()) {
+            return Pair("N/A", "N/A")
+        }
+        val parts = code.split('.')
+        val service = parts.getOrNull(0)?.replaceFirstChar {
+            if (it.isLowerCase()) it.titlecase(
+                Locale.getDefault()
+            ) else it.toString()
+        } ?: "N/A"
+        val desc = parts.getOrNull(1)?.replaceFirstChar {
+            if (it.isLowerCase()) it.titlecase(
+                Locale.getDefault()
+            ) else it.toString()
+        } ?: "N/A"
+        return Pair(service, desc)
+    }
+
+    val (actionService, actionDesc) = getCodeParts(action?.actionCode)
+    val (reactionService, reactionDesc) = getCodeParts(reaction?.reactionCode)
+
     ElevatedCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -160,8 +187,8 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
             ) {
                 AreaActionOrReactionInformation(
                     Icons.Default.BarChart,
-                    "Service Name",
-                    "Action desc"
+                    actionService,
+                    actionDesc
                 )
                 Icon(
                     imageVector = Icons.Outlined.Bolt,
@@ -170,8 +197,8 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                 )
                 AreaActionOrReactionInformation(
                     Icons.Default.BarChart,
-                    "Service Name",
-                    "Reaction desc"
+                    reactionService,
+                    reactionDesc
                 )
             }
             Row(
@@ -346,7 +373,27 @@ fun AreaItemCardPreview() {
                 true,
                 "N/A",
                 "N/A",
-                "N/A"
+                "N/A",
+                actions = listOf(
+                    ActionDetails(
+                        1,
+                        1,
+                        "gmail.newMail",
+                        emptyMap(),
+                        "N/A",
+                        "N/A"
+                    )
+                ),
+                reactions = listOf(
+                    ReactionDetails(
+                        1,
+                        1,
+                        "discord.sendMessage",
+                        emptyMap(),
+                        "N/A",
+                        "N/A"
+                    )
+                )
             ),
             onToggle = {}
         )
@@ -367,7 +414,27 @@ fun AREAsScreenContentPreview() {
                     true,
                     "N/A",
                     "N/A",
-                    "N/A"
+                    "N/A",
+                    actions = listOf(
+                        ActionDetails(
+                            1,
+                            1,
+                            "service1.action1",
+                            emptyMap(),
+                            "N/A",
+                            "N/A"
+                        )
+                    ),
+                    reactions = listOf(
+                        ReactionDetails(
+                            1,
+                            1,
+                            "service2.reaction1",
+                            emptyMap(),
+                            "N/A",
+                            "N/A"
+                        )
+                    )
                 ),
                 Area(
                     2,
@@ -377,7 +444,27 @@ fun AREAsScreenContentPreview() {
                     false,
                     "N/A",
                     "N/A",
-                    "N/A"
+                    "N/A",
+                    actions = listOf(
+                        ActionDetails(
+                            1,
+                            1,
+                            "service3.action2",
+                            emptyMap(),
+                            "N/A",
+                            "N/A"
+                        )
+                    ),
+                    reactions = listOf(
+                        ReactionDetails(
+                            1,
+                            1,
+                            "service4.reaction2",
+                            emptyMap(),
+                            "N/A",
+                            "N/A"
+                        )
+                    )
                 )
             ),
             onToggleArea = { _, _ -> }

@@ -70,14 +70,36 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 _areasState.value = AreasUiState.Loading
             }
 
-            when (val result = areaApi.getAreas()) {
+            // 1. Fetch the basic list of AREAs
+            when (val basicAreasResult = areaApi.getAreas()) {
                 is ApiResult.Success -> {
-                    _areasState.value = AreasUiState.Success(result.data)
+                    val detailedAreas = mutableListOf<Area>()
+
+                    // 2. Loop through each basic AREA and fetch its details
+                    for (basicArea in basicAreasResult.data) {
+                        when (val detailsResult = areaApi.getAreaDetails(basicArea.id)) {
+                            is ApiResult.Success -> {
+                                // 3. Combine the details into the Area object
+                                val detailedArea = detailsResult.data.area.copy(
+                                    actions = detailsResult.data.actions,
+                                    reactions = detailsResult.data.reactions
+                                )
+                                detailedAreas.add(detailedArea)
+                            }
+
+                            is ApiResult.Error -> {
+                                // If details fail, add the basic area anyway
+                                detailedAreas.add(basicArea)
+                            }
+                        }
+                    }
+                    // 4. Emit the fully detailed list
+                    _areasState.value = AreasUiState.Success(detailedAreas)
                 }
 
                 is ApiResult.Error -> {
                     if (areasState.value !is AreasUiState.Success) {
-                        _areasState.value = AreasUiState.Error(result.message)
+                        _areasState.value = AreasUiState.Error(basicAreasResult.message)
                     }
                 }
             }

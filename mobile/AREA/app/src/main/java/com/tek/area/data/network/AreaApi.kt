@@ -3,6 +3,7 @@ package com.tek.area.data.network
 import com.tek.area.BuildConfig
 import com.tek.area.data.model.ActionDetails
 import com.tek.area.data.model.Area
+import com.tek.area.data.model.AreaDetailsResponse
 import com.tek.area.data.model.CreateActionRequest
 import com.tek.area.data.model.CreateAreaRequest
 import com.tek.area.data.model.CreateReactionRequest
@@ -79,6 +80,28 @@ class AreaApi(private val authPreferences: AuthPreferences) {
             if (response.status.isSuccess()) {
                 val areas = response.body<List<Area>>()
                 ApiResult.Success(areas)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+
+    suspend fun getAreaDetails(areaId: Int): ApiResult<AreaDetailsResponse> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+
+        return try {
+            val response: HttpResponse = client.get("$baseUrl/areas/$areaId") {
+                contentType(ContentType.Application.Json)
+                header("Cookie", authHeader)
+            }
+
+            if (response.status.isSuccess()) {
+                val details = response.body<AreaDetailsResponse>()
+                ApiResult.Success(details)
             } else {
                 val errorResponse = response.body<ErrorResponse>()
                 ApiResult.Error(errorResponse.error)

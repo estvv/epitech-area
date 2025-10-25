@@ -24,7 +24,16 @@ data class Area(
     @SerialName("last_executed")
     val lastExecuted: String?,
     val createdAt: String,
-    val updatedAt: String
+    val updatedAt: String,
+    val actions: List<ActionDetails> = emptyList(),
+    val reactions: List<ReactionDetails> = emptyList()
+)
+
+@Serializable
+data class AreaDetailsResponse(
+    val area: Area,
+    val actions: List<ActionDetails>,
+    val reactions: List<ReactionDetails>
 )
 
 @Serializable
