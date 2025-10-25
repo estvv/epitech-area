@@ -193,22 +193,20 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    /**
-     * Converts the UI's payload (Map<String, String>) into a JSON-compatible
-     * payload (Map<String, JsonElement>) based on the schema definition.
-     */
     private fun preparePayload(
         payloadMap: Map<String, String>,
         schema: Schema
     ): Map<String, JsonElement> {
-        return payloadMap.mapValues { (key, value) ->
-            val propertyType = schema.properties[key]?.type
-            when (propertyType) {
-                "number" -> JsonPrimitive(value.toIntOrNull() ?: 0)
-                "boolean" -> JsonPrimitive(value.toBooleanStrictOrNull() ?: false)
-                else -> JsonPrimitive(value) // Default to string
+        return payloadMap
+            .filter { (_, value) -> value.isNotEmpty() }
+            .mapValues { (key, value) ->
+                val propertyType = schema.properties[key]?.type
+                when (propertyType) {
+                    "number" -> JsonPrimitive(value.toIntOrNull() ?: 0)
+                    "boolean" -> JsonPrimitive(value.toBooleanStrictOrNull() ?: false)
+                    else -> JsonPrimitive(value) // Default to string
+                }
             }
-        }
     }
 
     fun createArea(onSuccess: () -> Unit) {
