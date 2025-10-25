@@ -34,7 +34,7 @@ import com.tek.area.ui.home.tabs.create_area.CreateAreaUiState
 import com.tek.area.ui.home.tabs.create_area.ReactionCard
 import com.tek.area.ui.home.tabs.create_area.ServiceReactionCard
 
-@OptIn(ExperimentalMaterial3Api::class) // Added for ExposedDropdownMenuBox
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StepSelectReaction(
     state: CreateAreaUiState,
@@ -51,7 +51,6 @@ fun StepSelectReaction(
             Text(stringResource(R.string.create_area_step2_description))
         }
 
-        // --- Service Selection ---
         item {
             Text(
                 stringResource(R.string.create_area_services_label),
@@ -67,7 +66,6 @@ fun StepSelectReaction(
             )
         }
 
-        // --- Reaction Selection (Visible only if a service is selected) ---
         if (state.selectedReactionService != null) {
             item {
                 Text(
@@ -92,7 +90,6 @@ fun StepSelectReaction(
             }
         }
 
-        // --- Payload Input (Visible only if a reaction is selected) ---
         if (state.selectedReaction != null) {
             item {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
@@ -110,9 +107,7 @@ fun StepSelectReaction(
                             "${key.replaceFirstChar { it.uppercase() }}${if (isRequired) "*" else ""}"
                         val value = state.reactionPayload[key] ?: ""
 
-                        // Check if the property has a list of values
                         if (!property.values.isNullOrEmpty()) {
-                            // --- Render Dropdown Menu ---
                             var isExpanded by remember { mutableStateOf(false) }
 
                             ExposedDropdownMenuBox(
@@ -122,7 +117,7 @@ fun StepSelectReaction(
                             ) {
                                 OutlinedTextField(
                                     value = value,
-                                    onValueChange = {}, // Not editable directly
+                                    onValueChange = {},
                                     readOnly = true,
                                     label = { Text(labelText) },
                                     trailingIcon = {
@@ -149,7 +144,6 @@ fun StepSelectReaction(
                                 }
                             }
                         } else {
-                            // --- Render based on type (existing logic) ---
                             when (property.type) {
                                 "boolean" -> {
                                     val isChecked =
@@ -195,7 +189,7 @@ fun StepSelectReaction(
                                     }
                                 }
 
-                                else -> { // Handles "string", etc.
+                                else -> {
                                     OutlinedTextField(
                                         value = value,
                                         onValueChange = { onPayloadChanged(key, it) },

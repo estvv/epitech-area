@@ -198,7 +198,6 @@ fun ProfileScreenContent(
     var confirmPassword by rememberSaveable { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
 
-    // Update local state if the userName from ViewModel changes
     LaunchedEffect(userName) {
         currentUserName = userName
     }
@@ -284,7 +283,6 @@ fun ProfileScreenContent(
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
                         )
 
-                        // --- Password Fields ---
                         OutlinedTextField(
                             value = newPassword,
                             onValueChange = { newPassword = it },
@@ -336,7 +334,6 @@ fun ProfileScreenContent(
                                 }
                             }
                         )
-                        // --- End Password Fields ---
 
                         Button(
                             onClick = {
@@ -496,7 +493,7 @@ fun ProfileScreenContentPreview() {
             userName = "John Doe",
             userEmail = "john.doe@example.com",
             profileUpdateState = ProfileUpdateState.Idle,
-            onLogout = { /* Do nothing for preview */ },
+            onLogout = {},
             onProfileUpdate = { _, _ -> }
         )
     }

@@ -83,7 +83,6 @@ fun OnboardingScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Header
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -102,7 +101,6 @@ fun OnboardingScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Indicators
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -123,7 +121,6 @@ fun OnboardingScreen(
             }
         }
 
-        // Content
         Box(
             modifier = Modifier
                 .weight(1f)

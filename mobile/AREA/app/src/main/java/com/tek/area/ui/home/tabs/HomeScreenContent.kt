@@ -138,7 +138,7 @@ fun StatusPill(isConnected: Boolean) {
 
     Surface(
         color = color,
-        shape = MaterialTheme.shapes.extraLarge // Forme de pilule
+        shape = MaterialTheme.shapes.extraLarge
     ) {
         Text(
             text = text,
@@ -208,7 +208,6 @@ fun HomeScreenContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // --- Stats Row ---
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 StatCard(
@@ -226,7 +225,6 @@ fun HomeScreenContent(
             }
         }
 
-        // --- Create New Automation Card ---
         item {
             ElevatedCard(
                 colors = CardDefaults.cardColors(
@@ -269,7 +267,6 @@ fun HomeScreenContent(
             }
         }
 
-        // --- Connected Services List ---
         item {
             ElevatedCard(
                 colors = CardDefaults.cardColors(
@@ -312,7 +309,6 @@ fun HomeScreenContent(
             }
         }
 
-        // --- Your AREAs List ---
         item {
             ElevatedCard(
                 colors = CardDefaults.cardColors(

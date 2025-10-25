@@ -56,7 +56,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 is ApiResult.Error -> {
-                    // Load default or saved email
                     val savedEmail = authPreferences.getUserEmail() ?: "user@area.com"
                     _userInfo.value = UserInfo("User", savedEmail)
                 }
@@ -70,16 +69,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 _areasState.value = AreasUiState.Loading
             }
 
-            // 1. Fetch the basic list of AREAs
             when (val basicAreasResult = areaApi.getAreas()) {
                 is ApiResult.Success -> {
                     val detailedAreas = mutableListOf<Area>()
 
-                    // 2. Loop through each basic AREA and fetch its details
                     for (basicArea in basicAreasResult.data) {
                         when (val detailsResult = areaApi.getAreaDetails(basicArea.id)) {
                             is ApiResult.Success -> {
-                                // 3. Combine the details into the Area object
                                 val detailedArea = detailsResult.data.area.copy(
                                     actions = detailsResult.data.actions,
                                     reactions = detailsResult.data.reactions
@@ -88,12 +84,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                             }
 
                             is ApiResult.Error -> {
-                                // If details fail, add the basic area anyway
                                 detailedAreas.add(basicArea)
                             }
                         }
                     }
-                    // 4. Emit the fully detailed list
                     _areasState.value = AreasUiState.Success(detailedAreas)
                 }
 
@@ -170,15 +164,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             _profileUpdateState.value = ProfileUpdateState.Loading
             when (val result = profileApi.updateUserProfile(name, password)) {
                 is ApiResult.Success -> {
-                    // Extract the nested user object from the response
                     val user = result.data.user
                     _userInfo.value = UserInfo(user.name, user.email)
 
-                    // IMPORTANT: Update credentials in preferences if password changed
                     if (password.isNotBlank()) {
                         authPreferences.setUserPassword(password)
                     }
-                    // Email might have changed if API allowed it, update it too
                     authPreferences.setUserEmail(user.email)
 
                     _profileUpdateState.value = ProfileUpdateState.Success

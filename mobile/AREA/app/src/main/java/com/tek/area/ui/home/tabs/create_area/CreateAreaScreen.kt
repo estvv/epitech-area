@@ -84,27 +84,21 @@ fun CreateAreaScreen(
 }
 
 private fun isNextStepEnabled(state: CreateAreaUiState): Boolean {
-    // Disable button if API call is in progress
     if (state.isLoading) return false
 
     return when (state.currentStep) {
-        // Step 0: Action
         0 -> {
             if (state.selectedAction == null) return false
-            // Check if all required fields in the action payload are filled
             state.selectedAction.payloadSchema.required.all { requiredKey ->
                 state.actionPayload[requiredKey]?.isNotBlank() == true
             }
         }
-        // Step 1: Reaction
         1 -> {
             if (state.selectedReaction == null) return false
-            // Check if all required fields in the reaction payload are filled
             state.selectedReaction.payloadSchema.required.all { requiredKey ->
                 state.reactionPayload[requiredKey]?.isNotBlank() == true
             }
         }
-        // Step 2: Summary
         2 -> state.areaName.isNotBlank()
         else -> false
     }

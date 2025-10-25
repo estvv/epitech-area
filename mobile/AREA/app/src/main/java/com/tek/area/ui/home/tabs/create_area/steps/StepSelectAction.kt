@@ -34,7 +34,7 @@ import com.tek.area.ui.home.tabs.create_area.ActionCard
 import com.tek.area.ui.home.tabs.create_area.CreateAreaUiState
 import com.tek.area.ui.home.tabs.create_area.ServiceActionCard
 
-@OptIn(ExperimentalMaterial3Api::class) // Added for ExposedDropdownMenuBox
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StepSelectAction(
     state: CreateAreaUiState,
@@ -51,7 +51,6 @@ fun StepSelectAction(
             Text(stringResource(R.string.create_area_step1_description))
         }
 
-        // --- Service Selection ---
         item {
             Text(
                 stringResource(R.string.create_area_services_label),
@@ -67,7 +66,6 @@ fun StepSelectAction(
             )
         }
 
-        // --- Action Selection (Visible only if a service is selected) ---
         if (state.selectedActionService != null) {
             item {
                 Text(
@@ -92,7 +90,6 @@ fun StepSelectAction(
             }
         }
 
-        // --- Payload Input (Visible only if an action is selected) ---
         if (state.selectedAction != null) {
             item {
                 Column(modifier = Modifier.padding(top = 16.dp)) {
@@ -110,9 +107,7 @@ fun StepSelectAction(
                             "${key.replaceFirstChar { it.uppercase() }}${if (isRequired) "*" else ""}"
                         val value = state.actionPayload[key] ?: ""
 
-                        // Check if the property has a list of values
                         if (!property.values.isNullOrEmpty()) {
-                            // --- Render Dropdown Menu ---
                             var isExpanded by remember { mutableStateOf(false) }
 
                             ExposedDropdownMenuBox(
@@ -149,7 +144,6 @@ fun StepSelectAction(
                                 }
                             }
                         } else {
-                            // --- Render based on type (existing logic) ---
                             when (property.type) {
                                 "boolean" -> {
                                     val isChecked =
@@ -195,7 +189,7 @@ fun StepSelectAction(
                                     }
                                 }
 
-                                else -> { // Handles "string", etc.
+                                else -> {
                                     OutlinedTextField(
                                         value = value,
                                         onValueChange = { onPayloadChanged(key, it) },

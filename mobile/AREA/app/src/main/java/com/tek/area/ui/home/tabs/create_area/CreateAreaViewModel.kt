@@ -79,7 +79,6 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    // --- Action Step Methods ---
     fun onActionServiceSelected(serviceCode: String) {
         _uiState.update { currentState ->
             val service = currentState.actionServices.find { it.service == serviceCode }
@@ -113,7 +112,6 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
     }
 
 
-    // --- Reaction Step Methods ---
     fun onReactionServiceSelected(serviceCode: String) {
         _uiState.update { currentState ->
             val service = currentState.reactionServices.find { it.service == serviceCode }
@@ -130,7 +128,6 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update {
             it.copy(
                 selectedReaction = reaction,
-                // Initialize payload map with default values if they exist
                 reactionPayload = reaction.payloadSchema.properties.mapValues { (_, property) ->
                     property.default ?: ""
                 }
@@ -146,7 +143,6 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    // --- Summary Step Methods ---
     fun onAreaNameChange(name: String) {
         _uiState.update { it.copy(areaName = name) }
     }
@@ -159,7 +155,6 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update { it.copy(isEnabledOnCreate = isEnabled) }
     }
 
-    // --- Navigation Methods ---
     fun goToNextStep() {
         if (_uiState.value.currentStep < 2) {
             _uiState.update { it.copy(currentStep = it.currentStep + 1) }
@@ -220,12 +215,10 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
                 isEnabled = state.isEnabledOnCreate
             )
 
-            // 1. Create the AREA
             when (val areaResult = api.createArea(areaRequest)) {
                 is ApiResult.Success -> {
                     val newAreaId = areaResult.data.id
 
-                    // 2. Create the Action
                     val actionRequest = CreateActionRequest(
                         actionCode = state.selectedAction!!.code,
                         payload = preparePayload(
@@ -236,7 +229,6 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
                     when (val actionResult = api.createAreaAction(newAreaId, actionRequest)) {
                         is ApiResult.Success -> {
 
-                            // 3. Create the Reaction
                             val reactionRequest = CreateReactionRequest(
                                 reactionCode = state.selectedReaction!!.code,
                                 payload = preparePayload(
@@ -247,7 +239,6 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
                             when (val reactionResult =
                                 api.createAreaReaction(newAreaId, reactionRequest)) {
                                 is ApiResult.Success -> {
-                                    // All steps succeeded
                                     _uiState.update { it.copy(isLoading = false) }
                                     onSuccess()
                                 }
