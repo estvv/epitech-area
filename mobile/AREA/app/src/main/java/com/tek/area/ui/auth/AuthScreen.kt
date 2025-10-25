@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.Person
@@ -71,7 +74,8 @@ fun AuthScreen(
             AuthRepository(
                 AuthApi(),
                 AuthPreferences(LocalContext.current)
-            )
+            ),
+            AuthPreferences(LocalContext.current)
         )
     )
 ) {
@@ -102,6 +106,8 @@ fun AuthScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val apiBaseUrl by viewModel.apiBaseUrl.collectAsState()
 
     LaunchedEffect(uiState) {
         when (val state = uiState) {
@@ -173,7 +179,9 @@ fun AuthScreen(
                     )
                 ) {
                     Column(
-                        modifier = Modifier.padding(20.dp),
+                        modifier = Modifier
+                            .padding(20.dp)
+                            .verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
@@ -184,6 +192,25 @@ fun AuthScreen(
                             style = MaterialTheme.typography.titleLarge
                         )
                         Spacer(Modifier.height(16.dp))
+
+                        OutlinedTextField(
+                            value = apiBaseUrl,
+                            onValueChange = { viewModel.onApiBaseUrlChanged(it) },
+                            singleLine = true,
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Link,
+                                    contentDescription = "Server URL"
+                                )
+                            },
+                            label = { Text("Server URL") },
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Next,
+                                keyboardType = KeyboardType.Uri
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(8.dp))
 
                         if (!isLogin) {
                             OutlinedTextField(

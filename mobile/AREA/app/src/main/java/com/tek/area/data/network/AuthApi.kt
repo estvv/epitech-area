@@ -1,6 +1,5 @@
 package com.tek.area.data.network
 
-import com.tek.area.BuildConfig
 import com.tek.area.data.model.AuthResponse
 import com.tek.area.data.model.ErrorResponse
 import com.tek.area.data.model.LoginRequest
@@ -34,9 +33,7 @@ class AuthApi {
         }
     }
 
-    private val baseUrl = BuildConfig.API_BASE_URL
-
-    suspend fun login(request: LoginRequest): ApiResult<AuthResponse> {
+    suspend fun login(baseUrl: String, request: LoginRequest): ApiResult<AuthResponse> {
         return try {
             val response: HttpResponse = client.post("$baseUrl/auth/login") {
                 contentType(ContentType.Application.Json)
@@ -56,7 +53,7 @@ class AuthApi {
         }
     }
 
-    suspend fun register(request: RegisterRequest): ApiResult<AuthResponse> {
+    suspend fun register(baseUrl: String, request: RegisterRequest): ApiResult<AuthResponse> {
         return try {
             val response: HttpResponse = client.post("$baseUrl/auth/register") {
                 contentType(ContentType.Application.Json)

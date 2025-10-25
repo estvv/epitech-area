@@ -42,11 +42,14 @@ class MainViewModel(
                 val email = authPreferences.getUserEmail()
                 val password = authPreferences.getUserPassword()
 
+                val baseUrl = authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL
+
                 if (email == null || password == null) {
                     authPreferences.clear() // Logout
                     _startState.value = AppStartState.NeedsAuthentication
                 } else {
                     val result = authRepository.login(
+                        baseUrl,
                         LoginRequest(email, password),
                         UserData(email, password)
                     )

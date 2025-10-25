@@ -39,7 +39,9 @@ class AreaApi(private val authPreferences: AuthPreferences) {
         }
     }
 
-    private val baseUrl = BuildConfig.API_BASE_URL
+    private fun getBaseUrl(): String {
+        return authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL
+    }
 
     private fun getAuthHeader(): String? {
         val token = authPreferences.getUserToken() ?: return null
@@ -48,6 +50,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
 
     suspend fun createArea(request: CreateAreaRequest): ApiResult<Area> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.post("$baseUrl/areas") {
@@ -71,6 +74,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
 
     suspend fun getAreas(): ApiResult<List<Area>> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.get("$baseUrl/areas") {
@@ -93,6 +97,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
 
     suspend fun getAreaDetails(areaId: Int): ApiResult<AreaDetailsResponse> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.get("$baseUrl/areas/$areaId") {
@@ -115,6 +120,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
 
     private suspend fun postAreaAction(areaId: Int, action: String): ApiResult<Unit> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.post("$baseUrl/areas/$areaId/$action") {
@@ -144,6 +150,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
 
     suspend fun getActions(): ApiResult<List<ServiceActions>> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.get("$baseUrl/areas/all/actions") {
@@ -166,6 +173,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
 
     suspend fun getReactions(): ApiResult<List<ServiceReactions>> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.get("$baseUrl/areas/all/reactions") {
@@ -191,6 +199,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
         request: CreateActionRequest
     ): ApiResult<ActionDetails> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.post("$baseUrl/areas/$areaId/actions") {
@@ -217,6 +226,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
         request: CreateReactionRequest
     ): ApiResult<ReactionDetails> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.post("$baseUrl/areas/$areaId/reactions") {
@@ -240,6 +250,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
 
     suspend fun deleteArea(areaId: Int): ApiResult<Unit> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.delete("$baseUrl/areas/$areaId") {
@@ -265,6 +276,7 @@ class AreaApi(private val authPreferences: AuthPreferences) {
         subItemType: String
     ): ApiResult<Unit> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse =

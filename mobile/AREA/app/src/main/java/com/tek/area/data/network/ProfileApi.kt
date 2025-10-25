@@ -29,7 +29,9 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
         }
     }
 
-    private val baseUrl = BuildConfig.API_BASE_URL
+    private fun getBaseUrl(): String {
+        return authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL
+    }
 
     private fun getAuthHeader(): String? {
         val token = authPreferences.getUserToken() ?: return null
@@ -38,6 +40,7 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
 
     suspend fun getUserInfo(): ApiResult<User> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.get("$baseUrl/users/me") {
@@ -59,6 +62,7 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
 
     suspend fun updateUserProfile(name: String, password: String?): ApiResult<UpdateUserResponse> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.patch("$baseUrl/users/me") {
