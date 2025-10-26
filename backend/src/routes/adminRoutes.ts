@@ -33,4 +33,3 @@ router.get('/services/:code', getServiceByCodeAsAdmin);
 router.get('/activity', getActivityLogs);
 
 export default router;
-

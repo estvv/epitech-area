@@ -1,4 +1,4 @@
-import Handlebars from 'handlebars';
+import * as Handlebars from 'handlebars';
 import { JsonValue, JsonObject } from '@/types/json.js';
 
 const getValueFromPath = (obj: JsonObject, path: string): JsonValue | undefined => {

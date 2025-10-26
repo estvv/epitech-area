@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import User from '../models/user.js';
 import Area from '../models/area.js';
 import Action from '../models/action.js';
@@ -5,7 +6,6 @@ import Reaction from '../models/reaction.js';
 import Service from '../models/service.js';
 import Key from '../models/key.js';
 import handlingError from '../utils/handlingErrors.js';
-import { Op } from 'sequelize';
 
 // Dashboard statistics
 export const getDashboardStats = async (req: any, res: any) => {
@@ -48,10 +48,7 @@ export const getDashboardStats = async (req: any, res: any) => {
 
         // Get areas by user (top 10 users with most areas)
         const areasByUser = await Area.findAll({
-            attributes: [
-                'user_id',
-                [User.sequelize!.fn('COUNT', User.sequelize!.col('id')), 'area_count']
-            ],
+            attributes: ['user_id', [User.sequelize!.fn('COUNT', User.sequelize!.col('id')), 'area_count']],
             group: ['user_id'],
             order: [[User.sequelize!.fn('COUNT', User.sequelize!.col('id')), 'DESC']],
             limit: 10,
@@ -155,10 +152,7 @@ export const getAreaByIdAsAdmin = async (req: any, res: any) => {
             return res.status(404).json({ error: 'Area not found' });
         }
 
-        const [actions, reactions] = await Promise.all([
-            Action.findAll({ where: { area_id: id } }),
-            Reaction.findAll({ where: { area_id: id } })
-        ]);
+        const [actions, reactions] = await Promise.all([Action.findAll({ where: { area_id: id } }), Reaction.findAll({ where: { area_id: id } })]);
 
         return res.json({
             area,
@@ -208,7 +202,7 @@ export const getAllServicesAsAdmin = async (req: any, res: any) => {
         const services = await Service.findAll();
 
         const servicesWithStats = await Promise.all(
-            services.map(async (service) => {
+            services.map(async service => {
                 const connectionCount = await Key.count({
                     where: { service_code: service.code }
                 });
@@ -300,4 +294,3 @@ export const getActivityLogs = async (req: any, res: any) => {
         return handlingError(res, err, 'Failed to fetch activity logs');
     }
 };
-
