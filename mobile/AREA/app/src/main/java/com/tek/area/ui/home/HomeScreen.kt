@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -84,12 +83,12 @@ fun HomeScreen(
             stringResource(R.string.home_desc_create),
             Icons.Default.Add
         ),
-        BottomNavItem(
-            stringResource(R.string.home_bottom_nav_activity),
-            stringResource(R.string.home_title_activity),
-            stringResource(R.string.home_desc_activity),
-            Icons.Outlined.Notifications
-        ),
+//        BottomNavItem(
+//            stringResource(R.string.home_bottom_nav_activity),
+//            stringResource(R.string.home_title_activity),
+//            stringResource(R.string.home_desc_activity),
+//            Icons.Outlined.Notifications
+//        ),
         BottomNavItem(
             stringResource(R.string.home_bottom_nav_profile),
             stringResource(R.string.home_title_profile),
@@ -258,11 +257,11 @@ fun HomeScreen(
                     onNavigateBack = { selectedItemIndex = 0 }
                 )
 
-                3 -> Text(stringResource(R.string.home_screen_activity))
-                4 -> {
+                // 3 -> Text(stringResource(R.string.home_screen_activity))
+                3 -> {
                     ProfileScreenContent(
-                        userInfo = userInfo, // Pass UserInfo or handle null state
-                        servicesState = servicesState, // Pass the services state
+                        userInfo = userInfo,
+                        servicesState = servicesState,
                         profileUpdateState = profileUpdateState,
                         onLogout = {
                             homeViewModel.logout()
