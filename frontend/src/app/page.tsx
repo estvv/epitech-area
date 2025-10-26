@@ -165,9 +165,9 @@ export default function Home() {
               Connect your favorite apps and services. Build powerful automations without code. Let AREA handle the repetitive tasks.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 mb-12">
-              <Link href="/auth/register">
+              <Link href={isAuthenticated ? "/areas" : "/auth/register"}>
                 <Button size="lg" className="bg-[#573280] hover:bg-[#23022E] text-white h-12 px-8 text-base">
-                  Start for free →
+                  {isAuthenticated ? "Create AREA →" : "Start for free →"}
                 </Button>
               </Link>
               <a href="#how">
@@ -457,9 +457,9 @@ export default function Home() {
                       <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
                       <span className="text-gray-600 ml-2">/ {plan.period}</span>
                     </div>
-                    <Link href="/auth/register">
+                    <Link href={isAuthenticated ? "/areas" : "/auth/register"}>
                       <Button className={`w-full h-12 ${plan.popular ? 'bg-[#573280] hover:bg-[#23022E]' : ''}`} variant={plan.popular ? 'default' : 'outline'}>
-                        {plan.cta}
+                        {isAuthenticated ? "Create AREA" : plan.cta}
                       </Button>
                     </Link>
                   </CardHeader>
@@ -490,9 +490,9 @@ export default function Home() {
             Join thousands of teams using AREA to save time and boost productivity
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/auth/register">
+            <Link href={isAuthenticated ? "/areas" : "/auth/register"}>
               <Button size="lg" className="bg-white text-[#573280] hover:bg-gray-100 h-14 px-10 text-lg">
-                Start free today →
+                {isAuthenticated ? "Create AREA →" : "Start free today →"}
               </Button>
             </Link>
             <a href="#how">
