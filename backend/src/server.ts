@@ -6,8 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import app from './app.js';
 import setupSwagger from './swagger.js';
-
-// Models
 import models from './models/index.js';
 
 const filename = fileURLToPath(import.meta.url);
@@ -24,7 +22,7 @@ const startServer = async () => {
         await models.sequelize.sync({ alter: true });
         console.log('Database connection successful');
 
-        if (process.env.NODE_ENV === 'development') {
+        if (process.env.USE_HTTPS === 'true' && process.env.NODE_ENV === 'development') {
             const certs = {
                 key: fs.readFileSync('./certs/localhost-key.pem'),
                 cert: fs.readFileSync('./certs/localhost.pem')

@@ -7,11 +7,35 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { Badge } from "@/components/ui/badge"
+import { ServiceApi, UserService } from "@/lib/api/service"
+import { API_BASE_URL } from "@/lib/api/api"
+
+const SERVICE_AUTH_TYPES: Record<string, "api_key" | "oauth2" | "none"> = {
+  google: "oauth2",
+  spotify: "oauth2",
+  github: "oauth2",
+  openweather: "api_key",
+  chess: "api_key",
+  brawlstars: "api_key",
+  clashroyale: "api_key",
+  steam: "api_key",
+  cron: "none",
+  notify: "none",
+  gmail: "none",
+  googleCalendar: "none",
+  googleTask: "none",
+  discord: "none",
+}
+
+function getServiceAuthType(code: string): "api_key" | "oauth2" | "none" {
+  return SERVICE_AUTH_TYPES[code] || "none"
+}
 
 interface Service {
   code: string
   name: string
-  auth_type: "api_key" | "oauth2"
+  auth_type: "api_key" | "oauth2" | "none"
+  connected: boolean
 }
 
 interface ServiceKey {
@@ -24,71 +48,109 @@ interface ServiceKey {
 
 interface ServiceKeyManagerProps {
   userId: number
+  refreshTrigger?: string | null
 }
 
-export function ServiceKeyManager({ userId }: ServiceKeyManagerProps) {
-  const [keys, setKeys] = useState<ServiceKey[]>([])
+export function ServiceKeyManager({ userId, refreshTrigger }: ServiceKeyManagerProps) {
   const [services, setServices] = useState<Service[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [selectedService, setSelectedService] = useState<Service | null>(null)
-  const [formData, setFormData] = useState({ service_code: "", api_key: "" })
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
 
-  useEffect(() => {
-    setTimeout(() => {
-      setServices([
-        { code: "github", name: "GitHub", auth_type: "oauth2" },
-        { code: "openweather", name: "OpenWeather", auth_type: "api_key" },
-        { code: "spotify", name: "Spotify", auth_type: "oauth2" },
-      ])
-      setKeys([
-        {
-          id: 1,
-          service_code: "openweather",
-          service_name: "OpenWeather",
-          api_key: "30349e8a59b43d25",
-          expires_at: new Date(Date.now() + 14 * 24 * 3600 * 1000).toISOString(),
-        },
-      ])
+  const fetchServices = async () => {
+    try {
+      setIsLoading(true)
+      setError(null)
+      const userServices = await ServiceApi.getUserServices()
+      const allServices = await ServiceApi.getServices()
+
+      const servicesWithConnection = allServices.map(service => {
+        const userService = userServices.find(us => us.code === service.code)
+        const auth_type = getServiceAuthType(service.code)
+
+        return {
+          code: service.code,
+          name: service.name,
+          auth_type,
+          connected: userService?.connected || false
+        }
+      })
+
+      const availableServices = servicesWithConnection.filter(s => s.auth_type !== "none")
+
+      setServices(availableServices)
+    } catch (err: any) {
+      setError(err.message || 'Failed to load services')
+    } finally {
       setIsLoading(false)
-    }, 800)
-  }, [])
-
-  const handleServiceChange = (serviceCode: string) => {
-    const service = services.find((s) => s.code === serviceCode)
-    setSelectedService(service || null)
-    setFormData({ ...formData, service_code: serviceCode })
+    }
   }
 
-  const handleSubmit = (e: FormEvent) => {
+  useEffect(() => {
+    fetchServices()
+  }, [refreshTrigger])
+
+  const handleServiceChange = (serviceCode: string) => {
+    const service = services.find((s) => s.code === serviceCode && !s.connected)
+    setSelectedService(service || null)
+  }
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!selectedService) return
 
-    if (selectedService.auth_type === "oauth2") {
-      alert(`Redirecting to ${selectedService.name} OAuth2 flow...`)
-    } else {
-      const newKey: ServiceKey = {
-        id: keys.length + 1,
-        service_code: selectedService.code,
-        service_name: selectedService.name,
-        api_key: formData.api_key,
+    try {
+      setError(null)
+      setSuccess(null)
+
+      if (selectedService.auth_type === "oauth2") {
+        window.location.href = ServiceApi.getServiceLoginUrl(selectedService.code)
+      } else if (selectedService.auth_type === "api_key") {
+        const apiKeyInput = (e.target as HTMLFormElement).querySelector<HTMLInputElement>('#api_key')
+        const apiKey = apiKeyInput?.value
+
+        if (!apiKey || apiKey.trim() === '') {
+          setError('Please enter an API key')
+          return
+        }
+
+        await ServiceApi.saveApiKey(selectedService.code, apiKey.trim())
+        setSuccess(`API key saved successfully for ${selectedService.name}!`)
+        await fetchServices()
+        setIsFormOpen(false)
+        setSelectedService(null)
       }
-      setKeys([...keys, newKey])
-      alert(`Added API key for ${selectedService.name}`)
+    } catch (err: any) {
+      setError(err.message || 'Failed to connect service')
     }
-
-    setIsFormOpen(false)
-    setFormData({ service_code: "", api_key: "" })
-    setSelectedService(null)
   }
 
-  const handleDelete = (serviceCode: string) => {
+  const handleDelete = async (serviceCode: string) => {
     if (!confirm("Are you sure you want to disconnect this service?")) return
-    setKeys(keys.filter((k) => k.service_code !== serviceCode))
+
+    try {
+      setError(null)
+      setSuccess(null)
+      await ServiceApi.disconnectService(serviceCode)
+      setSuccess(`Successfully disconnected from ${serviceCode}`)
+      await fetchServices()
+    } catch (err: any) {
+      setError(err.message || 'Failed to disconnect service')
+    }
   }
 
-  const handleRefresh = (serviceCode: string) => {
-    alert(`Refreshing token for ${serviceCode}...`)
+  const handleRefresh = async (serviceCode: string) => {
+    try {
+      setError(null)
+      setSuccess(null)
+      await ServiceApi.refreshServiceToken(serviceCode)
+      setSuccess(`Successfully refreshed token for ${serviceCode}`)
+      await fetchServices()
+    } catch (err: any) {
+      setError(err.message || 'Failed to refresh token')
+    }
   }
 
   if (isLoading) {
@@ -104,6 +166,9 @@ export function ServiceKeyManager({ userId }: ServiceKeyManagerProps) {
       </Card>
     )
   }
+
+  const connectedServices = services.filter(s => s.connected)
+  const availableServices = services.filter(s => !s.connected)
 
   return (
     <Card>
@@ -122,9 +187,15 @@ export function ServiceKeyManager({ userId }: ServiceKeyManagerProps) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-2">
               <Label htmlFor="service">Service</Label>
-              <select id="service" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={formData.service_code} onChange={(e) => handleServiceChange(e.target.value)} required>
+              <select
+                id="service"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                value={selectedService?.code || ""}
+                onChange={(e) => handleServiceChange(e.target.value)}
+                required
+              >
                 <option value="">Select a service</option>
-                {services.map((service) => (
+                {availableServices.map((service) => (
                   <option key={service.code} value={service.code}>
                     {service.name} ({service.auth_type})
                   </option>
@@ -135,7 +206,12 @@ export function ServiceKeyManager({ userId }: ServiceKeyManagerProps) {
             {selectedService?.auth_type === "api_key" && (
               <div className="grid gap-2">
                 <Label htmlFor="api_key">API Key</Label>
-                <Input id="api_key" type="password" placeholder="Enter your API key" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} required/>
+                <Input
+                  id="api_key"
+                  type="password"
+                  placeholder="Enter your API key"
+                  required
+                />
                 <p className="text-xs text-muted-foreground">
                   Your API key will be securely stored and encrypted.
                 </p>
@@ -144,7 +220,7 @@ export function ServiceKeyManager({ userId }: ServiceKeyManagerProps) {
 
             {selectedService?.auth_type === "oauth2" && (
               <div className="rounded-lg border border-border bg-muted/50 p-4 text-sm text-gray-600">
-                You’ll be redirected to {selectedService.name} to authorize access.
+                You'll be redirected to {selectedService.name} to authorize access.
               </div>
             )}
 
@@ -153,7 +229,7 @@ export function ServiceKeyManager({ userId }: ServiceKeyManagerProps) {
                 Cancel
               </Button>
               <Button type="submit" className="bg-[#573280] hover:bg-[#23022E]" disabled={!selectedService}>
-                {selectedService?.auth_type === "oauth2" ? "Connect with OAuth2" : "Add Key"}
+                {selectedService?.auth_type === "oauth2" ? "Connect with OAuth2" : "Save API Key"}
               </Button>
             </div>
           </form>
@@ -161,50 +237,45 @@ export function ServiceKeyManager({ userId }: ServiceKeyManagerProps) {
       )}
 
       <CardContent>
-        {keys.length === 0 ? (
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md text-green-700 text-sm">
+            {success}
+          </div>
+        )}
+
+        {connectedServices.length === 0 ? (
           <div className="text-center py-12 text-gray-600">No services connected yet.</div>
         ) : (
           <div className="space-y-4">
-            {keys.map((key) => {
-              const service = services.find((s) => s.code === key.service_code)
-              const isExpiringSoon =
-                key.expires_at && new Date(key.expires_at).getTime() - Date.now() < 7 * 24 * 60 * 60 * 1000
-
-              return (
-                <div key={key.id} className="flex items-center justify-between p-4 border rounded-lg hover:border-[#573280] transition-colors">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-semibold">{key.service_name}</h3>
-                      <Badge variant={isExpiringSoon ? "destructive" : "default"}>
-                        {isExpiringSoon ? "Expiring Soon" : "Active"}
-                      </Badge>
-                      <Badge variant="outline">{service?.auth_type}</Badge>
-                    </div>
-                    {key.api_key && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">Key:</span> {key.api_key.substring(0, 10)}...
-                      </p>
-                    )}
-                    {key.expires_at && (
-                      <p className="text-sm text-gray-600">
-                        <span className="font-medium">Expires:</span>{" "}
-                        {new Date(key.expires_at).toLocaleDateString()}
-                      </p>
-                    )}
+            {connectedServices.map((service) => (
+              <div key={service.code} className="flex items-center justify-between p-4 border rounded-lg hover:border-[#573280] transition-colors">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <h3 className="text-lg font-semibold">{service.name}</h3>
+                    <Badge variant="default">Connected</Badge>
+                    <Badge variant="outline">{service.auth_type}</Badge>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {service?.auth_type === "oauth2" && (
-                      <Button variant="outline" size="sm" onClick={() => handleRefresh(key.service_code)}>
-                        Refresh
-                      </Button>
-                    )}
-                    <Button variant="outline" size="sm" onClick={() => handleDelete(key.service_code)} className="hover:text-red-500 hover:border-red-500">
-                      Disconnect
-                    </Button>
-                  </div>
+                  <p className="text-sm text-gray-600">
+                    <span className="font-medium">Service:</span> {service.code}
+                  </p>
                 </div>
-              )
-            })}
+                <div className="flex items-center gap-2">
+                  {service.auth_type === "oauth2" && (
+                    <Button variant="outline" size="sm" onClick={() => handleRefresh(service.code)}>
+                      Refresh
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" onClick={() => handleDelete(service.code)} className="hover:text-red-500 hover:border-red-500">
+                    Disconnect
+                  </Button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </CardContent>

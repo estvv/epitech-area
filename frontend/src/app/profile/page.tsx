@@ -17,15 +17,13 @@ import { UserApi } from "@/lib/api/user"
 export default function ProfilePage() {
   const { isAuthenticated, user, isLoading, fetchUser } = useAuth()
   const router = useRouter()
-  // const searchParams = useSearchParams()
 
-  // Local editable fields – defined unconditionally to preserve hooks order
   const [name, setName] = useState<string>(user?.name ?? "")
   const [email, setEmail] = useState<string>(user?.email ?? "")
   const [isSaving, setIsSaving] = useState<boolean>(false)
   const [notif, setNotif] = useState<{ message: string; type: "success" | "error" } | null>(null)
+  const [serviceConnected, setServiceConnected] = useState<string | null>(null)
 
-  // Sync local state whenever the authenticated user changes
   useEffect(() => {
     if (user) {
       setName(user.name)
@@ -33,18 +31,23 @@ export default function ProfilePage() {
     }
   }, [user])
 
-  // useEffect(() => {
-  //   const success = searchParams.get("success")
-  //   const error = searchParams.get("error")
-  //   const service = searchParams.get("service")
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search)
+      const success = params.get("success")
+      const error = params.get("error")
+      const service = params.get("service")
 
-  //   // TODO AFTER
-  //   if (success === "true" && service) {
-  //     router.replace("/profile")
-  //   } else if (error) {
-  //     router.replace("/profile")
-  //   }
-  // }, [searchParams, router])
+      if (success === "true" && service) {
+        setServiceConnected(service)
+        setNotif({ message: `Successfully connected to ${service}!`, type: "success" })
+        window.history.replaceState({}, '', '/profile')
+      } else if (error) {
+        setNotif({ message: `Failed to connect service: ${error}`, type: "error" })
+        window.history.replaceState({}, '', '/profile')
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -85,7 +88,6 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      {/* Header */}
       <header className="sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-white/80 bg-white/90 border-b border-gray-200">
         <div className="container mx-auto flex items-center justify-between py-4 px-4 lg:px-8">
           <Link href="/" className="flex items-center gap-3">
@@ -109,10 +111,8 @@ export default function ProfilePage() {
         </div>
       </header>
 
-      {/* Profile Content */}
       <div className="container mx-auto px-4 lg:px-8 py-12">
         <div className="max-w-5xl mx-auto space-y-8">
-          {/* Profile Header */}
           <div className="flex items-center gap-6">
             <div className="h-24 w-24 rounded-full bg-gradient-to-br from-[#573280] to-[#23022E] flex items-center justify-center text-white text-4xl font-bold">
               {user.name.charAt(0).toUpperCase()}
@@ -124,7 +124,6 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Account Information */}
           <Card>
             <CardHeader>
               <CardTitle>Account Information</CardTitle>
@@ -176,8 +175,7 @@ export default function ProfilePage() {
             </CardContent>
           </Card>
 
-          {/* Service Keys Management */}
-          <ServiceKeyManager userId={user.id}/>
+          <ServiceKeyManager userId={user.id} refreshTrigger={serviceConnected}/>
         </div>
       </div>
     </main>

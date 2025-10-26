@@ -14,7 +14,6 @@ const SCOPE = 'user-modify-playback-state user-read-playback-state user-read-cur
 const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI!;
 
 export default class SpotifyService implements IService {
-    // eslint-disable-next-line class-methods-use-this
     async login(req: Request, res: Response): Promise<void> {
         authenticateToken(req, res, async () => {
             const params = querystring.stringify({
@@ -24,12 +23,10 @@ export default class SpotifyService implements IService {
                 redirect_uri: REDIRECT_URI,
                 show_dialog: true
             });
-            console.log('Spotify Login initiated');
             res.redirect(`https://accounts.spotify.com/authorize?${params}`);
         });
     }
 
-    // eslint-disable-next-line
     async callback(req: Request, res: Response): Promise<void> {
         authenticateToken(req, res, async () => {
             if (typeof req.query.code !== 'string') {
@@ -57,11 +54,6 @@ export default class SpotifyService implements IService {
                     res.status(401).json({ error: 'User not authenticated' });
                     return;
                 }
-                console.log('User ID from JWT:', userType.user_id);
-                console.log('Spotify OAuth successful');
-                console.log('Access Token:', access_token);
-                console.log('Refresh Token:', refresh_token);
-                console.log('Expires In:', expires_in);
 
                 const user = await User.findByPk(userType.user_id);
                 if (!user) {
@@ -69,9 +61,8 @@ export default class SpotifyService implements IService {
                     return;
                 }
                 await user?.updateKeys('spotify', { api_key: access_token, refresh_key: refresh_token, expires_in });
-                console.log('Updated user keys for Spotify');
 
-                res.json({ access_token, refresh_token, expires_in });
+                res.redirect(`${process.env.SECURE_FRONTEND_URL}/profile?success=true&service=spotify`);
             } catch (err) {
                 if (err instanceof Error) {
                     res.status(500).json({ error: err.message });
@@ -82,7 +73,6 @@ export default class SpotifyService implements IService {
         });
     }
 
-    // eslint-disable-next-line
     async refreshToken(req: Request, res: Response): Promise<void> {
         authenticateToken(req, res, async () => {
             const userType = req.user as { user_id: number; email: string } | undefined;
@@ -92,7 +82,6 @@ export default class SpotifyService implements IService {
                 res.status(401).json({ error: 'Unauthorized: user not logged in.' });
                 return;
             }
-            console.log('User ID for token refresh:', user_id);
 
             const user = await User.findByPk(user_id);
             const userKey = await user?.getKey('spotify');
@@ -116,9 +105,6 @@ export default class SpotifyService implements IService {
                 );
                 const { access_token, expires_in } = response.data;
 
-                console.log('New Access Token:', access_token);
-                console.log('Expires In:', expires_in);
-
                 await user?.updateKeys('spotify', { api_key: access_token, refresh_key: userRefreshToken, expires_in });
 
                 res.json({ access_token, expires_in });
@@ -128,7 +114,6 @@ export default class SpotifyService implements IService {
         });
     }
 
-    // eslint-disable-next-line
     async logout(req: Request, res: Response): Promise<void> {
         const userType = req.user as { user_id: number; email: string } | undefined;
         const user_id = userType?.user_id;

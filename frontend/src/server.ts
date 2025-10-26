@@ -20,7 +20,7 @@ const httpsOptions = {
 app.prepare().then(() => {
     const port = process.env.FRONTEND_PORT || process.env.PORT || process.env.NEXT_PUBLIC_PORT || 8081;
 
-    if (process.env.NEXT_PUBLIC_NODE_ENV === 'development') {
+    if (process.env.USE_HTTPS === 'true' && process.env.NEXT_PUBLIC_NODE_ENV === 'development') {
         https.createServer(httpsOptions, (req, res) => {
             const parsedUrl = parse(req.url!, true);
             handle(req, res, parsedUrl);

@@ -55,8 +55,8 @@ services:
       - NODE_ENV
       - ENABLE_UNIT_TESTS
       - PORT=${BACKEND_PORT}
-      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
-      - REDIS_URL=redis://${REDIS_HOST}:6379
+      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      - REDIS_URL=redis://redis:6379
       - JWT_SECRET
       - SECURE_FRONTEND_URL
       - SECURE_BACKEND_URL
@@ -104,8 +104,8 @@ services:
       backend:
         condition: service_started
     environment:
-      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
-      - REDIS_URL=redis://${REDIS_HOST}:6379
+      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      - REDIS_URL=redis://redis:6379
       - GOOGLE_CLIENT_ID
       - GOOGLE_CLIENT_SECRET
       - GOOGLE_CALLBACK_URL
@@ -138,8 +138,8 @@ services:
       backend:
         condition: service_started
     environment:
-      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}
-      - REDIS_URL=redis://${REDIS_HOST}:6379
+      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      - REDIS_URL=redis://redis:6379
       - GOOGLE_CLIENT_ID
       - GOOGLE_CLIENT_SECRET
       - GOOGLE_CALLBACK_URL
@@ -178,3 +178,4 @@ services:
 ########################################
 volumes:
   postgres_data:
+  apk_folder:
