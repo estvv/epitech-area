@@ -493,12 +493,13 @@ export default function EditAreaPage() {
             <Card className="h-[calc(100vh-200px)]">
               <CardContent className="p-0 h-full">
                 {!loading && (
-                  <AreaBuilder
-                    actions={actions}
-                    reactions={reactions}
+                  <AreaBuilder 
+                    key={`area-builder-${areaId}`}
+                    actions={actions} 
+                    reactions={reactions} 
                     initialNodes={currentNodes}
                     initialEdges={currentEdges}
-                    onNodesChange={setCurrentNodes}
+                    onNodesChange={setCurrentNodes} 
                     onEdgesChange={setCurrentEdges}
                   />
                 )}
