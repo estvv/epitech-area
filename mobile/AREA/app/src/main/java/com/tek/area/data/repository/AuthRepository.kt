@@ -11,6 +11,10 @@ class AuthRepository(
     private val authApi: AuthApi,
     private val authPreferences: AuthPreferences
 ) {
+    suspend fun validateServer(baseUrl: String): ApiResult<Unit> {
+        return authApi.validateServer(baseUrl)
+    }
+    
     suspend fun login(
         baseUrl: String,
         request: LoginRequest,

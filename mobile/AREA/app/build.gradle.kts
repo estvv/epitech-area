@@ -27,10 +27,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "API_BASE_URL", "\"https://dev-api.area-tek-lyon.ovh/api\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://dev-api.area-tek-lyon.ovh\"")
         }
         debug {
-            buildConfigField("String", "API_BASE_URL", "\"https://dev-api.area-tek-lyon.ovh/api\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://dev-api.area-tek-lyon.ovh\"")
         }
         create("customDebugType") {
             isDebuggable = true

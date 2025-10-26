@@ -34,22 +34,32 @@ class AuthViewModel(
     val apiBaseUrl = _apiBaseUrl.asStateFlow()
 
     fun onApiBaseUrlChanged(url: String) {
-        _apiBaseUrl.value = url
-        authPreferences.setApiBaseUrl(url)
+        _apiBaseUrl.value = url.removeSuffix("/")
+        authPreferences.setApiBaseUrl(_apiBaseUrl.value)
     }
 
     fun login(email: String, password: String) {
         viewModelScope.launch {
             _uiState.update { AuthUiState.Loading }
-            val result = repository.login(
-                _apiBaseUrl.value,
-                LoginRequest(email, password),
-                UserData(email, password)
-            )
-            _uiState.update {
-                when (result) {
-                    is ApiResult.Success -> AuthUiState.Success
-                    is ApiResult.Error -> AuthUiState.Error(result.message)
+            val currentBaseUrl = _apiBaseUrl.value
+
+            when (val validationResult = repository.validateServer(currentBaseUrl)) {
+                is ApiResult.Success -> {
+                    val result = repository.login(
+                        currentBaseUrl,
+                        LoginRequest(email, password),
+                        UserData(email, password)
+                    )
+                    _uiState.update {
+                        when (result) {
+                            is ApiResult.Success -> AuthUiState.Success
+                            is ApiResult.Error -> AuthUiState.Error(result.message)
+                        }
+                    }
+                }
+
+                is ApiResult.Error -> {
+                    _uiState.update { AuthUiState.Error("Invalid server URL: ${validationResult.message}") }
                 }
             }
         }
@@ -58,15 +68,25 @@ class AuthViewModel(
     fun register(name: String, email: String, password: String) {
         viewModelScope.launch {
             _uiState.update { AuthUiState.Loading }
-            val result = repository.register(
-                _apiBaseUrl.value,
-                RegisterRequest(name, email, password),
-                UserData(email, password)
-            )
-            _uiState.update {
-                when (result) {
-                    is ApiResult.Success -> AuthUiState.Success
-                    is ApiResult.Error -> AuthUiState.Error(result.message)
+            val currentBaseUrl = _apiBaseUrl.value
+
+            when (val validationResult = repository.validateServer(currentBaseUrl)) {
+                is ApiResult.Success -> {
+                    val result = repository.register(
+                        currentBaseUrl,
+                        RegisterRequest(name, email, password),
+                        UserData(email, password)
+                    )
+                    _uiState.update {
+                        when (result) {
+                            is ApiResult.Success -> AuthUiState.Success
+                            is ApiResult.Error -> AuthUiState.Error(result.message)
+                        }
+                    }
+                }
+
+                is ApiResult.Error -> {
+                    _uiState.update { AuthUiState.Error("Invalid server URL: ${validationResult.message}") }
                 }
             }
         }

@@ -8,6 +8,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -33,9 +34,24 @@ class AuthApi {
         }
     }
 
+    suspend fun validateServer(baseUrl: String): ApiResult<Unit> {
+        return try {
+            val response: HttpResponse = client.get("$baseUrl/api/about.json")
+
+            if (response.status.isSuccess()) {
+                ApiResult.Success(Unit)
+            } else {
+                ApiResult.Error("Server validation failed: Status code ${response.status.value}")
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "Server validation failed: Cannot reach server")
+        }
+    }
+
     suspend fun login(baseUrl: String, request: LoginRequest): ApiResult<AuthResponse> {
         return try {
-            val response: HttpResponse = client.post("$baseUrl/auth/login") {
+            val response: HttpResponse = client.post("$baseUrl/api/auth/login") {
                 contentType(ContentType.Application.Json)
                 setBody(request)
             }
@@ -55,7 +71,7 @@ class AuthApi {
 
     suspend fun register(baseUrl: String, request: RegisterRequest): ApiResult<AuthResponse> {
         return try {
-            val response: HttpResponse = client.post("$baseUrl/auth/register") {
+            val response: HttpResponse = client.post("$baseUrl/api/auth/register") {
                 contentType(ContentType.Application.Json)
                 setBody(request)
             }

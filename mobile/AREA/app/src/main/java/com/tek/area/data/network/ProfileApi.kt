@@ -30,7 +30,7 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
     }
 
     private fun getBaseUrl(): String {
-        return authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL
+        return (authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL) + "/api"
     }
 
     private fun getAuthHeader(): String? {
