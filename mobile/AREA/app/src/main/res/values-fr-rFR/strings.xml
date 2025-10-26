@@ -122,4 +122,13 @@
     <string name="create_area_description_label">Description de l\'AREA</string>
     <string name="create_area_summary_description">Quand %1$s dans %2$s, %3$s automatiquement dans %4$s.</string>
     <string name="create_area_enable_label">Activer l\'AREA après création</string>
+
+    <!-- Edit Area Screen -->
+    <string name="edit_area_title">Modifier l\'AREA</string>
+    <string name="edit_area_save_button">Enregistrer</string>
+    <string name="edit_area_load_error">Échec du chargement des détails de l\'AREA.</string>
+    <string name="edit_area_save_success">AREA mise à jour avec succès !</string>
+    <string name="edit_area_save_error">Échec de l’enregistrement de l\'AREA : %s</string>
+    <string name="edit_area_enable_area">Activer l\'AREA</string>
+
 </resources>

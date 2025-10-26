@@ -62,7 +62,8 @@ data class BottomNavItem(
 fun HomeScreen(
     homeViewModel: HomeViewModel = viewModel(),
     createAreaViewModel: CreateAreaViewModel = viewModel(),
-    onLogout: () -> Unit = {}
+    onLogout: () -> Unit = {},
+    onNavigateToEditArea: (Int) -> Unit
 ) {
     val items = listOf(
         BottomNavItem(
@@ -109,7 +110,7 @@ fun HomeScreen(
     val context = LocalContext.current
 
     LaunchedEffect(selectedItemIndex) {
-        if (selectedItemIndex == 0) {
+        if (intArrayOf(0, 1).contains(selectedItemIndex)) {
             homeViewModel.getAreas()
         }
         if (selectedItemIndex != 2) {
@@ -242,6 +243,9 @@ fun HomeScreen(
                                 },
                                 onDeleteArea = { area ->
                                     homeViewModel.deleteArea(area)
+                                },
+                                onEditArea = { area ->
+                                    onNavigateToEditArea(area.id)
                                 }
                             )
                         }
@@ -281,6 +285,6 @@ fun HomeScreen(
 @Composable
 fun HomeScreenPreview() {
     AREATheme {
-        HomeScreen()
+        HomeScreen(onNavigateToEditArea = {})
     }
 }

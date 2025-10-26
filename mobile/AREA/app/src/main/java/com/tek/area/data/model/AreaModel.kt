@@ -124,3 +124,21 @@ data class ReactionDetails(
     val createdAt: String,
     val updatedAt: String
 )
+
+@Serializable
+data class UpdateAreaRequest(
+    val name: String? = null,
+    val description: String? = null,
+    @SerialName("is_enabled")
+    val isEnabled: Boolean? = null
+)
+
+@Serializable
+data class UpdateActionRequest(
+    val payload: Map<String, JsonElement>
+)
+
+@Serializable
+data class UpdateReactionRequest(
+    val payload: Map<String, JsonElement>
+)

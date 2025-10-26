@@ -125,4 +125,12 @@
     <string name="create_area_description_label">AREA Description</string>
     <string name="create_area_summary_description">When %1$s in %2$s, %3$s automatically in %4$s.</string>
     <string name="create_area_enable_label">Enable AREA after creation</string>
+
+    <!-- Edit Area Screen -->
+    <string name="edit_area_title">Edit AREA</string>
+    <string name="edit_area_save_button">Save</string>
+    <string name="edit_area_load_error">Failed to load AREA details.</string>
+    <string name="edit_area_save_success">AREA updated successfully!</string>
+    <string name="edit_area_save_error">Failed to save AREA: %s</string>
+    <string name="edit_area_enable_area">Enable AREA</string>
 </resources>

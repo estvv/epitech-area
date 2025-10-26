@@ -124,7 +124,12 @@ fun AreaActionOrReactionInformation(icon: ImageVector, title: String, descriptio
 
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
-fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit, onDelete: () -> Unit) {
+fun AreaAreaItemCard(
+    area: Area,
+    onToggle: (Boolean) -> Unit,
+    onDelete: () -> Unit,
+    onEdit: () -> Unit
+) {
     val action = area.actions.firstOrNull()
     val reaction = area.reactions.firstOrNull()
 
@@ -170,16 +175,30 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit, onDelete: () -> Un
                 )
                 AreaStatusPill(isEnabled = area.isEnabled)
                 Spacer(modifier = Modifier.weight(1f))
-                IconButton(
-                    onClick = onDelete,
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete AREA"
-                    )
+                    IconButton(
+                        onClick = onEdit,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = "Edit AREA",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(
+                        onClick = onDelete,
+                        colors = IconButtonDefaults.iconButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Delete AREA"
+                        )
+                    }
                 }
                 Switch(
                     checked = area.isEnabled,
@@ -266,7 +285,8 @@ enum class AreaFilter {
 fun AREAsScreenContent(
     areasList: List<Area>,
     onToggleArea: (Area, Boolean) -> Unit,
-    onDeleteArea: (Area) -> Unit
+    onDeleteArea: (Area) -> Unit,
+    onEditArea: (Area) -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf(AreaFilter.All) }
@@ -376,7 +396,8 @@ fun AREAsScreenContent(
                         onToggle = { isEnabled -> onToggleArea(area, isEnabled) },
                         onDelete = {
                             onDeleteArea(area)
-                        }
+                        },
+                        onEdit = { onEditArea(area) }
                     )
                 }
             }
@@ -420,7 +441,8 @@ fun AreaItemCardPreview() {
                 )
             ),
             onToggle = {},
-            onDelete = {}
+            onDelete = {},
+            onEdit = {}
         )
     }
 }
@@ -493,7 +515,8 @@ fun AREAsScreenContentPreview() {
                 )
             ),
             onToggleArea = { _, _ -> },
-            onDeleteArea = { _ -> }
+            onDeleteArea = { _ -> },
+            onEditArea = { _ -> }
         )
     }
 }

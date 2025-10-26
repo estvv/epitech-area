@@ -6,9 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.tek.area.data.network.AuthApi
 import com.tek.area.data.preferences.AuthPreferences
 import com.tek.area.data.preferences.OnboardingPreferences
@@ -16,6 +18,7 @@ import com.tek.area.data.repository.AuthRepository
 import com.tek.area.navigation.AppScreen
 import com.tek.area.ui.auth.AuthScreen
 import com.tek.area.ui.common.LoadingScreen
+import com.tek.area.ui.edit_area.EditAreaScreen
 import com.tek.area.ui.home.HomeScreen
 import com.tek.area.ui.onboarding.OnboardingScreen
 
@@ -75,7 +78,19 @@ fun AreaApp() {
                         navController.navigate(AppScreen.Auth.route) {
                             popUpTo(AppScreen.Onboarding.route) { inclusive = true }
                         }
+                    },
+                    onNavigateToEditArea = { areaId ->
+                        navController.navigate(AppScreen.EditArea.createRoute(areaId))
                     }
+                )
+            }
+
+            composable(
+                route = AppScreen.EditArea.route,
+                arguments = listOf(navArgument("areaId") { type = NavType.IntType })
+            ) {
+                EditAreaScreen(
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
         }

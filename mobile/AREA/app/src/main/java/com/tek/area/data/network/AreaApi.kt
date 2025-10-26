@@ -11,6 +11,9 @@ import com.tek.area.data.model.ErrorResponse
 import com.tek.area.data.model.ReactionDetails
 import com.tek.area.data.model.ServiceActions
 import com.tek.area.data.model.ServiceReactions
+import com.tek.area.data.model.UpdateActionRequest
+import com.tek.area.data.model.UpdateAreaRequest
+import com.tek.area.data.model.UpdateReactionRequest
 import com.tek.area.data.preferences.AuthPreferences
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -20,6 +23,7 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
@@ -303,5 +307,86 @@ class AreaApi(private val authPreferences: AuthPreferences) {
 
     suspend fun deleteAreaReaction(areaId: Int, reactionId: Int): ApiResult<Unit> {
         return deleteAreaSubItem(areaId, reactionId, "reactions")
+    }
+
+    suspend fun updateArea(areaId: Int, request: UpdateAreaRequest): ApiResult<Area> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
+
+        return try {
+            val response: HttpResponse = client.put("$baseUrl/areas/$areaId") {
+                contentType(ContentType.Application.Json)
+                header("Cookie", authHeader)
+                setBody(request)
+            }
+
+            if (response.status.isSuccess()) {
+                val updatedArea = response.body<Area>()
+                ApiResult.Success(updatedArea)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "Failed to update AREA")
+        }
+    }
+
+    suspend fun updateAreaAction(
+        areaId: Int,
+        actionId: Int,
+        request: UpdateActionRequest
+    ): ApiResult<ActionDetails> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
+
+        return try {
+            val response: HttpResponse = client.put("$baseUrl/areas/$areaId/actions/$actionId") {
+                contentType(ContentType.Application.Json)
+                header("Cookie", authHeader)
+                setBody(request)
+            }
+
+            if (response.status.isSuccess()) {
+                val updatedAction = response.body<ActionDetails>()
+                ApiResult.Success(updatedAction)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "Failed to update Action")
+        }
+    }
+
+    suspend fun updateAreaReaction(
+        areaId: Int,
+        reactionId: Int,
+        request: UpdateReactionRequest
+    ): ApiResult<ReactionDetails> {
+        val baseUrl = getBaseUrl()
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+
+        return try {
+            val response: HttpResponse =
+                client.put("$baseUrl/areas/$areaId/reactions/$reactionId") {
+                    contentType(ContentType.Application.Json)
+                    header("Cookie", authHeader)
+                    setBody(request)
+                }
+
+            if (response.status.isSuccess()) {
+                val updatedReaction = response.body<ReactionDetails>()
+                ApiResult.Success(updatedReaction)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "Failed to update Reaction")
+        }
     }
 }
