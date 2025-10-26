@@ -7,6 +7,7 @@ import { AuthRequest } from '@/types/authentification.js';
 // Attributes
 export interface ActionAttributes {
     id: number;
+    webhook_id?: number;
     area_id: number;
     action_code: string;
     payload: object;
@@ -14,6 +15,7 @@ export interface ActionAttributes {
 
 // Watcher
 export type ActionPayload<T> = {
+    action_id: number;
     area_id: number;
     action_code: string;
     user_id: number;
@@ -21,6 +23,7 @@ export type ActionPayload<T> = {
 };
 
 export type ActionResult<T> = {
+    action_id: number;
     area_id: number;
     action_code: string;
     user_id: number;

@@ -29,20 +29,20 @@ export const userRegister = async (req: Request, res: Response) => {
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const emailConfirmationToken = crypto.randomBytes(32).toString('hex');
-        const emailConfirmationTokenExpiry = new Date(Date.now() + tokenExpiryHours * 60 * 60 * 1000);
+        const email_confirmation_token = crypto.randomBytes(32).toString('hex');
+        const email_confirmation_token_expiry = new Date(Date.now() + tokenExpiryHours * 60 * 60 * 1000);
 
         const newUser = await User.create({
             name,
             email,
             password: hashedPassword,
             role: 'user',
-            isEmailConfirmed: false,
-            emailConfirmationToken,
-            emailConfirmationTokenExpiry
+            is_email_confirmed: false,
+            email_confirmation_token,
+            email_confirmation_token_expiry
         });
 
-        const confirmUrl = `${process.env.SECURE_BACKEND_URL}/api/auth/confirm-email?token=${emailConfirmationToken}`;
+        const confirmUrl = `${process.env.SECURE_BACKEND_URL}/api/auth/confirm-email?token=${email_confirmation_token}`;
         const mailOptions = {
             from: process.env.AREA_EMAIL,
             to: newUser.email,
@@ -77,7 +77,7 @@ export const userLogin = async (req: Request, res: Response) => {
             return res.status(401).json({ error: 'Invalid email or password.' });
         }
 
-        if (!user.isEmailConfirmed) {
+        if (!user.is_email_confirmed) {
             return res.status(403).json({ error: 'Please confirm your email before logging in.' });
         }
 
@@ -119,18 +119,18 @@ export const confirmEmail = async (req: Request, res: Response) => {
             return res.status(400).json({ error: 'Invalid or missing token.' });
         }
 
-        const user = await User.findOne({ where: { emailConfirmationToken: token } });
+        const user = await User.findOne({ where: { email_confirmation_token: token } });
         if (!user) {
             return res.status(400).json({ error: 'Invalid token.' });
         }
 
-        if (user.emailConfirmationTokenExpiry && user.emailConfirmationTokenExpiry < new Date()) {
+        if (user.email_confirmation_token_expiry && user.email_confirmation_token_expiry < new Date()) {
             return res.status(400).json({ error: 'Token has expired. Please request a new confirmation email.' });
         }
 
-        user.isEmailConfirmed = true;
-        user.emailConfirmationToken = null;
-        user.emailConfirmationTokenExpiry = null;
+        user.is_email_confirmed = true;
+        user.email_confirmation_token = null;
+        user.email_confirmation_token_expiry = null;
 
         await user.save();
 
@@ -153,19 +153,19 @@ export const resendConfirmationEmail = async (req: Request, res: Response) => {
             return res.status(404).json({ error: 'User not found.' });
         }
 
-        if (user.isEmailConfirmed) {
+        if (user.is_email_confirmed) {
             return res.status(400).json({ error: 'Email is already confirmed.' });
         }
 
-        const emailConfirmationToken = crypto.randomBytes(32).toString('hex');
-        const emailConfirmationTokenExpiry = new Date(Date.now() + tokenExpiryHours * 60 * 60 * 1000);
+        const email_confirmation_token = crypto.randomBytes(32).toString('hex');
+        const email_confirmation_token_expiry = new Date(Date.now() + tokenExpiryHours * 60 * 60 * 1000);
 
-        user.emailConfirmationToken = emailConfirmationToken;
-        user.emailConfirmationTokenExpiry = emailConfirmationTokenExpiry;
+        user.email_confirmation_token = email_confirmation_token;
+        user.email_confirmation_token_expiry = email_confirmation_token_expiry;
 
         await user.save();
 
-        const confirmUrl = `${process.env.SECURE_BACKEND_URL}/api/auth/confirm-email?token=${emailConfirmationToken}`;
+        const confirmUrl = `${process.env.SECURE_BACKEND_URL}/api/auth/confirm-email?token=${email_confirmation_token}`;
         const mailOptions = {
             from: process.env.AREA_EMAIL,
             to: user.email,

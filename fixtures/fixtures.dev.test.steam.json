@@ -28,7 +28,7 @@
           "name": "tunic"
         }
       },
-      "output_schema": {
+      "result_schema": {
         "properties": {
           "id": { "type": "number" },
           "name": { "type": "string" },

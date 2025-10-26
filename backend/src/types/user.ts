@@ -12,9 +12,9 @@ export interface UserAttributes {
     password?: string | null;
     google_id?: string | null;
     github_id?: string | null;
-    isEmailConfirmed?: boolean;
-    emailConfirmationToken?: string | null;
-    emailConfirmationTokenExpiry?: Date | null;
+    is_email_confirmed?: boolean;
+    email_confirmation_token?: string | null;
+    email_confirmation_token_expiry?: Date | null;
 }
 
 // Requests - Responses

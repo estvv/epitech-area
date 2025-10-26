@@ -1,4 +1,4 @@
-import { Response, NextFunction } from 'express';
+import { Request, Response, NextFunction } from 'express';
 
 // Types
 import { IService, ServiceRequest } from '@/types/services.js';
@@ -24,6 +24,10 @@ const services: Record<string, IService> = {
     google: new GoogleService(),
     github: new GithubService()
 };
+
+interface WebhookParams {
+    [key: string]: string;
+}
 
 // Utils
 function getService(serviceName: string): IService | null {
@@ -224,5 +228,19 @@ export const getServiceReactionsById = async (req: ServiceRequest, res: Response
             return handlingError(res, err.message);
         }
         return handlingError(res, `Error fetching reactions of service ${code}`);
+    }
+};
+
+export const serviceWebhookReceive = async (req: Request<WebhookParams>, res: Response) => {
+    const { code } = req.params;
+    const service = getService(code);
+
+    if (!service || !service.webhookReceive) {
+        return res.status(404).json({ error: `Service '${code}' not found or does not support webhooks` });
+    }
+    try {
+        await service.webhookReceive(req, res);
+    } catch (err: any) {
+        res.status(500).json({ error: err.message });
     }
 };

@@ -12,7 +12,8 @@ import {
     serviceLogin,
     serviceCallback,
     serviceRefreshToken,
-    serviceLogout
+    serviceLogout,
+    serviceWebhookReceive
 } from '../controllers/serviceController.js';
 
 const router = express.Router();
@@ -26,5 +27,6 @@ router.get('/:code/login', serviceLogin);
 router.get('/:code/callback', serviceCallback);
 router.get('/:code/refresh_token', serviceRefreshToken);
 router.get('/:code/logout', authenticateToken, serviceLogout);
+router.post('/:code/webhook/receive', serviceWebhookReceive);
 
 export default router;

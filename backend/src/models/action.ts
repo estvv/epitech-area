@@ -6,6 +6,8 @@ import { ActionAttributes } from '@/types/action/action.js';
 export default class Action extends Model<ActionAttributes, Optional<ActionAttributes, 'id'>> implements ActionAttributes {
     declare id: number;
 
+    declare webhook_id?: number;
+
     declare area_id: number;
 
     declare action_code: string;
@@ -19,6 +21,10 @@ export default class Action extends Model<ActionAttributes, Optional<ActionAttri
                     type: DataTypes.INTEGER,
                     primaryKey: true,
                     autoIncrement: true
+                },
+                webhook_id: {
+                    type: DataTypes.INTEGER,
+                    allowNull: true
                 },
                 area_id: {
                     type: DataTypes.INTEGER,

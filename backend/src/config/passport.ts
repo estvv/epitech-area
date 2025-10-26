@@ -34,7 +34,7 @@ passport.use(
                     console.log('New user created:', user.id);
                 } else if (!user && existingUser) {
                     console.log('Linking Google account to existing user:', existingUser.id);
-                    existingUser.isEmailConfirmed = true;
+                    existingUser.is_email_confirmed = true;
                     existingUser.google_id = profile.id;
                     await existingUser.save();
                     user = existingUser;
@@ -72,7 +72,7 @@ passport.use(
                     });
                 } else if (!user && existingUser) {
                     console.log('Linking GitHub account to existing user:', existingUser.id);
-                    existingUser.isEmailConfirmed = true;
+                    existingUser.is_email_confirmed = true;
                     existingUser.github_id = profile.id;
                     await existingUser.save();
                     user = existingUser;

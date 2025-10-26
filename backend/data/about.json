@@ -92,6 +92,16 @@
         "reactions": []
       },
       {
+        "name": "Github",
+        "actions": [
+          {
+            "name": "Webhook triggered",
+            "description": "Triggers when an action is realised on a given repo."
+          }
+        ],
+        "reactions": []
+      },
+      {
         "name": "Brawl Stars",
         "actions": [
           {
