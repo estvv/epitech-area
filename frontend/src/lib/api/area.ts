@@ -4,7 +4,7 @@ export interface Area {
   id: number;
   name: string;
   description?: string;
-  enabled: boolean;
+  is_enabled: boolean;
   user_id: number;
   createdAt: string;
   updatedAt: string;
@@ -14,17 +14,18 @@ export interface AreaAction {
   id: number;
   action_code: string;
   payload: any;
-  order: number;
+  area_id: number;
 }
 
 export interface AreaReaction {
   id: number;
   reaction_code: string;
   payload: any;
-  order: number;
+  area_id: number;
 }
 
-export interface AreaWithDetails extends Area {
+export interface AreaWithDetails {
+  area: Area;
   actions: AreaAction[];
   reactions: AreaReaction[];
 }

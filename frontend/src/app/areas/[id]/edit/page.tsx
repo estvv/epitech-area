@@ -34,7 +34,7 @@ export default function EditAreaPage() {
   const router = useRouter()
   const params = useParams()
   const areaId = parseInt(params.id as string)
-  
+
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -63,8 +63,8 @@ export default function EditAreaPage() {
 
         const areaData = await AreaApi.getAreaWithDetails(areaId)
         setExistingArea(areaData)
-        setAreaName(areaData.name)
-        setAreaDescription(areaData.description || '')
+        setAreaName(areaData.area.name)
+        setAreaDescription(areaData.area.description || '')
 
         const servicesData = await ServiceApi.getServices()
         setServices(servicesData)
@@ -104,7 +104,6 @@ export default function EditAreaPage() {
               data: {
                 ...actionDef,
                 payload: action.payload,
-                order: action.order,
               },
             })
           }
@@ -120,7 +119,6 @@ export default function EditAreaPage() {
               data: {
                 ...reactionDef,
                 payload: reaction.payload,
-                order: reaction.order,
               },
             })
           }
@@ -495,12 +493,12 @@ export default function EditAreaPage() {
             <Card className="h-[calc(100vh-200px)]">
               <CardContent className="p-0 h-full">
                 {!loading && (
-                  <AreaBuilder 
-                    actions={actions} 
-                    reactions={reactions} 
+                  <AreaBuilder
+                    actions={actions}
+                    reactions={reactions}
                     initialNodes={currentNodes}
                     initialEdges={currentEdges}
-                    onNodesChange={setCurrentNodes} 
+                    onNodesChange={setCurrentNodes}
                     onEdgesChange={setCurrentEdges}
                   />
                 )}

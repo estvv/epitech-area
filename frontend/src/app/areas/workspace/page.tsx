@@ -47,11 +47,11 @@ export default function AreasPage() {
     try {
       setAreas((prev) =>
         prev.map((a) =>
-          a.id === area.id ? { ...a, enabled: !a.enabled } : a
+          a.id === area.id ? { ...a, is_enabled: !a.is_enabled } : a
         )
       )
 
-      if (area.enabled) {
+      if (area.is_enabled) {
         await AreaApi.disableArea(area.id)
       } else {
         await AreaApi.enableArea(area.id)
@@ -62,7 +62,7 @@ export default function AreasPage() {
 
       setAreas((prev) =>
         prev.map((a) =>
-          a.id === area.id ? { ...a, enabled: area.enabled } : a
+          a.id === area.id ? { ...a, is_enabled: area.is_enabled } : a
         )
       )
     }
@@ -161,7 +161,7 @@ export default function AreasPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
                         <CardTitle className="text-lg group-hover:text-[#573280] transition-colors">{area.name}</CardTitle>
-                        <div className={`w-2 h-2 rounded-full ${area.enabled ? 'bg-green-500' : 'bg-gray-400'}`}/>
+                        <div className={`w-2 h-2 rounded-full ${area.is_enabled ? 'bg-green-500' : 'bg-gray-400'}`}/>
                       </div>
                       {area.description && (
                         <CardDescription className="line-clamp-2">{area.description}</CardDescription>
@@ -172,16 +172,16 @@ export default function AreasPage() {
                 <CardContent>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); toggleArea(area); }} className={area.enabled ? 'text-orange-600 hover:text-orange-700' : 'text-green-600 hover:text-green-700'}>
-                        {area.enabled ? (
+                      <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); toggleArea(area); }} className={area.is_enabled ? 'text-orange-600 hover:text-orange-700' : 'text-green-600 hover:text-green-700'}>
+                        {area.is_enabled ? (
                           <>
                             <Pause className="h-4 w-4 mr-1"/>
-                            Paused
+                            Pause
                           </>
                         ) : (
                           <>
                             <Play className="h-4 w-4 mr-1"/>
-                            Activated
+                            Activate
                           </>
                         )}
                       </Button>
