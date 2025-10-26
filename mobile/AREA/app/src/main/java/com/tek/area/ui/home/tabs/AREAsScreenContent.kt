@@ -1,7 +1,6 @@
 package com.tek.area.ui.home.tabs
 
 import android.annotation.SuppressLint
-import android.text.format.DateUtils
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -63,9 +62,9 @@ import com.tek.area.data.model.Area
 import com.tek.area.data.model.ReactionDetails
 import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.theme.AREATheme
-import java.time.Instant
-import java.time.format.DateTimeParseException
-import java.util.Locale
+import com.tek.area.ui.utils.FormattedRelativeTime
+import com.tek.area.ui.utils.getCodeParts
+import com.tek.area.ui.utils.getIconForService
 
 @Composable
 fun AreaStatusPill(isEnabled: Boolean) {
@@ -123,76 +122,11 @@ fun AreaActionOrReactionInformation(icon: ImageVector, title: String, descriptio
     }
 }
 
-/**
- * Parses an ISO 8601 timestamp and returns a relative time string.
- */
-@Composable
-private fun FormattedRelativeTime(
-    timestamp: String?,
-    icon: ImageVector? = null,
-    defaultText: String = "Never"
-) {
-    val relativeTime = remember(timestamp) {
-        if (timestamp.isNullOrBlank()) {
-            return@remember defaultText
-        }
-        try {
-            val instant = Instant.parse(timestamp)
-            val now = System.currentTimeMillis()
-            val time = instant.toEpochMilli()
-
-            DateUtils.getRelativeTimeSpanString(
-                time,
-                now,
-                DateUtils.MINUTE_IN_MILLIS
-            ).toString()
-        } catch (_: DateTimeParseException) {
-            "Invalid date" // Fallback for parsing errors
-        }
-    }
-
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = Color.Gray,
-                modifier = Modifier
-                    .padding(end = 4.dp)
-                    .size(16.dp)
-            )
-        }
-        Text(
-            text = relativeTime,
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray
-        )
-    }
-}
-
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit, onDelete: () -> Unit) {
     val action = area.actions.firstOrNull()
     val reaction = area.reactions.firstOrNull()
-
-    fun getCodeParts(code: String?): Pair<String, String> {
-        if (code.isNullOrBlank()) {
-            return Pair("N/A", "N/A")
-        }
-        val parts = code.split('.')
-        val service = parts.getOrNull(0)?.replaceFirstChar {
-            if (it.isLowerCase()) it.titlecase(
-                Locale.getDefault()
-            ) else it.toString()
-        } ?: "N/A"
-        val desc = parts.getOrNull(1)?.replaceFirstChar {
-            if (it.isLowerCase()) it.titlecase(
-                Locale.getDefault()
-            ) else it.toString()
-        } ?: "N/A"
-        return Pair(service, desc)
-    }
 
     val (actionService, actionDesc) = getCodeParts(action?.actionCode)
     val (reactionService, reactionDesc) = getCodeParts(reaction?.reactionCode)

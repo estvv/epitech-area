@@ -14,21 +14,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.CrisisAlert
-import androidx.compose.material.icons.filled.DataObject
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Mail
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.QuestionMark
-import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -54,6 +42,7 @@ import com.tek.area.data.model.Area
 import com.tek.area.data.model.UserServiceStatus
 import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.theme.AREATheme
+import com.tek.area.ui.utils.getIconForService
 
 @Composable
 fun StatCard(
@@ -101,24 +90,6 @@ fun StatCard(
                 )
             }
         }
-    }
-}
-
-fun getIconForService(serviceCode: String): ImageVector {
-    return when (serviceCode.lowercase()) {
-        "gmail" -> Icons.Filled.Mail
-        "googlecalendar" -> Icons.Filled.CalendarMonth
-        "googletask" -> Icons.Filled.CheckCircle
-        "openweather" -> Icons.Filled.Cloud
-        "spotify" -> Icons.Filled.Headphones
-        "cron" -> Icons.Filled.DataObject
-        "clashroyale" -> Icons.Filled.SportsEsports
-        "notify" -> Icons.Filled.CrisisAlert
-        "chess" -> Icons.Filled.MoreHoriz
-        "google" -> Icons.Filled.AccountCircle
-        "discord" -> Icons.Filled.Notifications
-        "brawlstars" -> Icons.Filled.SportsEsports
-        else -> Icons.Filled.QuestionMark
     }
 }
 

@@ -68,6 +68,7 @@ import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.home.ProfileUpdateState
 import com.tek.area.ui.home.UserInfo
 import com.tek.area.ui.theme.AREATheme
+import com.tek.area.ui.utils.getIconForService
 
 @Composable
 fun SectionCard(
