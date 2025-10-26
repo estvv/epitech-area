@@ -142,12 +142,12 @@ export default function AreaPage() {
     const reactionNodes = currentNodes.filter(node => node.type === 'reaction')
 
     if (actionNodes.length === 0) {
-      alert('Une AREA doit contenir au moins une action.')
+      alert('❌ Une AREA doit contenir au moins une ACTION.\n\n💡 Glissez-déposez une action depuis la liste de gauche.')
       return
     }
 
     if (reactionNodes.length === 0) {
-      alert('Une AREA doit contenir au moins une réaction.')
+      alert('❌ Une AREA doit contenir au moins une RÉACTION.\n\n💡 Glissez-déposez une réaction depuis la liste de gauche.')
       return
     }
 
@@ -263,7 +263,7 @@ export default function AreaPage() {
                 )}
               </div>
 
-              <Button variant="outline" size="sm" onClick={handleSave} disabled={saving || currentNodes.length === 0 || !allPayloadsValid || !isAreaStructureValid()}>
+              <Button variant="outline" size="sm" onClick={handleSave} disabled={saving || currentNodes.length === 0}>
                 {saving ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin"/>
                 ) : saved ? (
