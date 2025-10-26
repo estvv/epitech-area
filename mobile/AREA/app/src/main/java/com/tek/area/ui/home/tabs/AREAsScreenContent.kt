@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.Bolt
@@ -198,6 +197,12 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit, onDelete: () -> Un
     val (actionService, actionDesc) = getCodeParts(action?.actionCode)
     val (reactionService, reactionDesc) = getCodeParts(reaction?.reactionCode)
 
+    val actionServiceCode = action?.actionCode?.split('.')?.getOrNull(0)?.lowercase() ?: ""
+    val reactionServiceCode = reaction?.reactionCode?.split('.')?.getOrNull(0)?.lowercase() ?: ""
+
+    val actionIcon = remember(actionServiceCode) { getIconForService(actionServiceCode) }
+    val reactionIcon = remember(reactionServiceCode) { getIconForService(reactionServiceCode) }
+
     ElevatedCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -277,7 +282,7 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit, onDelete: () -> Un
                 modifier = Modifier.fillMaxWidth()
             ) {
                 AreaActionOrReactionInformation(
-                    Icons.Default.BarChart,
+                    actionIcon,
                     actionService,
                     actionDesc
                 )
@@ -287,7 +292,7 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit, onDelete: () -> Un
                     tint = MaterialTheme.colorScheme.primary
                 )
                 AreaActionOrReactionInformation(
-                    Icons.Default.BarChart,
+                    reactionIcon,
                     reactionService,
                     reactionDesc
                 )
