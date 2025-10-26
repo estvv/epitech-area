@@ -15,6 +15,8 @@ export interface UserAttributes {
     isEmailConfirmed?: boolean;
     emailConfirmationToken?: string | null;
     emailConfirmationTokenExpiry?: Date | null;
+    resetPasswordToken?: string | null;
+    resetPasswordTokenExpiry?: Date | null;
 }
 
 // Requests - Responses

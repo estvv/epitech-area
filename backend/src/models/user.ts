@@ -28,6 +28,10 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
 
     declare emailConfirmationTokenExpiry?: Date | null;
 
+    declare resetPasswordToken?: string | null;
+
+    declare resetPasswordTokenExpiry?: Date | null;
+
     static initModel(sequelize: Sequelize) {
         return User.init(
             {
@@ -75,6 +79,14 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
                     allowNull: true
                 },
                 emailConfirmationTokenExpiry: {
+                    type: DataTypes.DATE,
+                    allowNull: true
+                },
+                resetPasswordToken: {
+                    type: DataTypes.STRING,
+                    allowNull: true
+                },
+                resetPasswordTokenExpiry: {
                     type: DataTypes.DATE,
                     allowNull: true
                 }
