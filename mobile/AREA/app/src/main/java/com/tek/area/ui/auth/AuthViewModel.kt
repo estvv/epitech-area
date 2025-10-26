@@ -19,6 +19,7 @@ sealed interface AuthUiState {
     object Loading : AuthUiState
     data class Error(val message: String) : AuthUiState
     object Success : AuthUiState
+    object RegisterSuccess : AuthUiState
 }
 
 class AuthViewModel(
@@ -74,12 +75,11 @@ class AuthViewModel(
                 is ApiResult.Success -> {
                     val result = repository.register(
                         currentBaseUrl,
-                        RegisterRequest(name, email, password),
-                        UserData(email, password)
+                        RegisterRequest(name, email, password)
                     )
                     _uiState.update {
                         when (result) {
-                            is ApiResult.Success -> AuthUiState.Success
+                            is ApiResult.Success -> AuthUiState.RegisterSuccess
                             is ApiResult.Error -> AuthUiState.Error(result.message)
                         }
                     }

@@ -113,6 +113,14 @@ fun AuthScreen(
         when (val state = uiState) {
             is AuthUiState.Success -> onLoginSuccess()
 
+            is AuthUiState.RegisterSuccess -> {
+                isLogin = true
+                snackbarHostState.showSnackbar(
+                    message = "Registration successful! Please check your email to confirm your account."
+                )
+                viewModel.resetState()
+            }
+
             is AuthUiState.Error -> {
                 snackbarHostState.showSnackbar(message = state.message)
                 viewModel.resetState()

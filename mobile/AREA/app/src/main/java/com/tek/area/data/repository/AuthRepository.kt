@@ -14,7 +14,7 @@ class AuthRepository(
     suspend fun validateServer(baseUrl: String): ApiResult<Unit> {
         return authApi.validateServer(baseUrl)
     }
-    
+
     suspend fun login(
         baseUrl: String,
         request: LoginRequest,
@@ -35,16 +35,11 @@ class AuthRepository(
 
     suspend fun register(
         baseUrl: String,
-        request: RegisterRequest,
-        userData: UserData
-    ): ApiResult<Unit> {
+        request: RegisterRequest
+    ): ApiResult<String> {
         return when (val result = authApi.register(baseUrl, request)) {
             is ApiResult.Success -> {
-                authPreferences.setUserToken(result.data.token)
-                authPreferences.setUserEmail(userData.email)
-                authPreferences.setUserPassword(userData.password)
-                authPreferences.setApiBaseUrl(baseUrl)
-                ApiResult.Success(Unit)
+                ApiResult.Success(result.data.message)
             }
 
             is ApiResult.Error -> result

@@ -1,9 +1,10 @@
 package com.tek.area.data.network
 
-import com.tek.area.data.model.AuthResponse
 import com.tek.area.data.model.ErrorResponse
 import com.tek.area.data.model.LoginRequest
+import com.tek.area.data.model.LoginResponse
 import com.tek.area.data.model.RegisterRequest
+import com.tek.area.data.model.RegisterResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
@@ -49,7 +50,7 @@ class AuthApi {
         }
     }
 
-    suspend fun login(baseUrl: String, request: LoginRequest): ApiResult<AuthResponse> {
+    suspend fun login(baseUrl: String, request: LoginRequest): ApiResult<LoginResponse> {
         return try {
             val response: HttpResponse = client.post("$baseUrl/api/auth/login") {
                 contentType(ContentType.Application.Json)
@@ -57,7 +58,7 @@ class AuthApi {
             }
 
             if (response.status.isSuccess()) {
-                val authResponse = response.body<AuthResponse>()
+                val authResponse = response.body<LoginResponse>()
                 ApiResult.Success(authResponse)
             } else {
                 val errorResponse = response.body<ErrorResponse>()
@@ -69,7 +70,7 @@ class AuthApi {
         }
     }
 
-    suspend fun register(baseUrl: String, request: RegisterRequest): ApiResult<AuthResponse> {
+    suspend fun register(baseUrl: String, request: RegisterRequest): ApiResult<RegisterResponse> {
         return try {
             val response: HttpResponse = client.post("$baseUrl/api/auth/register") {
                 contentType(ContentType.Application.Json)
@@ -77,7 +78,7 @@ class AuthApi {
             }
 
             if (response.status.isSuccess()) {
-                val authResponse = response.body<AuthResponse>()
+                val authResponse = response.body<RegisterResponse>()
                 ApiResult.Success(authResponse)
             } else {
                 val errorResponse = response.body<ErrorResponse>()
