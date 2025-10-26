@@ -4,7 +4,10 @@ import axios from 'axios';
 import { ActionPayload } from '@/types/action/action.js';
 import { ChessPayload, ChessResult, ChessObject } from '@/types/services/chess.js';
 
-const seenCache = new Map<number, number>();
+// Hooks
+import { isHookTriggered } from '@/engine/hooker/handler.js';
+
+const cache = new Map<number, number>();
 
 export async function chesscomGameFinished(payload: ActionPayload<ChessPayload>): Promise<ChessResult | null> {
     const { username, filter } = payload.payload;
@@ -17,27 +20,15 @@ export async function chesscomGameFinished(payload: ActionPayload<ChessPayload>)
     try {
         const everyGamesRes = await axios.get(`https://api.chess.com/pub/player/${username}/games/archives`);
         const everyGames: Array<string> = everyGamesRes.data.archives ?? [];
-
-        if (everyGames.length === 0) {
-            console.error('No game found for Chess.com user:', username);
-            return null;
-        }
-
         const latestGames = await axios.get(everyGames[everyGames.length - 1]);
         const games: Array<ChessObject> = latestGames.data.games ?? [];
-        const gamesLength = seenCache.get(payload.area_id) || null;
 
-        if (!gamesLength) {
-            seenCache.set(payload.area_id, games.length);
-            return null;
-        }
-
-        if (games.length === gamesLength) {
+        if (!isHookTriggered(payload.action_code, payload.payload, cache, everyGames, games)) {
             return null;
         }
 
         // Add in cache the match
-        seenCache.set(payload.area_id, games.length);
+        cache.set(payload.area_id, games.length);
 
         const latestGame: ChessObject = games[games.length - 1];
         const white = latestGame.white.username.toLowerCase();

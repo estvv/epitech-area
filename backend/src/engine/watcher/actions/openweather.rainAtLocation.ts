@@ -42,12 +42,10 @@ export async function openweatherRainAtLocation(payload: ActionPayload<Openweath
         return null;
     }
 
-    const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)},${encodeURIComponent(country)}&appid=${apiKey}&units=metric`;
-
-    console.log('Querying: ', url);
-
     try {
-        const res = await axios.get(url);
+        const res = await axios.get(
+            `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)},${encodeURIComponent(country)}&appid=${apiKey}&units=metric`
+        );
         // eslint-disable-next-line prefer-destructuring
         const data = res.data;
         const hasRain =
