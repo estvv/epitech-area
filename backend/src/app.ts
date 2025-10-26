@@ -20,12 +20,9 @@ dotenv.config({ path: resolve(dir, '../../.env') });
 
 const app = express();
 
-const allowedOrigins = [
-    'http://localhost:8081',
-    'https://localhost:8081',
-    'http://localhost:8080',
-    process.env.SECURE_FRONTEND_URL
-].filter(Boolean) as string[];
+const allowedOrigins = ['http://localhost:8081', 'https://localhost:8081', 'http://localhost:8080', process.env.SECURE_FRONTEND_URL].filter(
+    Boolean
+) as string[];
 
 app.use(
     cors({

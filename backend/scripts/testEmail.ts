@@ -91,8 +91,7 @@ const testEmail = async () => {
     console.log('='.repeat(60));
 };
 
-testEmail().catch((error) => {
+testEmail().catch(error => {
     console.error('Unexpected error:', error);
     process.exit(1);
 });
-

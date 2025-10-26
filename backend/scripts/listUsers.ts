@@ -25,7 +25,7 @@ const listUsers = async () => {
             console.log('\n⚠️  No users found in database');
         } else {
             console.log(`\nTotal users: ${users.length}\n`);
-            users.forEach((user) => {
+            users.forEach(user => {
                 console.log('─'.repeat(80));
                 console.log(`ID:              ${user.id}`);
                 console.log(`Name:            ${user.name}`);
@@ -46,4 +46,3 @@ const listUsers = async () => {
 };
 
 listUsers();
-
