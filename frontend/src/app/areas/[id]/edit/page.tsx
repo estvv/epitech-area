@@ -106,6 +106,8 @@ export default function EditAreaPage() {
                 payload: action.payload,
               },
             })
+          } else {
+            console.warn(`Action ${action.action_code} not found in catalog`)
           }
         })
 
@@ -121,6 +123,8 @@ export default function EditAreaPage() {
                 payload: reaction.payload,
               },
             })
+          } else {
+            console.warn(`Reaction ${reaction.reaction_code} not found in catalog`)
           }
         })
 
@@ -139,7 +143,9 @@ export default function EditAreaPage() {
         setCurrentEdges(initialEdges)
 
       } catch (err: any) {
-        setError(err.message || 'Error while loading AREA.')
+        console.error('Error loading area data:', err)
+        const errorMessage = err?.data?.error || err.message || 'Error while loading AREA.'
+        setError(errorMessage)
       } finally {
         setLoading(false)
       }
@@ -264,9 +270,9 @@ export default function EditAreaPage() {
         if (!node.data.code) {
           throw new Error(`Action at position ${i + 1} has no code`)
         }
-        
+
         const payload = node.data.payload || {}
-        
+
         try {
           await AreaApi.createAreaAction(areaId, {
             action_code: node.data.code,
@@ -283,9 +289,9 @@ export default function EditAreaPage() {
         if (!node.data.code) {
           throw new Error(`Reaction at position ${i + 1} has no code`)
         }
-        
+
         const payload = node.data.payload || {}
-        
+
         try {
           await AreaApi.createAreaReaction(areaId, {
             reaction_code: node.data.code,
