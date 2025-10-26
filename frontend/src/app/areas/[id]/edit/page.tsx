@@ -273,7 +273,8 @@ export default function EditAreaPage() {
             payload: payload,
           })
         } catch (actionErr: any) {
-          throw new Error(`Failed to create action "${node.data.name || node.data.code}": ${actionErr.message || actionErr}`)
+          const errorMsg = actionErr?.response?.data?.details || actionErr.message || actionErr
+          throw new Error(`Failed to create action "${node.data.name || node.data.code}": ${errorMsg}`)
         }
       }
 
@@ -291,7 +292,8 @@ export default function EditAreaPage() {
             payload: payload,
           })
         } catch (reactionErr: any) {
-          throw new Error(`Failed to create reaction "${node.data.name || node.data.code}": ${reactionErr.message || reactionErr}`)
+          const errorMsg = reactionErr?.response?.data?.details || reactionErr.message || reactionErr
+          throw new Error(`Failed to create reaction "${node.data.name || node.data.code}": ${errorMsg}`)
         }
       }
 
