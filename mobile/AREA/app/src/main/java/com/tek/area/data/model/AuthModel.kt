@@ -45,3 +45,10 @@ data class UpdateUserResponse(
     val message: String,
     val user: User
 )
+
+@Serializable
+data class UserServiceStatus(
+    val code: String,
+    val name: String,
+    val connected: Boolean
+)

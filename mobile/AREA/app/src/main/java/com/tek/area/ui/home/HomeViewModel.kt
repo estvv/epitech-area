@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tek.area.data.model.Area
+import com.tek.area.data.model.UserServiceStatus
 import com.tek.area.data.network.ApiResult
 import com.tek.area.data.network.AreaApi
 import com.tek.area.data.network.ProfileApi
@@ -42,9 +43,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         MutableStateFlow<ProfileUpdateState>(ProfileUpdateState.Idle)
     val profileUpdateState: StateFlow<ProfileUpdateState> = _profileUpdateState
 
+    private val _servicesState =
+        MutableStateFlow<ApiResult<List<UserServiceStatus>>>(ApiResult.Error("Loading..."))
+    val servicesState: StateFlow<ApiResult<List<UserServiceStatus>>> = _servicesState
+
     init {
         getAreas()
         loadUserInfo()
+        fetchUserServices()
     }
 
     private fun loadUserInfo() {
@@ -97,6 +103,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
             }
+        }
+    }
+
+    private fun fetchUserServices() {
+        viewModelScope.launch {
+            _servicesState.value = ApiResult.Error("Loading...")
+            _servicesState.value = profileApi.getUserServices()
         }
     }
 

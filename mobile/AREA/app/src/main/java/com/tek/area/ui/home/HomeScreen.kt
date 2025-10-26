@@ -43,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
+import com.tek.area.data.network.ApiResult
 import com.tek.area.ui.home.tabs.AREAsScreenContent
 import com.tek.area.ui.home.tabs.HomeScreenContent
 import com.tek.area.ui.home.tabs.ProfileScreenContent
@@ -104,6 +105,7 @@ fun HomeScreen(
     val areasState by homeViewModel.areasState.collectAsState()
     val userInfo by homeViewModel.userInfo.collectAsState()
     val profileUpdateState by homeViewModel.profileUpdateState.collectAsState()
+    val servicesState by homeViewModel.servicesState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
@@ -204,26 +206,26 @@ fun HomeScreen(
         ) {
             when (selectedItemIndex) {
                 0 -> {
-                    when (val state = areasState) {
-                        is AreasUiState.Loading -> {
-                            CircularProgressIndicator()
-                        }
+                    val areasData = areasState
+                    val servicesData = servicesState
 
-                        is AreasUiState.Success -> {
-                            HomeScreenContent(
-                                onNavigateToAreaCreation = {
-                                    selectedItemIndex = 2
-                                },
-                                areasList = state.areas,
-                                onToggleArea = { area, isEnabled ->
-                                    homeViewModel.toggleArea(area.id, isEnabled)
-                                }
-                            )
-                        }
-
-                        is AreasUiState.Error -> {
-                            Text(text = state.message)
-                        }
+                    if (areasData is AreasUiState.Loading || servicesData is ApiResult.Error && servicesData.message == "Loading...") {
+                        CircularProgressIndicator()
+                    } else if (areasData is AreasUiState.Error) {
+                        Text(text = areasData.message)
+                    } else if (servicesData is ApiResult.Error) {
+                        Text(text = servicesData.message)
+                    } else if (areasData is AreasUiState.Success && servicesData is ApiResult.Success) {
+                        HomeScreenContent(
+                            onNavigateToAreaCreation = {
+                                selectedItemIndex = 2
+                            },
+                            areasList = areasData.areas,
+                            servicesList = servicesData.data,
+                            onToggleArea = { area, isEnabled ->
+                                homeViewModel.toggleArea(area.id, isEnabled)
+                            }
+                        )
                     }
                 }
 
@@ -258,20 +260,18 @@ fun HomeScreen(
 
                 3 -> Text(stringResource(R.string.home_screen_activity))
                 4 -> {
-                    userInfo?.let {
-                        ProfileScreenContent(
-                            userName = it.name,
-                            userEmail = it.email,
-                            profileUpdateState = profileUpdateState,
-                            onLogout = {
-                                homeViewModel.logout()
-                                onLogout()
-                            },
-                            onProfileUpdate = { name, password ->
-                                homeViewModel.updateProfile(name, password)
-                            }
-                        )
-                    }
+                    ProfileScreenContent(
+                        userInfo = userInfo, // Pass UserInfo or handle null state
+                        servicesState = servicesState, // Pass the services state
+                        profileUpdateState = profileUpdateState,
+                        onLogout = {
+                            homeViewModel.logout()
+                            onLogout()
+                        },
+                        onProfileUpdate = { name, password ->
+                            homeViewModel.updateProfile(name, password)
+                        }
+                    )
                 }
             }
         }

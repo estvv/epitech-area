@@ -19,8 +19,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
@@ -64,15 +62,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tek.area.R
+import com.tek.area.data.model.UserServiceStatus
+import com.tek.area.data.network.ApiResult
 import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.home.ProfileUpdateState
+import com.tek.area.ui.home.UserInfo
 import com.tek.area.ui.theme.AREATheme
-
-data class ProfileService(
-    val name: String,
-    val icon: ImageVector,
-    val isConnected: Boolean
-)
 
 @Composable
 fun SectionCard(
@@ -137,8 +132,12 @@ fun CircleInitialAvatar(
 
 @Composable
 fun ServiceCard(
-    service: ProfileService
+    service: UserServiceStatus
 ) {
+    val icon = remember(service.code) {
+        getIconForService(service.code)
+    }
+
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondary
@@ -151,7 +150,7 @@ fun ServiceCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(imageVector = service.icon, contentDescription = service.name)
+            Icon(imageVector = icon, contentDescription = service.name)
             Text(
                 text = service.name,
                 style = MaterialTheme.typography.bodyLarge,
@@ -162,7 +161,7 @@ fun ServiceCard(
                 onClick = { /* Do nothing for preview */ },
                 shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (service.isConnected) {
+                    containerColor = if (service.connected) {
                         MaterialTheme.colorScheme.surface
                     } else {
                         MaterialTheme.colorScheme.primary
@@ -171,10 +170,10 @@ fun ServiceCard(
                 )
             ) {
                 Text(
-                    text = if (service.isConnected) stringResource(R.string.profile_button_disconnect) else stringResource(
+                    text = if (service.connected) stringResource(R.string.profile_button_disconnect) else stringResource(
                         R.string.profile_button_connect
                     ),
-                    color = if (service.isConnected) {
+                    color = if (service.connected) {
                         MaterialTheme.colorScheme.onBackground
                     } else {
                         MaterialTheme.colorScheme.onPrimary
@@ -187,19 +186,22 @@ fun ServiceCard(
 
 @Composable
 fun ProfileScreenContent(
-    userName: String,
-    userEmail: String,
+    userInfo: UserInfo?,
+    servicesState: ApiResult<List<UserServiceStatus>>,
     profileUpdateState: ProfileUpdateState,
     onLogout: () -> Unit,
     onProfileUpdate: (String, String) -> Unit
 ) {
-    var currentUserName by rememberSaveable { mutableStateOf(userName) }
+    val currentUserNameState =
+        rememberSaveable(userInfo?.name) { mutableStateOf(userInfo?.name ?: "") }
+    var currentUserName by currentUserNameState
+    val userEmail = userInfo?.email ?: "..."
     var newPassword by rememberSaveable { mutableStateOf("") }
     var confirmPassword by rememberSaveable { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(userName) {
-        currentUserName = userName
+    LaunchedEffect(userInfo) {
+        currentUserName = userInfo?.name ?: ""
     }
 
     val arePasswordsMatching by remember(newPassword, confirmPassword) {
@@ -210,23 +212,19 @@ fun ProfileScreenContent(
         currentUserName,
         newPassword,
         confirmPassword,
-        profileUpdateState
+        profileUpdateState,
+        userInfo
     ) {
         derivedStateOf {
-            val nameChanged = currentUserName != userName
+            val nameChanged = currentUserName != (userInfo?.name ?: "")
             val passwordIsValid = newPassword.isNotBlank() && arePasswordsMatching
             (nameChanged || passwordIsValid) && profileUpdateState !is ProfileUpdateState.Loading
         }
     }
 
     val initials = currentUserName.trim().splitToSequence(" ", limit = 2)
-        .map { it.first() }
+        .map { it.firstOrNull() ?: ' ' }
         .joinToString("").uppercase()
-    val services = listOf(
-        ProfileService("Gmail", Icons.Default.Email, true),
-        ProfileService("Discord", Icons.Default.Notifications, false),
-        ProfileService("GitHub", Icons.Default.Notifications, true)
-    )
 
     val focusManager = LocalFocusManager.current
 
@@ -365,8 +363,19 @@ fun ProfileScreenContent(
                     Column(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        services.forEach { service ->
-                            ServiceCard(service)
+                        when (servicesState) {
+                            is ApiResult.Success -> {
+                                servicesState.data.forEach { service ->
+                                    ServiceCard(service = service)
+                                }
+                            }
+
+                            is ApiResult.Error -> {
+                                Text(
+                                    text = "Error loading services: ${servicesState.message}",
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
                     }
                 }
@@ -490,8 +499,13 @@ fun ProfileScreenContent(
 fun ProfileScreenContentPreview() {
     AREATheme {
         ProfileScreenContent(
-            userName = "John Doe",
-            userEmail = "john.doe@example.com",
+            userInfo = UserInfo("John Doe", "john.doe@example.com"),
+            servicesState = ApiResult.Success(
+                listOf(
+                    UserServiceStatus("gmail", "Gmail", true),
+                    UserServiceStatus("discord", "Discord", false),
+                )
+            ),
             profileUpdateState = ProfileUpdateState.Idle,
             onLogout = {},
             onProfileUpdate = { _, _ -> }

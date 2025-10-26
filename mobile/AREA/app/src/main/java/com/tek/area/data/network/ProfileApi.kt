@@ -4,6 +4,7 @@ import com.tek.area.BuildConfig
 import com.tek.area.data.model.ErrorResponse
 import com.tek.area.data.model.UpdateUserResponse
 import com.tek.area.data.model.User
+import com.tek.area.data.model.UserServiceStatus
 import com.tek.area.data.preferences.AuthPreferences
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -67,7 +68,6 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
         return try {
             val response: HttpResponse = client.patch("$baseUrl/users/me") {
                 header("Cookie", authHeader)
-                // Send parameters as query strings, as per the backend code (req.query)
                 parameter("name", name)
                 if (!password.isNullOrBlank()) {
                     parameter("password", password)
@@ -75,7 +75,6 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
             }
 
             if (response.status.isSuccess()) {
-                // Parse the full wrapper object
                 val responseWrapper = response.body<UpdateUserResponse>()
                 ApiResult.Success(responseWrapper)
             } else {
@@ -85,6 +84,28 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
         } catch (e: Exception) {
             e.printStackTrace()
             ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+
+    suspend fun getUserServices(): ApiResult<List<UserServiceStatus>> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
+
+        return try {
+            val response: HttpResponse = client.get("$baseUrl/users/services") { // Endpoint path
+                header("Cookie", authHeader)
+            }
+
+            if (response.status.isSuccess()) {
+                val services = response.body<List<UserServiceStatus>>()
+                ApiResult.Success(services)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred fetching services")
         }
     }
 }
