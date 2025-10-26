@@ -36,7 +36,7 @@ class AuthApi {
 
     suspend fun validateServer(baseUrl: String): ApiResult<Unit> {
         return try {
-            val response: HttpResponse = client.get("$baseUrl/api/about.json")
+            val response: HttpResponse = client.get("$baseUrl/about.json")
 
             if (response.status.isSuccess()) {
                 ApiResult.Success(Unit)
