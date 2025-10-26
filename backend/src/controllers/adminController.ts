@@ -34,7 +34,7 @@ export const getDashboardStats = async (req: any, res: any) => {
                 createdAt: {
                     [Op.gte]: sevenDaysAgo
                 }
-            }
+            } as any
         });
 
         // Get recent areas (last 7 days)
@@ -43,7 +43,7 @@ export const getDashboardStats = async (req: any, res: any) => {
                 createdAt: {
                     [Op.gte]: sevenDaysAgo
                 }
-            }
+            } as any
         });
 
         // Get areas by user (top 10 users with most areas)
@@ -82,8 +82,8 @@ export const getDashboardStats = async (req: any, res: any) => {
             },
             topUsers: areasByUser
         });
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch dashboard statistics');
+    } catch {
+        return handlingError(res, 'Failed to fetch dashboard statistics');
     }
 };
 
@@ -130,14 +130,14 @@ export const getAllAreasAsAdmin = async (req: any, res: any) => {
                 totalPages: Math.ceil(count / parseInt(limit as string))
             }
         });
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch areas');
+    } catch {
+        return handlingError(res, 'Failed to fetch areas');
     }
 };
 
 export const getAreaByIdAsAdmin = async (req: any, res: any) => {
     try {
-        const { id } = req.params;
+        const { id } = req.params as { id: string };
 
         const area = await Area.findByPk(id, {
             include: [
@@ -159,14 +159,14 @@ export const getAreaByIdAsAdmin = async (req: any, res: any) => {
             actions,
             reactions
         });
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch area details');
+    } catch {
+        return handlingError(res, 'Failed to fetch area details');
     }
 };
 
 export const deleteAreaAsAdmin = async (req: any, res: any) => {
     try {
-        const { id } = req.params;
+        const { id } = req.params as { id: string };
 
         const area = await Area.findByPk(id);
         if (!area) {
@@ -175,14 +175,14 @@ export const deleteAreaAsAdmin = async (req: any, res: any) => {
 
         await area.destroy();
         return res.json({ message: 'Area deleted successfully' });
-    } catch (err) {
-        return handlingError(res, err, 'Failed to delete area');
+    } catch {
+        return handlingError(res, 'Failed to delete area');
     }
 };
 
 export const toggleAreaStatusAsAdmin = async (req: any, res: any) => {
     try {
-        const { id } = req.params;
+        const { id } = req.params as { id: string };
         const { is_enabled } = req.body;
 
         const area = await Area.findByPk(id);
@@ -192,8 +192,8 @@ export const toggleAreaStatusAsAdmin = async (req: any, res: any) => {
 
         await area.update({ is_enabled });
         return res.json(area);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to toggle area status');
+    } catch {
+        return handlingError(res, 'Failed to toggle area status');
     }
 };
 
@@ -215,14 +215,14 @@ export const getAllServicesAsAdmin = async (req: any, res: any) => {
         );
 
         return res.json(servicesWithStats);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch services');
+    } catch {
+        return handlingError(res, 'Failed to fetch services');
     }
 };
 
 export const getServiceByCodeAsAdmin = async (req: any, res: any) => {
     try {
-        const { code } = req.params;
+        const { code } = req.params as { code: string };
 
         const service = await Service.findByPk(code);
         if (!service) {
@@ -243,8 +243,8 @@ export const getServiceByCodeAsAdmin = async (req: any, res: any) => {
             service,
             connections: keys
         });
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch service details');
+    } catch {
+        return handlingError(res, 'Failed to fetch service details');
     }
 };
 
@@ -290,7 +290,7 @@ export const getActivityLogs = async (req: any, res: any) => {
         activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
         return res.json(activities.slice(0, parseInt(limit as string)));
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch activity logs');
+    } catch {
+        return handlingError(res, 'Failed to fetch activity logs');
     }
 };
