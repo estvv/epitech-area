@@ -199,12 +199,12 @@ export default function EditAreaPage() {
     const reactionNodes = currentNodes.filter(node => node.type === 'reaction')
 
     if (actionNodes.length === 0) {
-      alert('An AREA must contain at least one action.')
+      alert('❌ An AREA must contain at least one ACTION.\n\n💡 Drag and drop an action from the left panel.')
       return
     }
 
     if (reactionNodes.length === 0) {
-      alert('An AREA must contain at least one reaction.')
+      alert('❌ An AREA must contain at least one REACTION.\n\n💡 Drag and drop a reaction from the left panel.')
       return
     }
 
@@ -377,7 +377,7 @@ export default function EditAreaPage() {
                 )}
               </div>
 
-              <Button variant="outline" size="sm" onClick={handleSave} disabled={saving || currentNodes.length === 0 || !allPayloadsValid || !isAreaStructureValid()}>
+              <Button variant="outline" size="sm" onClick={handleSave} disabled={saving || currentNodes.length === 0}>
                 {saving ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin"/>
                 ) : saved ? (
