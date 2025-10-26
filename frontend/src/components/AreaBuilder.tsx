@@ -15,17 +15,16 @@ const nodeTypes: NodeTypes = {
   reaction: ReactionNode,
 }
 
-const initialNodes: Node[] = []
-const initialEdges: Edge[] = []
-
 interface AreaBuilderProps {
   actions: Action[]
   reactions: Reaction[]
+  initialNodes?: Node[]
+  initialEdges?: Edge[]
   onNodesChange?: (nodes: any[]) => void
   onEdgesChange?: (edges: any[]) => void
 }
 
-export default function AreaBuilder({actions, reactions, onNodesChange: onNodesChangeProp, onEdgesChange: onEdgesChangeProp}: AreaBuilderProps) {
+export default function AreaBuilder({actions, reactions, initialNodes = [], initialEdges = [], onNodesChange: onNodesChangeProp, onEdgesChange: onEdgesChangeProp}: AreaBuilderProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const [nodeId, setNodeId] = useState(1)
