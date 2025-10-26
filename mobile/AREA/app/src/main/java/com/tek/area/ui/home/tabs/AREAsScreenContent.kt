@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -39,6 +40,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -127,7 +129,7 @@ fun AreaActionOrReactionInformation(icon: ImageVector, title: String, descriptio
 fun AreaAreaItemCard(
     area: Area,
     onToggle: (Boolean) -> Unit,
-    onDelete: () -> Unit,
+    onDeleteRequest: () -> Unit,
     onEdit: () -> Unit
 ) {
     val action = area.actions.firstOrNull()
@@ -189,7 +191,7 @@ fun AreaAreaItemCard(
                         )
                     }
                     IconButton(
-                        onClick = onDelete,
+                        onClick = onDeleteRequest,
                         colors = IconButtonDefaults.iconButtonColors(
                             contentColor = MaterialTheme.colorScheme.error
                         )
@@ -288,6 +290,8 @@ fun AREAsScreenContent(
     onDeleteArea: (Area) -> Unit,
     onEditArea: (Area) -> Unit
 ) {
+    var areaToDelete by remember { mutableStateOf<Area?>(null) }
+
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf(AreaFilter.All) }
 
@@ -394,14 +398,36 @@ fun AREAsScreenContent(
                     AreaAreaItemCard(
                         area = area,
                         onToggle = { isEnabled -> onToggleArea(area, isEnabled) },
-                        onDelete = {
-                            onDeleteArea(area)
-                        },
+                        onDeleteRequest = { areaToDelete = area },
                         onEdit = { onEditArea(area) }
                     )
                 }
             }
         }
+    }
+
+    areaToDelete?.let { area ->
+        AlertDialog(
+            onDismissRequest = { areaToDelete = null },
+            title = { Text("Confirm Deletion") },
+            text = { Text("Are you sure you want to delete the AREA named \"${area.name}\"? This action cannot be undone.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDeleteArea(area)
+                        areaToDelete = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { areaToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 
@@ -441,7 +467,7 @@ fun AreaItemCardPreview() {
                 )
             ),
             onToggle = {},
-            onDelete = {},
+            onDeleteRequest = {},
             onEdit = {}
         )
     }
