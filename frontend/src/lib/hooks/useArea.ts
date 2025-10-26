@@ -24,31 +24,56 @@ export function useArea() {
       }
 
       const area = await AreaApi.createArea(areaRequest)
+      console.log('Area created:', area)
 
       const actionNodes = areaData.nodes.filter((node) => node.type === 'action')
-      for (const node of actionNodes) {
-        if (node.data.code) {
+      console.log('Creating actions:', actionNodes.length)
+      for (let i = 0; i < actionNodes.length; i++) {
+        const node = actionNodes[i]
+        if (!node.data.code) {
+          throw new Error(`Action at position ${i + 1} has no code`)
+        }
+        
+        const payload = node.data.payload || {}
+        
+        try {
           await AreaApi.createAreaAction(area.id, {
             action_code: node.data.code,
-            payload: node.data.payload || {},
+            payload: payload,
           })
+        } catch (actionErr: any) {
+          throw new Error(`Failed to create action "${node.data.name || node.data.code}": ${actionErr.message || actionErr}`)
         }
       }
+      console.log('Actions created successfully')
 
       const reactionNodes = areaData.nodes.filter((node) => node.type === 'reaction')
-      for (const node of reactionNodes) {
-        if (node.data.code) {
+      console.log('Creating reactions:', reactionNodes.length)
+      for (let i = 0; i < reactionNodes.length; i++) {
+        const node = reactionNodes[i]
+        if (!node.data.code) {
+          throw new Error(`Reaction at position ${i + 1} has no code`)
+        }
+        
+        const payload = node.data.payload || {}
+        
+        try {
           await AreaApi.createAreaReaction(area.id, {
             reaction_code: node.data.code,
-            payload: node.data.payload || {},
+            payload: payload,
           })
+        } catch (reactionErr: any) {
+          throw new Error(`Failed to create reaction "${node.data.name || node.data.code}": ${reactionErr.message || reactionErr}`)
         }
       }
+      console.log('Reactions created successfully')
+      console.log('Area saved successfully:', area)
 
       return area
     } catch (err: any) {
       console.error('Error saving Area:', err)
-      setError(err.message || 'Erreur lors de la sauvegarde du Area')
+      const errorMessage = err.message || 'Error while saving Area'
+      setError(errorMessage)
       throw err
     } finally {
       setSaving(false)

@@ -244,27 +244,55 @@ export default function EditAreaPage() {
 
       if (existingArea) {
         for (const action of existingArea.actions) {
-          await AreaApi.deleteAreaActionById(areaId, action.id)
+          try {
+            await AreaApi.deleteAreaActionById(areaId, action.id)
+          } catch (deleteErr) {
+            console.warn(`Failed to delete action ${action.id}:`, deleteErr)
+          }
         }
         for (const reaction of existingArea.reactions) {
-          await AreaApi.deleteAreaReactionById(areaId, reaction.id)
+          try {
+            await AreaApi.deleteAreaReactionById(areaId, reaction.id)
+          } catch (deleteErr) {
+            console.warn(`Failed to delete reaction ${reaction.id}:`, deleteErr)
+          }
         }
       }
 
       for (let i = 0; i < actionNodes.length; i++) {
         const node = actionNodes[i]
-        await AreaApi.createAreaAction(areaId, {
-          action_code: node.data.code,
-          payload: node.data.payload || {},
-        })
+        if (!node.data.code) {
+          throw new Error(`Action at position ${i + 1} has no code`)
+        }
+        
+        const payload = node.data.payload || {}
+        
+        try {
+          await AreaApi.createAreaAction(areaId, {
+            action_code: node.data.code,
+            payload: payload,
+          })
+        } catch (actionErr: any) {
+          throw new Error(`Failed to create action "${node.data.name || node.data.code}": ${actionErr.message || actionErr}`)
+        }
       }
 
       for (let i = 0; i < reactionNodes.length; i++) {
         const node = reactionNodes[i]
-        await AreaApi.createAreaReaction(areaId, {
-          reaction_code: node.data.code,
-          payload: node.data.payload || {},
-        })
+        if (!node.data.code) {
+          throw new Error(`Reaction at position ${i + 1} has no code`)
+        }
+        
+        const payload = node.data.payload || {}
+        
+        try {
+          await AreaApi.createAreaReaction(areaId, {
+            reaction_code: node.data.code,
+            payload: payload,
+          })
+        } catch (reactionErr: any) {
+          throw new Error(`Failed to create reaction "${node.data.name || node.data.code}": ${reactionErr.message || reactionErr}`)
+        }
       }
 
       setSaved(true)
@@ -493,13 +521,13 @@ export default function EditAreaPage() {
             <Card className="h-[calc(100vh-200px)]">
               <CardContent className="p-0 h-full">
                 {!loading && (
-                  <AreaBuilder 
+                  <AreaBuilder
                     key={`area-builder-${areaId}`}
-                    actions={actions} 
-                    reactions={reactions} 
+                    actions={actions}
+                    reactions={reactions}
                     initialNodes={currentNodes}
                     initialEdges={currentEdges}
-                    onNodesChange={setCurrentNodes} 
+                    onNodesChange={setCurrentNodes}
                     onEdgesChange={setCurrentEdges}
                   />
                 )}

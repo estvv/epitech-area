@@ -185,11 +185,10 @@ export default function AreaPage() {
         edges: currentEdges,
       })
       setSaved(true)
-      router.push('/areas/workspace')
       setTimeout(() => {
         router.push('/areas/workspace')
       }, 1500)
-    } catch (err) {
+    } catch (err: any) {
       console.error('Save error:', err)
     }
   }
