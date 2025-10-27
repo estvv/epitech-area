@@ -2,9 +2,11 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,8 +18,26 @@ import {
 import { useAuth } from '@/lib/hooks/useAuth'
 
 export default function Home() {
-  const { isAuthenticated, user, logout } = useAuth()
+  const { isAuthenticated, user, logout, fetchUser } = useAuth()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const [showEmailConfirmed, setShowEmailConfirmed] = useState(false)
+
+  useEffect(() => {
+    // Vérifier si l'utilisateur arrive avec le paramètre email_confirmed
+    if (searchParams.get('email_confirmed') === 'true') {
+      setShowEmailConfirmed(true)
+      // Rafraîchir les données utilisateur pour s'assurer qu'il est connecté
+      fetchUser()
+
+      // Masquer le message après 5 secondes
+      setTimeout(() => {
+        setShowEmailConfirmed(false)
+        // Nettoyer l'URL
+        router.replace('/', { scroll: false })
+      }, 5000)
+    }
+  }, [searchParams, fetchUser, router])
 
   const handleLogout = async () => {
     await logout()
@@ -26,6 +46,24 @@ export default function Home() {
 
   return (
     <main className="relative bg-white">
+      {/* Message de confirmation d'email */}
+      {showEmailConfirmed && (
+        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-md mx-4">
+          <Alert className="bg-green-50 border-green-200">
+            <div className="flex items-center gap-2">
+              <div className="h-5 w-5 rounded-full bg-green-100 flex items-center justify-center">
+                <svg className="h-3 w-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <AlertDescription className="text-green-800">
+                Email confirmé avec succès ! Vous êtes maintenant connecté.
+              </AlertDescription>
+            </div>
+          </Alert>
+        </div>
+      )}
+
       {/* Nav */}
       <header className="sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-white/80 bg-white/90 border-b border-gray-200">
         <div className="container mx-auto flex items-center justify-between py-4 px-4 lg:px-8">
@@ -69,6 +107,18 @@ export default function Home() {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator/>
+                  {user.role === 'admin' && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin" className="cursor-pointer">
+                        <div className="flex items-center gap-2">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                          </svg>
+                          Admin Dashboard
+                        </div>
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem asChild>
                     <Link href="/profile" className="cursor-pointer">
                       Profile & Keys
@@ -115,9 +165,9 @@ export default function Home() {
               Connect your favorite apps and services. Build powerful automations without code. Let AREA handle the repetitive tasks.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 mb-12">
-              <Link href="/auth/register">
+              <Link href={isAuthenticated ? "/areas" : "/auth/register"}>
                 <Button size="lg" className="bg-[#573280] hover:bg-[#23022E] text-white h-12 px-8 text-base">
-                  Start for free →
+                  {isAuthenticated ? "Create AREA →" : "Start for free →"}
                 </Button>
               </Link>
               <a href="#how">
@@ -407,9 +457,9 @@ export default function Home() {
                       <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
                       <span className="text-gray-600 ml-2">/ {plan.period}</span>
                     </div>
-                    <Link href="/auth/register">
+                    <Link href={isAuthenticated ? "/areas" : "/auth/register"}>
                       <Button className={`w-full h-12 ${plan.popular ? 'bg-[#573280] hover:bg-[#23022E]' : ''}`} variant={plan.popular ? 'default' : 'outline'}>
-                        {plan.cta}
+                        {isAuthenticated ? "Create AREA" : plan.cta}
                       </Button>
                     </Link>
                   </CardHeader>
@@ -440,9 +490,9 @@ export default function Home() {
             Join thousands of teams using AREA to save time and boost productivity
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/auth/register">
+            <Link href={isAuthenticated ? "/areas" : "/auth/register"}>
               <Button size="lg" className="bg-white text-[#573280] hover:bg-gray-100 h-14 px-10 text-lg">
-                Start free today →
+                {isAuthenticated ? "Create AREA →" : "Start free today →"}
               </Button>
             </Link>
             <a href="#how">

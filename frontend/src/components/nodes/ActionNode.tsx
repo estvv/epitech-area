@@ -39,12 +39,12 @@ const ActionNode = ({ data, id }: NodeProps) => {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2 mb-1">
-            <h3 className="text-sm font-semibold text-gray-900 truncate">{data.service}</h3>
+            <h3 className="text-sm font-semibold text-gray-900 truncate">{data.service?.name || data.service || 'Service'}</h3>
             <button className="text-gray-400 hover:text-gray-600 transition-colors">
               <Settings className="w-4 h-4"/>
             </button>
           </div>
-          <p className="text-xs text-gray-600 truncate">{data.action}</p>
+          <p className="text-xs text-gray-600 truncate">{data.name || data.action || 'Action'}</p>
           <div className="mt-2 flex items-center gap-1">
             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
               Action

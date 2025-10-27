@@ -15,6 +15,8 @@ export interface UserAttributes {
     is_email_confirmed?: boolean;
     email_confirmation_token?: string | null;
     email_confirmation_token_expiry?: Date | null;
+    resetPasswordToken?: string | null;
+    resetPasswordTokenExpiry?: Date | null;
 }
 
 // Requests - Responses

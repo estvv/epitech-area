@@ -59,7 +59,7 @@ export async function googleDriveEditFile(payload: ActionPayload<GoogleDriveEdit
             }
         });
 
-        if (!isHookTriggered(payload.action_code, payload.payload, cache, res.data.files || [])) {
+        if (!isHookTriggered(payload.action_code, payload, cache, res.data.files || [])) {
             return null;
         }
 

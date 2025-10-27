@@ -54,7 +54,7 @@ export default function RegisterPage() {
     })
 
     if (success) {
-      router.push('/')
+      router.push(`/auth/email-sent?email=${encodeURIComponent(formData.email)}`)
     }
   }
 

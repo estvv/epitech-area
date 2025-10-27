@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { ArrowLeft, Plus, Play, Pause, Trash2, Settings, Loader2 } from 'lucide-react'
+import { ArrowLeft, Plus, Play, Pause, Trash2, Settings, Loader2, Edit } from 'lucide-react'
 import { AreaApi, Area } from '@/lib/api/area'
 import { Alert } from '@/components/ui/alert'
 
@@ -47,11 +47,11 @@ export default function AreasPage() {
     try {
       setAreas((prev) =>
         prev.map((a) =>
-          a.id === area.id ? { ...a, enabled: !a.enabled } : a
+          a.id === area.id ? { ...a, is_enabled: !a.is_enabled } : a
         )
       )
 
-      if (area.enabled) {
+      if (area.is_enabled) {
         await AreaApi.disableArea(area.id)
       } else {
         await AreaApi.enableArea(area.id)
@@ -62,7 +62,7 @@ export default function AreasPage() {
 
       setAreas((prev) =>
         prev.map((a) =>
-          a.id === area.id ? { ...a, enabled: area.enabled } : a
+          a.id === area.id ? { ...a, is_enabled: area.is_enabled } : a
         )
       )
     }
@@ -155,13 +155,13 @@ export default function AreasPage() {
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {areas.map((area) => (
-              <Card key={area.id} className="hover:shadow-lg transition-shadow">
+              <Card key={area.id} className="hover:shadow-lg transition-shadow cursor-pointer group" onClick={() => router.push(`/areas/${area.id}/edit`)}>
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <CardTitle className="text-lg">{area.name}</CardTitle>
-                        <div className={`w-2 h-2 rounded-full ${area.enabled ? 'bg-green-500' : 'bg-gray-400'}`}/>
+                        <CardTitle className="text-lg group-hover:text-[#573280] transition-colors">{area.name}</CardTitle>
+                        <div className={`w-2 h-2 rounded-full ${area.is_enabled ? 'bg-green-500' : 'bg-gray-400'}`}/>
                       </div>
                       {area.description && (
                         <CardDescription className="line-clamp-2">{area.description}</CardDescription>
@@ -172,24 +172,24 @@ export default function AreasPage() {
                 <CardContent>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={() => toggleArea(area)} className={area.enabled ? 'text-orange-600 hover:text-orange-700' : 'text-green-600 hover:text-green-700'}>
-                        {area.enabled ? (
+                      <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); toggleArea(area); }} className={area.is_enabled ? 'text-orange-600 hover:text-orange-700' : 'text-green-600 hover:text-green-700'}>
+                        {area.is_enabled ? (
                           <>
                             <Pause className="h-4 w-4 mr-1"/>
-                            Paused
+                            Pause
                           </>
                         ) : (
                           <>
                             <Play className="h-4 w-4 mr-1"/>
-                            Activated
+                            Activate
                           </>
                         )}
                       </Button>
-                      {/* <Button variant="outline" size="sm">
-                        <Settings className="h-4 w-4"/>
-                      </Button> */}
+                      <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/areas/${area.id}/edit`); }} className="text-[#573280] hover:text-[#23022E] hover:bg-[#573280]/10">
+                        <Edit className="h-4 w-4"/>
+                      </Button>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => deleteArea(area.id)} className="text-red-600 hover:text-red-700 hover:bg-red-50">
+                    <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); deleteArea(area.id); }} className="text-red-600 hover:text-red-700 hover:bg-red-50">
                       <Trash2 className="h-4 w-4"/>
                     </Button>
                   </div>

@@ -15,6 +15,7 @@ export interface AuthResponse {
   message: string;
   user_id: number;
   token?: string;
+  email?: string;
 }
 
 export class AuthApi {
@@ -66,6 +67,19 @@ export class AuthApi {
   static async logout(): Promise<{ message: string }> {
     return this.request<{ message: string }>('/logout', {
       method: 'POST',
+    });
+  }
+
+  static async confirmEmail(token: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>(`/confirm-email?token=${token}`, {
+      method: 'GET',
+    });
+  }
+
+  static async resendConfirmationEmail(email: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>('/resend-confirmation-email', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
     });
   }
 }

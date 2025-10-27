@@ -28,6 +28,10 @@ export default function LoginPage() {
     }
   }
 
+  const handleResendConfirmation = () => {
+    router.push(`/auth/resend-confirmation?email=${encodeURIComponent(email)}`)
+  }
+
   const handleGoogleLogin = () => {
     console.log('Google login initiated')
     const loginUrl = ServiceApi.getServiceLoginUrl('google');
@@ -55,7 +59,21 @@ export default function LoginPage() {
         <CardContent>
           {error && (
             <Alert variant="destructive" className="mb-4">
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription>
+                {error}
+                {error.includes('confirm your email') && (
+                  <div className="mt-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleResendConfirmation}
+                      className="text-xs"
+                    >
+                      Renvoyer le lien de confirmation
+                    </Button>
+                  </div>
+                )}
+              </AlertDescription>
             </Alert>
           )}
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -64,7 +82,12 @@ export default function LoginPage() {
               <Input id="email" type="email" placeholder="votre@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required/>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <Link href="/auth/forgot-password" className="text-xs text-primary hover:underline">
+                  Forgot your password?
+                </Link>
+              </div>
               <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required/>
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>

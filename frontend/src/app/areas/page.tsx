@@ -116,14 +116,63 @@ export default function AreaPage() {
     const invalidNodes = currentNodes.filter((node) => {
       const schema = node.data?.payload_schema || {}
       const payload = node.data?.payload || {}
-      const requiredFields = Object.keys(schema).filter((k) => schema[k]?.required)
+      const requiredFields = schema.required || []
       return requiredFields.some(
-        (k) => payload[k] === undefined || payload[k] === null || payload[k] === ''
+        (field: string) => payload[field] === undefined || payload[field] === null || payload[field] === ''
       )
     })
 
     if (invalidNodes.length > 0) {
-      alert(`Some nodes have missing required fields.`)
+      const errorDetails = invalidNodes.map(node => {
+        const schema = node.data?.payload_schema || {}
+        const payload = node.data?.payload || {}
+        const requiredFields = schema.required || []
+        const missingFields = requiredFields.filter(
+          (field: string) => payload[field] === undefined || payload[field] === null || payload[field] === ''
+        )
+        return `${node.data?.name || 'Unnamed node'}: ${missingFields.join(', ')}`
+      }).join('\n')
+
+      alert(`Champs obligatoires manquants :\n${errorDetails}`)
+      return
+    }
+
+
+    const actionNodes = currentNodes.filter(node => node.type === 'action')
+    const reactionNodes = currentNodes.filter(node => node.type === 'reaction')
+
+    if (actionNodes.length === 0) {
+      alert('❌ Une AREA doit contenir au moins une ACTION.\n\n💡 Glissez-déposez une action depuis la liste de gauche.')
+      return
+    }
+
+    if (reactionNodes.length === 0) {
+      alert('❌ Une AREA doit contenir au moins une RÉACTION.\n\n💡 Glissez-déposez une réaction depuis la liste de gauche.')
+      return
+    }
+
+    const connectedNodeIds = new Set<string>()
+    currentEdges.forEach(edge => {
+      connectedNodeIds.add(edge.source)
+      connectedNodeIds.add(edge.target)
+    })
+
+    const isolatedNodes = currentNodes.filter(node => !connectedNodeIds.has(node.id))
+    if (isolatedNodes.length > 0) {
+      const isolatedNodeNames = isolatedNodes.map(node => node.data?.name || 'Unnamed node').join(', ')
+      alert(`Les nœuds suivants ne sont pas connectés : ${isolatedNodeNames}\nTous les nœuds doivent être connectés pour former une chaîne action → réaction.`)
+      return
+    }
+
+    // Vérifier qu'il y a au moins une connexion action → réaction
+    const hasActionToReactionConnection = currentEdges.some(edge => {
+      const sourceNode = currentNodes.find(n => n.id === edge.source)
+      const targetNode = currentNodes.find(n => n.id === edge.target)
+      return sourceNode?.type === 'action' && targetNode?.type === 'reaction'
+    })
+
+    if (!hasActionToReactionConnection) {
+      alert('Il doit y avoir au moins une connexion entre une action et une réaction.')
       return
     }
 
@@ -136,11 +185,10 @@ export default function AreaPage() {
         edges: currentEdges,
       })
       setSaved(true)
-      router.push('/')
       setTimeout(() => {
-        router.push('/')
+        router.push('/areas/workspace')
       }, 1500)
-    } catch (err) {
+    } catch (err: any) {
       console.error('Save error:', err)
     }
   }
@@ -149,13 +197,41 @@ export default function AreaPage() {
     const schema = node.data?.payload_schema || {}
     const payload = node.data?.payload || {}
 
-    const requiredFields = Object.keys(schema).filter((key) => schema[key]?.required)
+    const requiredFields = schema.required || []
     const missing = requiredFields.filter(
-      (key) => payload[key] === undefined || payload[key] === null || payload[key] === ''
+      (field: string) => payload[field] === undefined || payload[field] === null || payload[field] === ''
     )
 
     return missing.length === 0
   })
+
+  const isAreaStructureValid = () => {
+    const actionNodes = currentNodes.filter(node => node.type === 'action')
+    const reactionNodes = currentNodes.filter(node => node.type === 'reaction')
+
+    if (actionNodes.length === 0 || reactionNodes.length === 0) {
+      return false
+    }
+
+    const connectedNodeIds = new Set<string>()
+    currentEdges.forEach(edge => {
+      connectedNodeIds.add(edge.source)
+      connectedNodeIds.add(edge.target)
+    })
+
+    const isolatedNodes = currentNodes.filter(node => !connectedNodeIds.has(node.id))
+    if (isolatedNodes.length > 0) {
+      return false
+    }
+
+    const hasActionToReactionConnection = currentEdges.some(edge => {
+      const sourceNode = currentNodes.find(n => n.id === edge.source)
+      const targetNode = currentNodes.find(n => n.id === edge.target)
+      return sourceNode?.type === 'action' && targetNode?.type === 'reaction'
+    })
+
+    return hasActionToReactionConnection
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -174,7 +250,20 @@ export default function AreaPage() {
               <h1 className="text-xl font-semibold text-gray-900">{areaName}</h1>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm" onClick={handleSave} disabled={saving || currentNodes.length === 0 || !allPayloadsValid}>
+              {/* Indicateur de validation */}
+              <div className="flex items-center gap-2 text-sm">
+                {currentNodes.length === 0 ? (
+                  <span className="text-gray-500">Aucun nœud</span>
+                ) : !isAreaStructureValid() ? (
+                  <span className="text-orange-600">Structure incomplète</span>
+                ) : !allPayloadsValid ? (
+                  <span className="text-red-600">Champs manquants</span>
+                ) : (
+                  <span className="text-green-600">Prêt à sauvegarder</span>
+                )}
+              </div>
+
+              <Button variant="outline" size="sm" onClick={handleSave} disabled={saving || currentNodes.length === 0}>
                 {saving ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin"/>
                 ) : saved ? (

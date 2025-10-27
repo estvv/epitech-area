@@ -4,21 +4,15 @@ import { Request, Response, NextFunction } from 'express';
 import { IService, ServiceRequest } from '@/types/services.js';
 import { ActionCatalogAttributes } from '@/types/action/actionCatalog.js';
 import { ReactionCatalogAttributes } from '@/types/reaction/reactionCatalog.js';
-
-// Models
 import Service from '@/models/service.js';
 import AvailableActions from '@/models/actionCatalog.js';
 import AvailableReactions from '@/models/reactionCatalog.js';
-
-// Controllers
+import Key from '@/models/key.js';
 import GithubService from '@/controllers/services/githubServiceController.js';
 import SpotifyService from '@/controllers/services/spotifyServiceController.js';
 import GoogleService from '@/controllers/services/googleServiceController.js';
-
-// Utils
 import handlingError from '@/utils/handlingErrors.js';
 
-// Variables
 const services: Record<string, IService> = {
     spotify: new SpotifyService(),
     google: new GoogleService(),
@@ -34,7 +28,6 @@ function getService(serviceName: string): IService | null {
     return services[serviceName.toLowerCase()] || null;
 }
 
-// Services
 export const serviceLogin = async (req: ServiceRequest, res: Response, next: NextFunction) => {
     const { code } = req.params;
     const service = getService(code);
@@ -100,6 +93,75 @@ export const serviceLogout = async (req: ServiceRequest, res: Response) => {
             return handlingError(res, err.message);
         }
         return handlingError(res, `Logout failed ${code}`);
+    }
+};
+
+export const serviceDisconnect = async (req: ServiceRequest, res: Response) => {
+    const { code } = req.params;
+    const user = req.user as { user_id: number; email: string } | undefined;
+
+    if (!user?.user_id) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const deleted = await Key.destroy({
+            where: {
+                user_id: user.user_id,
+                service_code: code
+            }
+        });
+
+        if (deleted === 0) {
+            return res.status(404).json({ error: 'Service connection not found' });
+        }
+
+        return res.status(200).json({ message: `Disconnected from ${code}` });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, `Disconnect failed ${code}`);
+    }
+};
+
+export const saveApiKey = async (req: ServiceRequest, res: Response) => {
+    const { code } = req.params;
+    const { api_key } = req.body;
+    const user = req.user as { user_id: number; email: string } | undefined;
+
+    if (!user?.user_id) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    if (!api_key || typeof api_key !== 'string') {
+        return res.status(400).json({ error: 'API key is required' });
+    }
+
+    try {
+        const service = await Service.findOne({ where: { code } });
+        if (!service) {
+            return res.status(404).json({ error: 'Service not found' });
+        }
+
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const [key, created] = await Key.upsert({
+            user_id: user.user_id,
+            service_code: code,
+            api_key,
+            refresh_key: '',
+            expires_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+        });
+
+        return res.status(200).json({
+            message: created ? 'API key saved successfully' : 'API key updated successfully',
+            service_code: code
+        });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to save API key');
     }
 };
 
