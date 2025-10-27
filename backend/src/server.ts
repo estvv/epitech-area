@@ -22,7 +22,7 @@ const startServer = async () => {
         await models.sequelize.sync({ alter: true });
         console.log('Database connection successful');
 
-        if (process.env.USE_HTTPS === 'true' && process.env.NODE_ENV === 'development') {
+        if (process.env.NODE_ENV === 'development') {
             const certs = {
                 key: fs.readFileSync('./certs/localhost-key.pem'),
                 cert: fs.readFileSync('./certs/localhost.pem')
