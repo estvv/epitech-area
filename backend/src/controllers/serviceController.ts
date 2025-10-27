@@ -1,4 +1,6 @@
-import { Response, NextFunction } from 'express';
+import { Request, Response, NextFunction } from 'express';
+
+// Types
 import { IService, ServiceRequest } from '@/types/services.js';
 import { ActionCatalogAttributes } from '@/types/action/actionCatalog.js';
 import { ReactionCatalogAttributes } from '@/types/reaction/reactionCatalog.js';
@@ -17,6 +19,11 @@ const services: Record<string, IService> = {
     github: new GithubService()
 };
 
+interface WebhookParams {
+    [key: string]: string;
+}
+
+// Utils
 function getService(serviceName: string): IService | null {
     return services[serviceName.toLowerCase()] || null;
 }
@@ -137,10 +144,11 @@ export const saveApiKey = async (req: ServiceRequest, res: Response) => {
             return res.status(404).json({ error: 'Service not found' });
         }
 
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const [key, created] = await Key.upsert({
             user_id: user.user_id,
             service_code: code,
-            api_key: api_key,
+            api_key,
             refresh_key: '',
             expires_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
         });
@@ -282,5 +290,19 @@ export const getServiceReactionsById = async (req: ServiceRequest, res: Response
             return handlingError(res, err.message);
         }
         return handlingError(res, `Error fetching reactions of service ${code}`);
+    }
+};
+
+export const serviceWebhookReceive = async (req: Request<WebhookParams>, res: Response) => {
+    const { code } = req.params;
+    const service = getService(code);
+
+    if (!service || !service.webhookReceive) {
+        return res.status(404).json({ error: `Service '${code}' not found or does not support webhooks` });
+    }
+    try {
+        await service.webhookReceive(req, res);
+    } catch (err: any) {
+        res.status(500).json({ error: err.message });
     }
 };

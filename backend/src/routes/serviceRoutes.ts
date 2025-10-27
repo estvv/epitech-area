@@ -10,7 +10,8 @@ import {
     serviceRefreshToken,
     serviceLogout,
     serviceDisconnect,
-    saveApiKey
+    saveApiKey,
+    serviceWebhookReceive
 } from '../controllers/serviceController.js';
 
 const router = express.Router();
@@ -25,5 +26,6 @@ router.get('/:code/refresh_token', serviceRefreshToken);
 router.get('/:code/logout', authenticateToken, serviceLogout);
 router.delete('/:code/disconnect', authenticateToken, serviceDisconnect);
 router.post('/:code/api-key', authenticateToken, saveApiKey);
+router.post('/:code/webhook/receive', serviceWebhookReceive);
 
 export default router;

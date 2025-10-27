@@ -66,7 +66,7 @@ jobs:
           cd ansible
           ansible-galaxy collection install -r requirements.yml
           ansible-playbook -i inventories/test test.yml \
-            -e "${GITHUB_REF##*/}" \
+            -e project_branch="${GITHUB_REF#refs/heads/}" \
             --private-key ~/.ssh/id_rsa \
             --vault-password-file ~/.ansible_vault.key
 

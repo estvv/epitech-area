@@ -12,6 +12,7 @@ import { googleCalendarUpcomingEvent } from '@/engine/watcher/actions/google.cal
 import { googleDriveNewFile } from '@/engine/watcher/actions/google.drive.newFile.js';
 import { googleDriveEditFile } from '@/engine/watcher/actions/google.drive.editFile.js';
 import { steamGameOnSale } from '@/engine/watcher/actions/steam.gameOnSale.js';
+import { addGitHubWebhook } from '@/utils/githubUtils/githubWebhookSettup.js';
 
 export type ActionFunc<P, O> = (payload: ActionPayload<P>) => Promise<ActionResult<O> | null>;
 
@@ -40,7 +41,8 @@ export const actionHandlers: Record<string, ActionFunc<any, any>> = {
     'clash-royale.gameFinished': createHandler(clashroyaleGameFinished),
     'google.calendar.upcomingEvent': createHandler(googleCalendarUpcomingEvent),
     'google.drive.newFile': createHandler(googleDriveNewFile),
-    'google.drive.editFile': createHandler(googleDriveEditFile)
+    'google.drive.editFile': createHandler(googleDriveEditFile),
+    'github.webhookTriggered': createHandler(addGitHubWebhook)
 };
 
 export type ActionHandlers = typeof actionHandlers;

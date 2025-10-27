@@ -22,7 +22,7 @@ User.initModel(sequelize);
 async function createAdmin() {
     try {
         await sequelize.authenticate();
-        console.log('✅ Connected to database');
+        console.log('Connected to database');
 
         const args = process.argv.slice(2);
 
@@ -44,7 +44,7 @@ Options:
         const filteredArgs = args.filter(arg => !arg.startsWith('--'));
 
         if (filteredArgs.length < 3) {
-            console.error('❌ Missing required arguments!');
+            console.error('Missing required arguments!');
             console.log('\nUsage: npm run create-admin -- <name> <email> <password>');
             console.log('Example: npm run create-admin -- "Admin User" "admin@area.com" "securepassword"');
             console.log('\nFor more help: npm run create-admin -- --help');
@@ -62,16 +62,16 @@ Options:
         if (existingUser) {
             if (updateExisting) {
                 existingUser.role = 'admin';
-                existingUser.isEmailConfirmed = true;
+                existingUser.is_email_confirmed = true;
                 await existingUser.save();
-                console.log(`✅ User ${email} has been updated to admin role!`);
+                console.log(`User ${email} has been updated to admin role!`);
                 console.log(`   ID: ${existingUser.id}`);
                 console.log(`   Name: ${existingUser.name}`);
                 console.log(`   Email: ${existingUser.email}`);
                 console.log(`   Role: ${existingUser.role}`);
             } else {
-                console.error(`❌ User with email ${email} already exists!`);
-                console.log('💡 Use --update-existing flag to update this user to admin role');
+                console.error(`User with email ${email} already exists!`);
+                console.log('Use --update-existing flag to update this user to admin role');
                 process.exit(1);
             }
         } else {
@@ -82,19 +82,19 @@ Options:
                 email,
                 password: hashedPassword,
                 role: 'admin',
-                isEmailConfirmed: true,
-                emailConfirmationToken: null,
-                emailConfirmationTokenExpiry: null
+                is_email_confirmed: true,
+                email_confirmation_token: null,
+                email_confirmation_token_expiry: null
             });
 
-            console.log('✅ Admin user created successfully!');
+            console.log('Admin user created successfully!');
             console.log(`   ID: ${admin.id}`);
             console.log(`   Name: ${admin.name}`);
             console.log(`   Email: ${admin.email}`);
             console.log(`   Role: ${admin.role}`);
         }
     } catch (error) {
-        console.error('❌ Error creating admin user:', error);
+        console.error('Error creating admin user:', error);
         process.exit(1);
     } finally {
         await sequelize.close();

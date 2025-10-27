@@ -20,6 +20,7 @@ export async function processArea(area: Area, redis: Redis) {
     for (const act of actions) {
         const action_code = act.get('action_code');
         const payload = act.get('payload');
+        const action_id = act.get('id') as number;
 
         if (!(action_code in actionHandlers)) {
             console.error(`Unknown action_code: ${action_code}`);
@@ -46,7 +47,7 @@ export async function processArea(area: Area, redis: Redis) {
         }
 
         const payload_updated = applyDefaults(schema, payload);
-        const actionPayload = { area_id, action_code, user_id, payload: payload_updated };
+        const actionPayload = { area_id, action_code, user_id, payload: payload_updated, action_id };
 
         const evt = await handler(actionPayload);
 

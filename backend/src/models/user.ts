@@ -22,11 +22,11 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
 
     declare github_id?: string | null;
 
-    declare isEmailConfirmed?: boolean;
+    declare is_email_confirmed?: boolean;
 
-    declare emailConfirmationToken?: string | null;
+    declare email_confirmation_token?: string | null;
 
-    declare emailConfirmationTokenExpiry?: Date | null;
+    declare email_confirmation_token_expiry?: Date | null;
 
     declare resetPasswordToken?: string | null;
 
@@ -70,15 +70,15 @@ export default class User extends Model<UserAttributes, Optional<UserAttributes,
                     allowNull: true,
                     unique: true
                 },
-                isEmailConfirmed: {
+                is_email_confirmed: {
                     type: DataTypes.BOOLEAN,
                     defaultValue: false
                 },
-                emailConfirmationToken: {
+                email_confirmation_token: {
                     type: DataTypes.STRING,
                     allowNull: true
                 },
-                emailConfirmationTokenExpiry: {
+                email_confirmation_token_expiry: {
                     type: DataTypes.DATE,
                     allowNull: true
                 },
