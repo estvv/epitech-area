@@ -6,6 +6,7 @@ import { AuthRequest } from '@/types/authentification.js';
 export interface ServiceAttributes {
     code: string;
     name: string;
+    auth: string;
 }
 
 export interface IService {

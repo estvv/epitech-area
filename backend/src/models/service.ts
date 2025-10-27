@@ -8,6 +8,8 @@ export default class Service extends Model<ServiceAttributes, Optional<ServiceAt
 
     declare name: string;
 
+    declare auth: string;
+
     static initModel(sequelize: Sequelize) {
         return Service.init(
             {
@@ -16,6 +18,10 @@ export default class Service extends Model<ServiceAttributes, Optional<ServiceAt
                     primaryKey: true
                 },
                 name: {
+                    type: DataTypes.STRING,
+                    allowNull: false
+                },
+                auth: {
                     type: DataTypes.STRING,
                     allowNull: false
                 }

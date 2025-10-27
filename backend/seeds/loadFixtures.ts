@@ -46,7 +46,7 @@ Key.initModel(sequelize);
 type JsonAny = Record<string, unknown>;
 
 type Fixtures = {
-    service: Array<{ code: string; name: string }>;
+    service: Array<{ code: string; name: string; auth: string }>;
     action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
     reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
     user: Array<{
@@ -82,7 +82,8 @@ async function loadServices(rows: NonNullable<Fixtures['service']>) {
     for (const row of rows) {
         await Service.upsert({
             code: row.code,
-            name: row.name
+            name: row.name,
+            auth: row.auth
         });
     }
     console.log('Services loaded.');
