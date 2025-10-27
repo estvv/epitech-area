@@ -33,7 +33,7 @@ export async function brawlstarsGameFinished(payload: ActionPayload<BrawlStarsPa
             }
         });
 
-        if (!isHookTriggered(payload.action_code, payload.payload, cache, res.data.items ?? [])) {
+        if (!isHookTriggered(payload.action_code, payload, cache, res.data.items ?? [])) {
             return null;
         }
 

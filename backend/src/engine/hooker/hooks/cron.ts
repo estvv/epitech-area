@@ -3,7 +3,9 @@ import { ActionPayload } from '@/types/action/action.js';
 import { CronPayload } from '@/types/services/cron.js';
 
 export function cronHook(payload: ActionPayload<CronPayload>, cache: Map<number, number>): boolean {
-    const { minute, hour = null, day = null } = payload.payload;
+    const { minute } = payload.payload;
+    const hour = payload.payload.hour ?? null;
+    const day = payload.payload.day ?? null;
     const now: Date = new Date();
 
     if (now.getMinutes() !== minute || (hour !== null && now.getHours() !== hour) || (day !== null && now.getDay() !== day)) {

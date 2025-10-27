@@ -63,7 +63,7 @@ export async function googleDriveNewFile(payload: ActionPayload<GoogleDriveNewFi
             }
         });
 
-        if (!isHookTriggered(payload.action_code, payload.payload, cache, res.data.files || [])) {
+        if (!isHookTriggered(payload.action_code, payload, cache, res.data.files || [])) {
             return null;
         }
 
