@@ -12,7 +12,7 @@ export const getDashboardStats = async (req: any, res: any) => {
     try {
         const totalUsers = await User.count();
         const adminUsers = await User.count({ where: { role: 'admin' } });
-        const confirmedUsers = await User.count({ where: { isEmailConfirmed: true } });
+        const confirmedUsers = await User.count({ where: { is_email_confirmed: true } });
         const usersWithGoogle = await User.count({ where: { google_id: { [Op.ne]: null } } });
         const usersWithGithub = await User.count({ where: { github_id: { [Op.ne]: null } } });
 

@@ -11,10 +11,10 @@ dotenv.config({ path: resolve(dir, '../../.env') });
 const listUsers = async () => {
     try {
         await models.sequelize.authenticate();
-        console.log('✓ Database connected');
+        console.log('Database connected');
 
         const users = await models.User.findAll({
-            attributes: ['id', 'name', 'email', 'role', 'isEmailConfirmed', 'createdAt']
+            attributes: ['id', 'name', 'email', 'role', 'is_email_confirmed', 'createdAt']
         });
 
         console.log('\n='.repeat(80));
@@ -22,16 +22,16 @@ const listUsers = async () => {
         console.log('='.repeat(80));
 
         if (users.length === 0) {
-            console.log('\n⚠️  No users found in database');
+            console.log('\nNo users found in database');
         } else {
             console.log(`\nTotal users: ${users.length}\n`);
-            users.forEach(user => {
+            users.forEach((user: any) => {
                 console.log('─'.repeat(80));
                 console.log(`ID:              ${user.id}`);
                 console.log(`Name:            ${user.name}`);
                 console.log(`Email:           ${user.email}`);
                 console.log(`Role:            ${user.role}`);
-                console.log(`Email Confirmed: ${user.isEmailConfirmed ? '✓ Yes' : '✗ No'}`);
+                console.log(`Email Confirmed: ${user.is_email_confirmed ? '✓ Yes' : '✗ No'}`);
                 console.log(`Created:         ${user.createdAt}`);
             });
             console.log('─'.repeat(80));

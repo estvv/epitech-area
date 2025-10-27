@@ -54,7 +54,7 @@ Options:
         const [name, email, password] = filteredArgs;
 
         if (!name || !email || !password) {
-            console.error('❌ All fields are required!');
+            console.error('All fields are required!');
             process.exit(1);
         }
 

@@ -13,7 +13,7 @@ const testEmail = async () => {
     console.log('   AREA_EMAIL_PASSWORD:', process.env.AREA_EMAIL_PASSWORD ? '✓ Set' : '✗ NOT SET');
 
     if (!process.env.AREA_EMAIL || !process.env.AREA_EMAIL_PASSWORD) {
-        console.error('\n❌ Error: Email credentials are not set in environment variables!');
+        console.error('\nError: Email credentials are not set in environment variables!');
         process.exit(1);
     }
 
@@ -61,14 +61,14 @@ const testEmail = async () => {
         console.log('   ✓ Email sent successfully!');
         console.log('   Message ID:', info.messageId);
         console.log('   Response:', info.response);
-        console.log('\n✅ All tests passed! Email configuration is working correctly.');
+        console.log('\nAll tests passed! Email configuration is working correctly.');
         console.log(`   Check your inbox at ${testAddress}`);
     } catch (error) {
         console.error('   ✗ Failed to send email!');
         console.error('   Error:', error);
 
         if (error instanceof Error) {
-            console.error('\n📋 Error details:');
+            console.error('\nError details:');
             console.error('   Message:', error.message);
             if ('code' in error) {
                 console.error('   Code:', (error as any).code);
@@ -78,7 +78,7 @@ const testEmail = async () => {
             }
         }
 
-        console.log('\n💡 Common solutions:');
+        console.log('\nCommon solutions:');
         console.log('   1. Verify you are using a Gmail App Password, not your regular password');
         console.log('   2. Ensure 2-factor authentication is enabled on your Gmail account');
         console.log('   3. Generate a new App Password at: https://myaccount.google.com/apppasswords');
