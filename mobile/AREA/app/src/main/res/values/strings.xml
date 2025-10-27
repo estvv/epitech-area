@@ -97,6 +97,42 @@
     <string name="profile_section_account">Account</string>
     <string name="profile_link_private_policy">Private Policy</string>
     <string name="profile_link_terms_of_service">Terms of Service</string>
+    <string name="profile_label_user_new_password_confirm">Confirm New Password</string>
+    <string name="profile_show_password">Show password</string>
+    <string name="profile_passwords_do_not_match">Passwords do not match</string>
+    <string name="profile_update_success">Profile updated successfully</string>
+    <string name="profile_update_error">Failed to update profile: %s</string>
 
     <string name="unknown_error">Unknown error</string>
+
+    <!-- Create Area Screen -->
+    <string name="create_area_step1_title">Step 1: Choose an Action</string>
+    <string name="create_area_step1_description">Select a service to see its available actions.</string>
+    <string name="create_area_services_label">Services</string>
+    <string name="create_area_actions_for_service_title">Actions for %s</string>
+    <string name="create_area_no_actions_available">No actions available for this service.</string>
+    <string name="create_area_configure_action_title">Configure Action: %s</string>
+    <string name="create_area_payload_required_field_error">This field is required.</string>
+
+    <string name="create_area_step2_title">Step 2: Choose a Reaction</string>
+    <string name="create_area_step2_description">Select a service to see its available reactions.</string>
+    <string name="create_area_reactions_for_service_title">Reactions for %s</string>
+    <string name="create_area_no_reactions_available">No reactions available for this service.</string>
+    <string name="create_area_configure_reaction_title">Configure Reaction: %s</string>
+    <string name="create_area_reaction_variables_title">Available variables from Action:</string>
+    <string name="create_area_reaction_variables_explanation">You can use these variables like {variable_name} in the fields below.</string>
+
+    <string name="create_area_step3_title">Step 3: Summary</string>
+    <string name="create_area_name_label">AREA Name*</string>
+    <string name="create_area_description_label">AREA Description</string>
+    <string name="create_area_summary_description">When %1$s in %2$s, %3$s automatically in %4$s.</string>
+    <string name="create_area_enable_label">Enable AREA after creation</string>
+
+    <!-- Edit Area Screen -->
+    <string name="edit_area_title">Edit AREA</string>
+    <string name="edit_area_save_button">Save</string>
+    <string name="edit_area_load_error">Failed to load AREA details.</string>
+    <string name="edit_area_save_success">AREA updated successfully!</string>
+    <string name="edit_area_save_error">Failed to save AREA: %s</string>
+    <string name="edit_area_enable_area">Enable AREA</string>
 </resources>

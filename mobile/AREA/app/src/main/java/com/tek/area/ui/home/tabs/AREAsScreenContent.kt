@@ -20,20 +20,27 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,9 +59,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tek.area.R
+import com.tek.area.data.model.ActionDetails
 import com.tek.area.data.model.Area
+import com.tek.area.data.model.ReactionDetails
 import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.theme.AREATheme
+import com.tek.area.ui.utils.FormattedRelativeTime
+import com.tek.area.ui.utils.getCodeParts
+import com.tek.area.ui.utils.getIconForService
 
 @Composable
 fun AreaStatusPill(isEnabled: Boolean) {
@@ -114,7 +126,24 @@ fun AreaActionOrReactionInformation(icon: ImageVector, title: String, descriptio
 
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
-fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
+fun AreaAreaItemCard(
+    area: Area,
+    onToggle: (Boolean) -> Unit,
+    onDeleteRequest: () -> Unit,
+    onEdit: () -> Unit
+) {
+    val action = area.actions.firstOrNull()
+    val reaction = area.reactions.firstOrNull()
+
+    val (actionService, actionDesc) = getCodeParts(action?.actionCode)
+    val (reactionService, reactionDesc) = getCodeParts(reaction?.reactionCode)
+
+    val actionServiceCode = action?.actionCode?.split('.')?.getOrNull(0)?.lowercase() ?: ""
+    val reactionServiceCode = reaction?.reactionCode?.split('.')?.getOrNull(0)?.lowercase() ?: ""
+
+    val actionIcon = remember(actionServiceCode) { getIconForService(actionServiceCode) }
+    val reactionIcon = remember(reactionServiceCode) { getIconForService(reactionServiceCode) }
+
     ElevatedCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -145,13 +174,61 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .wrapContentHeight()
-                        .weight(2f, fill = false)
                 )
                 AreaStatusPill(isEnabled = area.isEnabled)
                 Spacer(modifier = Modifier.weight(1f))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onEdit,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = "Edit AREA",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    IconButton(
+                        onClick = onDeleteRequest,
+                        colors = IconButtonDefaults.iconButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Delete AREA"
+                        )
+                    }
+                }
                 Switch(
                     checked = area.isEnabled,
                     onCheckedChange = onToggle
+                )
+            }
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = Color.Gray.copy(alpha = 0.3f)
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Description,
+                    contentDescription = "Description",
+                    tint = Color.Gray,
+                    modifier = Modifier
+                        .padding(end = 4.dp)
+                        .size(16.dp)
+                )
+                Text(
+                    text = area.description.ifEmpty { stringResource(R.string.home_area_no_desc) },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Row(
@@ -160,9 +237,9 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 AreaActionOrReactionInformation(
-                    Icons.Default.BarChart,
-                    "Service Name",
-                    "Action desc"
+                    actionIcon,
+                    actionService,
+                    actionDesc
                 )
                 Icon(
                     imageVector = Icons.Outlined.Bolt,
@@ -170,9 +247,9 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                     tint = MaterialTheme.colorScheme.primary
                 )
                 AreaActionOrReactionInformation(
-                    Icons.Default.BarChart,
-                    "Service Name",
-                    "Reaction desc"
+                    reactionIcon,
+                    reactionService,
+                    reactionDesc
                 )
             }
             Row(
@@ -180,30 +257,20 @@ fun AreaAreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row {
-                    Icon(
-                        imageVector = Icons.Outlined.Timer,
-                        contentDescription = null,
-                        tint = Color.Gray,
-                        modifier = Modifier
-                            .padding(end = 4.dp)
-                            .size(16.dp)
-                    )
-                    Text(
-                        text = "x hours ago",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
-                    )
-                }
+                FormattedRelativeTime(
+                    timestamp = area.lastExecuted,
+                    icon = Icons.Outlined.Timer,
+                    defaultText = "Never run"
+                )
                 Text(
                     text = "x triggers",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
-                Text(
-                    text = "Created 2025-10-11",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
+                FormattedRelativeTime(
+                    timestamp = area.updatedAt,
+                    icon = Icons.Outlined.Edit,
+                    defaultText = "Just now"
                 )
             }
         }
@@ -219,8 +286,12 @@ enum class AreaFilter {
 @Composable
 fun AREAsScreenContent(
     areasList: List<Area>,
-    onToggleArea: (Area, Boolean) -> Unit
+    onToggleArea: (Area, Boolean) -> Unit,
+    onDeleteArea: (Area) -> Unit,
+    onEditArea: (Area) -> Unit
 ) {
+    var areaToDelete by remember { mutableStateOf<Area?>(null) }
+
     var searchQuery by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf(AreaFilter.All) }
 
@@ -326,11 +397,37 @@ fun AREAsScreenContent(
                 items(filteredAreas) { area ->
                     AreaAreaItemCard(
                         area = area,
-                        onToggle = { isEnabled -> onToggleArea(area, isEnabled) }
+                        onToggle = { isEnabled -> onToggleArea(area, isEnabled) },
+                        onDeleteRequest = { areaToDelete = area },
+                        onEdit = { onEditArea(area) }
                     )
                 }
             }
         }
+    }
+
+    areaToDelete?.let { area ->
+        AlertDialog(
+            onDismissRequest = { areaToDelete = null },
+            title = { Text("Confirm Deletion") },
+            text = { Text("Are you sure you want to delete the AREA named \"${area.name}\"? This action cannot be undone.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDeleteArea(area)
+                        areaToDelete = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { areaToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 
@@ -347,9 +444,31 @@ fun AreaItemCardPreview() {
                 true,
                 "N/A",
                 "N/A",
-                "N/A"
+                "N/A",
+                actions = listOf(
+                    ActionDetails(
+                        1,
+                        1,
+                        "gmail.newMail",
+                        emptyMap(),
+                        "N/A",
+                        "N/A"
+                    )
+                ),
+                reactions = listOf(
+                    ReactionDetails(
+                        1,
+                        1,
+                        "discord.sendMessage",
+                        emptyMap(),
+                        "N/A",
+                        "N/A"
+                    )
+                )
             ),
-            onToggle = {}
+            onToggle = {},
+            onDeleteRequest = {},
+            onEdit = {}
         )
     }
 }
@@ -368,7 +487,27 @@ fun AREAsScreenContentPreview() {
                     true,
                     "N/A",
                     "N/A",
-                    "N/A"
+                    "N/A",
+                    actions = listOf(
+                        ActionDetails(
+                            1,
+                            1,
+                            "service1.action1",
+                            emptyMap(),
+                            "N/A",
+                            "N/A"
+                        )
+                    ),
+                    reactions = listOf(
+                        ReactionDetails(
+                            1,
+                            1,
+                            "service2.reaction1",
+                            emptyMap(),
+                            "N/A",
+                            "N/A"
+                        )
+                    )
                 ),
                 Area(
                     2,
@@ -378,10 +517,32 @@ fun AREAsScreenContentPreview() {
                     false,
                     "N/A",
                     "N/A",
-                    "N/A"
+                    "N/A",
+                    actions = listOf(
+                        ActionDetails(
+                            1,
+                            1,
+                            "service3.action2",
+                            emptyMap(),
+                            "N/A",
+                            "N/A"
+                        )
+                    ),
+                    reactions = listOf(
+                        ReactionDetails(
+                            1,
+                            1,
+                            "service4.reaction2",
+                            emptyMap(),
+                            "N/A",
+                            "N/A"
+                        )
+                    )
                 )
             ),
-            onToggleArea = { _, _ -> }
+            onToggleArea = { _, _ -> },
+            onDeleteArea = { _ -> },
+            onEditArea = { _ -> }
         )
     }
 }

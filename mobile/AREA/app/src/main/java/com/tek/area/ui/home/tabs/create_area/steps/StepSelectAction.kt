@@ -1,66 +1,97 @@
 package com.tek.area.ui.home.tabs.create_area.steps
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.tek.area.data.model.ActionReaction
-import com.tek.area.data.model.Service
-import com.tek.area.ui.home.tabs.create_area.ActionReactionCard
+import com.tek.area.R
+import com.tek.area.data.model.Action
+import com.tek.area.ui.home.tabs.create_area.ActionCard
 import com.tek.area.ui.home.tabs.create_area.CreateAreaUiState
-import com.tek.area.ui.home.tabs.create_area.ServiceCard
+import com.tek.area.ui.home.tabs.create_area.ServiceActionCard
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StepSelectAction(
     state: CreateAreaUiState,
-    onServiceSelected: (Service) -> Unit,
-    onActionSelected: (ActionReaction) -> Unit
+    onServiceSelected: (String) -> Unit,
+    onActionSelected: (Action) -> Unit,
+    onPayloadChanged: (String, String) -> Unit
 ) {
     LazyColumn(modifier = Modifier.padding(horizontal = 16.dp)) {
         item {
-            Text("Step 1: Choose an Action", style = MaterialTheme.typography.headlineSmall)
-            Text("Select a service to see its available actions.")
+            Text(
+                stringResource(R.string.create_area_step1_title),
+                style = MaterialTheme.typography.headlineSmall
+            )
+            Text(stringResource(R.string.create_area_step1_description))
         }
 
-        // --- Service Selection ---
         item {
             Text(
-                "Services",
+                stringResource(R.string.create_area_services_label),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 16.dp)
             )
         }
         items(state.actionServices) { service ->
-            ServiceCard(
+            ServiceActionCard(
                 service = service,
-                isSelected = state.selectedActionService?.code == service.code,
-                onClick = { onServiceSelected(service) }
+                isSelected = state.selectedActionService == service.service,
+                onClick = { onServiceSelected(service.service) }
             )
         }
 
-        // --- Action Selection (Visible only if a service is selected) ---
         if (state.selectedActionService != null) {
             item {
                 Text(
-                    "Actions for ${state.selectedActionService.name}",
+                    stringResource(
+                        R.string.create_area_actions_for_service_title,
+                        state.selectedActionService
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 16.dp)
                 )
             }
             if (state.availableActions.isNotEmpty()) {
                 items(state.availableActions) { action ->
-                    ActionReactionCard(
-                        actionReaction = action,
-                        isSelected = state.selectedAction?.id == action.id,
+                    ActionCard(
+                        action = action,
+                        isSelected = state.selectedAction?.code == action.code,
                         onClick = { onActionSelected(action) }
                     )
                 }
             } else {
-                item { Text("No actions available for this service.") }
+                item { Text(stringResource(R.string.create_area_no_actions_available)) }
+            }
+        }
+
+        if (state.selectedAction != null) {
+            item {
+                Column(modifier = Modifier.padding(top = 16.dp)) {
+                    Text(
+                        stringResource(
+                            R.string.create_area_configure_action_title,
+                            state.selectedAction.code
+                        ),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    PayloadFields(
+                        schema = state.selectedAction.payloadSchema,
+                        payload = state.actionPayload,
+                        onPayloadChanged = onPayloadChanged
+                    )
+                }
             }
         }
     }

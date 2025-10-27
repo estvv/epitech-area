@@ -1,154 +1,148 @@
 package com.tek.area.ui.home.tabs.create_area
 
-import androidx.lifecycle.ViewModel
-import com.tek.area.data.model.ActionReaction
-import com.tek.area.data.model.Service
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.tek.area.data.model.Action
+import com.tek.area.data.model.CreateActionRequest
+import com.tek.area.data.model.CreateAreaRequest
+import com.tek.area.data.model.CreateReactionRequest
+import com.tek.area.data.model.Reaction
+import com.tek.area.data.model.Schema
+import com.tek.area.data.model.ServiceActions
+import com.tek.area.data.model.ServiceReactions
+import com.tek.area.data.network.ApiResult
+import com.tek.area.data.network.AreaApi
+import com.tek.area.data.preferences.AuthPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+
 
 data class CreateAreaUiState(
     val currentStep: Int = 0, // 0: Action, 1: Reaction, 2: Summary
 
     // Action selection state
-    val actionServices: List<Service> = emptyList(),
-    val availableActions: List<ActionReaction> = emptyList(),
-    val selectedActionService: Service? = null,
-    val selectedAction: ActionReaction? = null,
+    val actionServices: List<ServiceActions> = emptyList(),
+    val availableActions: List<Action> = emptyList(),
+    val selectedActionService: String? = null,
+    val selectedAction: Action? = null,
+    val actionPayload: Map<String, String> = emptyMap(),
 
     // Reaction selection state
-    val reactionServices: List<Service> = emptyList(),
-    val availableReactions: List<ActionReaction> = emptyList(),
-    val selectedReactionService: Service? = null,
-    val selectedReaction: ActionReaction? = null,
+    val reactionServices: List<ServiceReactions> = emptyList(),
+    val availableReactions: List<Reaction> = emptyList(),
+    val selectedReactionService: String? = null,
+    val selectedReaction: Reaction? = null,
+    val reactionPayload: Map<String, String> = emptyMap(),
 
     // Summary state
     val areaName: String = "",
-    val areaDescription: String = ""
+    val areaDescription: String = "",
+    val isEnabledOnCreate: Boolean = true,
+
+    // API state
+    val isLoading: Boolean = false,
+    val creationError: String? = null
 )
 
-class CreateAreaViewModel : ViewModel() {
+class CreateAreaViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(CreateAreaUiState())
     val uiState: StateFlow<CreateAreaUiState> = _uiState.asStateFlow()
 
-    // --- Fake Data ---
-    private val fakeServices = listOf(
-        Service(code = "gmail", name = "Gmail"),
-        Service(code = "discord", name = "Discord"),
-        Service(code = "github", name = "GitHub")
-    )
-
-    private val fakeActions = listOf(
-        ActionReaction(
-            id = 1,
-            code = "gmail.newMail",
-            name = "New mail received",
-            description = "Triggers when a new email arrives.",
-            serviceId = "gmail",
-            service = Service("gmail", "Gmail")
-        ),
-        ActionReaction(
-            id = 2,
-            code = "gmail.newMailFrom",
-            name = "New mail from specific sender",
-            description = "Triggers when an email from a specific person arrives.",
-            serviceId = "gmail",
-            service = Service("gmail", "Gmail")
-        ),
-        ActionReaction(
-            id = 3,
-            code = "discord.newMessage",
-            name = "New message in channel",
-            description = "Triggers on a new message in a specific channel.",
-            serviceId = "discord",
-            service = Service("discord", "Discord")
-        ),
-        ActionReaction(
-            id = 4,
-            code = "github.newCommit",
-            name = "New commit pushed",
-            description = "Triggers on a new commit to a branch.",
-            serviceId = "github",
-            service = Service("github", "GitHub")
-        )
-    )
-
-    private val fakeReactions = listOf(
-        ActionReaction(
-            id = 1,
-            code = "gmail.sendMail",
-            name = "Send an email",
-            description = "Sends a new email.",
-            serviceId = "gmail",
-            service = Service("gmail", "Gmail")
-        ),
-        ActionReaction(
-            id = 2,
-            code = "discord.sendMessage",
-            name = "Post a message",
-            description = "Posts a message to a channel.",
-            serviceId = "discord",
-            service = Service("discord", "Discord")
-        ),
-        ActionReaction(
-            id = 3,
-            code = "discord.addRole",
-            name = "Add a role to a user",
-            description = "Grants a role to a user.",
-            serviceId = "discord",
-            service = Service("discord", "Discord")
-        ),
-        ActionReaction(
-            id = 4,
-            code = "github.createIssue",
-            name = "Create an issue",
-            description = "Opens a new issue in a repository.",
-            serviceId = "github",
-            service = Service("github", "GitHub")
-        )
-    )
+    private val api = AreaApi(AuthPreferences(application))
 
     init {
-        // Initialize with fake services for both action and reaction steps
-        _uiState.value = CreateAreaUiState(
-            actionServices = fakeServices,
-            reactionServices = fakeServices
-        )
+        fetchActionsAndReactions()
     }
 
-    // --- Action Step Methods ---
-    fun onActionServiceSelected(service: Service) {
+    private fun fetchActionsAndReactions() {
+        viewModelScope.launch {
+            val actionsResult = api.getActions()
+            val reactionsResult = api.getReactions()
+
+            if (actionsResult is ApiResult.Success && reactionsResult is ApiResult.Success) {
+                _uiState.update {
+                    it.copy(
+                        actionServices = actionsResult.data,
+                        reactionServices = reactionsResult.data
+                    )
+                }
+            } else {
+                // TODO: Handle error case
+            }
+        }
+    }
+
+    fun onActionServiceSelected(serviceCode: String) {
         _uiState.update { currentState ->
+            val service = currentState.actionServices.find { it.service == serviceCode }
             currentState.copy(
-                selectedActionService = service,
-                availableActions = fakeActions.filter { it.serviceId == service.code },
-                selectedAction = null // Reset action selection
+                selectedActionService = serviceCode,
+                availableActions = service?.actions ?: emptyList(),
+                selectedAction = null, // Reset action selection
+                actionPayload = emptyMap() // Reset payload
             )
         }
     }
 
-    fun onActionSelected(action: ActionReaction) {
-        _uiState.update { it.copy(selectedAction = action) }
-    }
-
-    // --- Reaction Step Methods ---
-    fun onReactionServiceSelected(service: Service) {
-        _uiState.update { currentState ->
-            currentState.copy(
-                selectedReactionService = service,
-                availableReactions = fakeReactions.filter { it.serviceId == service.code },
-                selectedReaction = null // Reset reaction selection
+    fun onActionSelected(action: Action) {
+        _uiState.update {
+            it.copy(
+                selectedAction = action,
+                // Initialize payload map with default values if they exist
+                actionPayload = action.payloadSchema.properties.mapValues { (_, property) ->
+                    property.default ?: ""
+                }
             )
         }
     }
 
-    fun onReactionSelected(reaction: ActionReaction) {
-        _uiState.update { it.copy(selectedReaction = reaction) }
+    fun onActionPayloadChanged(key: String, value: String) {
+        _uiState.update { currentState ->
+            val newPayload = currentState.actionPayload.toMutableMap()
+            newPayload[key] = value
+            currentState.copy(actionPayload = newPayload)
+        }
     }
 
-    // --- Summary Step Methods ---
+
+    fun onReactionServiceSelected(serviceCode: String) {
+        _uiState.update { currentState ->
+            val service = currentState.reactionServices.find { it.service == serviceCode }
+            currentState.copy(
+                selectedReactionService = serviceCode,
+                availableReactions = service?.reactions ?: emptyList(),
+                selectedReaction = null, // Reset reaction selection
+                reactionPayload = emptyMap() // Reset payload
+            )
+        }
+    }
+
+    fun onReactionSelected(reaction: Reaction) {
+        _uiState.update {
+            it.copy(
+                selectedReaction = reaction,
+                reactionPayload = reaction.payloadSchema.properties.mapValues { (_, property) ->
+                    property.default ?: ""
+                }
+            )
+        }
+    }
+
+    fun onReactionPayloadChanged(key: String, value: String) {
+        _uiState.update { currentState ->
+            val newPayload = currentState.reactionPayload.toMutableMap()
+            newPayload[key] = value
+            currentState.copy(reactionPayload = newPayload)
+        }
+    }
+
     fun onAreaNameChange(name: String) {
         _uiState.update { it.copy(areaName = name) }
     }
@@ -157,7 +151,10 @@ class CreateAreaViewModel : ViewModel() {
         _uiState.update { it.copy(areaDescription = description) }
     }
 
-    // --- Navigation Methods ---
+    fun onAreaEnabledChange(isEnabled: Boolean) {
+        _uiState.update { it.copy(isEnabledOnCreate = isEnabled) }
+    }
+
     fun goToNextStep() {
         if (_uiState.value.currentStep < 2) {
             _uiState.update { it.copy(currentStep = it.currentStep + 1) }
@@ -170,10 +167,113 @@ class CreateAreaViewModel : ViewModel() {
         }
     }
 
-    fun createArea() {
-        // This is where you would make the API call.
-        // For now, we just print the state.
-        println("Creating AREA with state: ${_uiState.value}")
-        // Here you could navigate away or show a success message.
+    fun resetState() {
+        _uiState.update {
+            it.copy(
+                currentStep = 0,
+                availableActions = emptyList(),
+                selectedActionService = null,
+                selectedAction = null,
+                actionPayload = emptyMap(),
+                availableReactions = emptyList(),
+                selectedReactionService = null,
+                selectedReaction = null,
+                reactionPayload = emptyMap(),
+                areaName = "",
+                areaDescription = "",
+                isEnabledOnCreate = true,
+                isLoading = false,
+                creationError = null
+            )
+        }
+    }
+
+    private fun preparePayload(
+        payloadMap: Map<String, String>,
+        schema: Schema
+    ): Map<String, JsonElement> {
+        return payloadMap
+            .filter { (_, value) -> value.isNotEmpty() }
+            .mapValues { (key, value) ->
+                val propertyType = schema.properties[key]?.type
+                when (propertyType) {
+                    "number" -> JsonPrimitive(value.toIntOrNull() ?: 0)
+                    "boolean" -> JsonPrimitive(value.toBooleanStrictOrNull() ?: false)
+                    else -> JsonPrimitive(value) // Default to string
+                }
+            }
+    }
+
+    fun createArea(onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, creationError = null) }
+
+            val state = _uiState.value
+            val areaRequest = CreateAreaRequest(
+                name = state.areaName,
+                description = state.areaDescription,
+                isEnabled = state.isEnabledOnCreate
+            )
+
+            when (val areaResult = api.createArea(areaRequest)) {
+                is ApiResult.Success -> {
+                    val newAreaId = areaResult.data.id
+
+                    val actionRequest = CreateActionRequest(
+                        actionCode = state.selectedAction!!.code,
+                        payload = preparePayload(
+                            state.actionPayload,
+                            state.selectedAction.payloadSchema
+                        )
+                    )
+                    when (val actionResult = api.createAreaAction(newAreaId, actionRequest)) {
+                        is ApiResult.Success -> {
+
+                            val reactionRequest = CreateReactionRequest(
+                                reactionCode = state.selectedReaction!!.code,
+                                payload = preparePayload(
+                                    state.reactionPayload,
+                                    state.selectedReaction.payloadSchema
+                                )
+                            )
+                            when (val reactionResult =
+                                api.createAreaReaction(newAreaId, reactionRequest)) {
+                                is ApiResult.Success -> {
+                                    _uiState.update { it.copy(isLoading = false) }
+                                    onSuccess()
+                                }
+
+                                is ApiResult.Error -> {
+                                    _uiState.update {
+                                        it.copy(
+                                            isLoading = false,
+                                            creationError = "Failed to create reaction: ${reactionResult.message}"
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        is ApiResult.Error -> {
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    creationError = "Failed to create action: ${actionResult.message}"
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is ApiResult.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            creationError = "Failed to create AREA: ${areaResult.message}"
+                        )
+                    }
+                }
+            }
+        }
     }
 }

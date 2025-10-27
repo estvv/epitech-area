@@ -2,7 +2,9 @@ package com.tek.area.data.network
 
 import com.tek.area.BuildConfig
 import com.tek.area.data.model.ErrorResponse
+import com.tek.area.data.model.UpdateUserResponse
 import com.tek.area.data.model.User
+import com.tek.area.data.model.UserServiceStatus
 import com.tek.area.data.preferences.AuthPreferences
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -10,6 +12,8 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
@@ -26,7 +30,9 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
         }
     }
 
-    private val baseUrl = BuildConfig.API_BASE_URL
+    private fun getBaseUrl(): String {
+        return (authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL) + "/api"
+    }
 
     private fun getAuthHeader(): String? {
         val token = authPreferences.getUserToken() ?: return null
@@ -35,6 +41,7 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
 
     suspend fun getUserInfo(): ApiResult<User> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
 
         return try {
             val response: HttpResponse = client.get("$baseUrl/users/me") {
@@ -51,6 +58,54 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
         } catch (e: Exception) {
             e.printStackTrace()
             ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+
+    suspend fun updateUserProfile(name: String, password: String?): ApiResult<UpdateUserResponse> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
+
+        return try {
+            val response: HttpResponse = client.patch("$baseUrl/users/me") {
+                header("Cookie", authHeader)
+                parameter("name", name)
+                if (!password.isNullOrBlank()) {
+                    parameter("password", password)
+                }
+            }
+
+            if (response.status.isSuccess()) {
+                val responseWrapper = response.body<UpdateUserResponse>()
+                ApiResult.Success(responseWrapper)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
+        }
+    }
+
+    suspend fun getUserServices(): ApiResult<List<UserServiceStatus>> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
+
+        return try {
+            val response: HttpResponse = client.get("$baseUrl/users/services") { // Endpoint path
+                header("Cookie", authHeader)
+            }
+
+            if (response.status.isSuccess()) {
+                val services = response.body<List<UserServiceStatus>>()
+                ApiResult.Success(services)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred fetching services")
         }
     }
 }

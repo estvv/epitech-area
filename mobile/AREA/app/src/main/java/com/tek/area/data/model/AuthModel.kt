@@ -22,13 +22,33 @@ data class User(
 )
 
 @Serializable
-data class AuthResponse(
+data class LoginResponse(
     val message: String,
     val user_id: Int,
     val token: String
 )
 
 @Serializable
+data class RegisterResponse(
+    val user_id: Int,
+    val message: String
+)
+
+
+@Serializable
 data class ErrorResponse(
     val error: String
+)
+
+@Serializable
+data class UpdateUserResponse(
+    val message: String,
+    val user: User
+)
+
+@Serializable
+data class UserServiceStatus(
+    val code: String,
+    val name: String,
+    val connected: Boolean
 )

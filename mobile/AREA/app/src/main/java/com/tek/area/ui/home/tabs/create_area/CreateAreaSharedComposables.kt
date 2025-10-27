@@ -12,11 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.tek.area.data.model.ActionReaction
-import com.tek.area.data.model.Service
+import com.tek.area.data.model.Action
+import com.tek.area.data.model.Reaction
+import com.tek.area.data.model.ServiceActions
+import com.tek.area.data.model.ServiceReactions
 
 @Composable
-fun ServiceCard(service: Service, isSelected: Boolean, onClick: () -> Unit) {
+fun ServiceActionCard(service: ServiceActions, isSelected: Boolean, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -25,13 +27,13 @@ fun ServiceCard(service: Service, isSelected: Boolean, onClick: () -> Unit) {
         border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(service.name, fontWeight = FontWeight.Bold)
+            Text(service.service, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 @Composable
-fun ActionReactionCard(actionReaction: ActionReaction, isSelected: Boolean, onClick: () -> Unit) {
+fun ServiceReactionCard(service: ServiceReactions, isSelected: Boolean, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -40,8 +42,39 @@ fun ActionReactionCard(actionReaction: ActionReaction, isSelected: Boolean, onCl
         border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(actionReaction.name, fontWeight = FontWeight.Bold)
-            Text(actionReaction.description, style = MaterialTheme.typography.bodySmall)
+            Text(service.service, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+fun ActionCard(action: Action, isSelected: Boolean, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clickable(onClick = onClick),
+        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(action.code, fontWeight = FontWeight.Bold)
+            Text(action.description, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+fun ReactionCard(reaction: Reaction, isSelected: Boolean, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clickable(onClick = onClick),
+        border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(reaction.code, fontWeight = FontWeight.Bold)
+            Text(reaction.description, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

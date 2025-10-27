@@ -17,8 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -30,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,19 +39,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tek.area.R
 import com.tek.area.data.model.Area
+import com.tek.area.data.model.UserServiceStatus
 import com.tek.area.ui.common.ElevatedCard
 import com.tek.area.ui.theme.AREATheme
-
-data class HomeStats(
-    val connectedServices: Int,
-    val activeAreas: Int
-)
-
-data class HomeService(
-    val name: String,
-    val icon: ImageVector,
-    val isConnected: Boolean
-)
+import com.tek.area.ui.utils.getIconForService
 
 @Composable
 fun StatCard(
@@ -104,7 +94,11 @@ fun StatCard(
 }
 
 @Composable
-fun ServiceItemCard(service: HomeService, color: CardColors = CardDefaults.cardColors()) {
+fun ServiceItemCard(service: UserServiceStatus, color: CardColors = CardDefaults.cardColors()) {
+    val icon = remember(service.code) {
+        getIconForService(service.code)
+    }
+
     Card(
         colors = color
     ) {
@@ -115,14 +109,14 @@ fun ServiceItemCard(service: HomeService, color: CardColors = CardDefaults.cardC
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(imageVector = service.icon, contentDescription = service.name)
+            Icon(imageVector = icon, contentDescription = service.name)
             Text(
                 text = service.name,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
-            StatusPill(isConnected = service.isConnected)
+            StatusPill(isConnected = service.connected)
         }
     }
 }
@@ -138,7 +132,7 @@ fun StatusPill(isConnected: Boolean) {
 
     Surface(
         color = color,
-        shape = MaterialTheme.shapes.extraLarge // Forme de pilule
+        shape = MaterialTheme.shapes.extraLarge
     ) {
         Text(
             text = text,
@@ -191,16 +185,11 @@ fun AreaItemCard(area: Area, onToggle: (Boolean) -> Unit) {
 fun HomeScreenContent(
     onNavigateToAreaCreation: () -> Unit,
     areasList: List<Area>,
+    servicesList: List<UserServiceStatus>,
     onToggleArea: (Area, Boolean) -> Unit
 ) {
-    // Fake data. TODO: Replace with real data using the API
-    val stats =
-        HomeStats(connectedServices = 2, activeAreas = areasList.filter { it.isEnabled }.size)
-    val services = listOf(
-        HomeService("Gmail", Icons.Default.Email, true),
-        HomeService("Discord", Icons.Default.Notifications, false),
-        HomeService("GitHub", Icons.Default.Notifications, true)
-    )
+    val connectedServicesCount = servicesList.count { it.connected }
+    val activeAreasCount = areasList.count { it.isEnabled }
 
     LazyColumn(
         modifier = Modifier
@@ -208,25 +197,23 @@ fun HomeScreenContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // --- Stats Row ---
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 StatCard(
                     title = stringResource(R.string.home_stat_services),
-                    count = stats.connectedServices,
+                    count = connectedServicesCount,
                     icon = Icons.Default.BarChart,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     title = stringResource(R.string.home_stat_active_areas),
-                    count = stats.activeAreas,
+                    count = activeAreasCount,
                     icon = Icons.Outlined.Bolt,
                     modifier = Modifier.weight(1f)
                 )
             }
         }
 
-        // --- Create New Automation Card ---
         item {
             ElevatedCard(
                 colors = CardDefaults.cardColors(
@@ -269,7 +256,6 @@ fun HomeScreenContent(
             }
         }
 
-        // --- Connected Services List ---
         item {
             ElevatedCard(
                 colors = CardDefaults.cardColors(
@@ -300,7 +286,7 @@ fun HomeScreenContent(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    services.forEach { service ->
+                    servicesList.forEach { service ->
                         ServiceItemCard(
                             service = service,
                             color = CardDefaults.cardColors(
@@ -312,7 +298,6 @@ fun HomeScreenContent(
             }
         }
 
-        // --- Your AREAs List ---
         item {
             ElevatedCard(
                 colors = CardDefaults.cardColors(
@@ -384,7 +369,24 @@ fun HomeScreenContentPreview() {
                     "N/A"
                 )
             ),
-            onToggleArea = { _, _ -> }
+            onToggleArea = { _, _ -> },
+            servicesList = listOf(
+                UserServiceStatus(
+                    "gmail",
+                    "Gmail",
+                    true
+                ),
+                UserServiceStatus(
+                    "googlecalendar",
+                    "Google Calendar",
+                    false
+                ),
+                UserServiceStatus(
+                    "googletask",
+                    "Google Tasks",
+                    true
+                )
+            )
         )
     }
 }
