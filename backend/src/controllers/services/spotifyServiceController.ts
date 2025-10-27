@@ -14,6 +14,7 @@ const SCOPE = 'user-modify-playback-state user-read-playback-state user-read-cur
 const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI!;
 
 export default class SpotifyService implements IService {
+    // eslint-disable-next-line
     async login(req: Request, res: Response): Promise<void> {
         authenticateToken(req, res, async () => {
             const params = querystring.stringify({
@@ -27,6 +28,7 @@ export default class SpotifyService implements IService {
         });
     }
 
+    // eslint-disable-next-line
     async callback(req: Request, res: Response): Promise<void> {
         authenticateToken(req, res, async () => {
             if (typeof req.query.code !== 'string') {
@@ -73,6 +75,7 @@ export default class SpotifyService implements IService {
         });
     }
 
+    // eslint-disable-next-line
     async refreshToken(req: Request, res: Response): Promise<void> {
         authenticateToken(req, res, async () => {
             const userType = req.user as { user_id: number; email: string } | undefined;
@@ -114,6 +117,7 @@ export default class SpotifyService implements IService {
         });
     }
 
+    // eslint-disable-next-line
     async logout(req: Request, res: Response): Promise<void> {
         const userType = req.user as { user_id: number; email: string } | undefined;
         const user_id = userType?.user_id;
