@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -86,6 +87,28 @@ fun StepSelectReaction(
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+                    state.selectedAction?.resultSchema?.properties?.takeIf { it.isNotEmpty() }
+                        ?.let { properties ->
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                            Text(
+                                stringResource(R.string.create_area_reaction_variables_title),
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            properties.keys.forEach { key ->
+                                Text(
+                                    text = "- {$key}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(start = 8.dp)
+                                )
+                            }
+                            Text(
+                                stringResource(R.string.create_area_reaction_variables_explanation),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+                            )
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        }
                     PayloadFields(
                         schema = state.selectedReaction.payloadSchema,
                         payload = state.reactionPayload,
@@ -94,5 +117,6 @@ fun StepSelectReaction(
                 }
             }
         }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }
