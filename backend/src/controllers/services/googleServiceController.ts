@@ -9,8 +9,8 @@ import { getUserIdFromExpiredToken } from '@/middlewares/authMiddleware.js';
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!;
-const FRONTEND_WEB_URL = process.env.SECURE_FRONTEND_URL!; // e.g., https://frontarea.loca.lt
-const FRONTEND_MOBILE_URL = process.env.SECURE_MOBILE_URL!; // e.g., myapp://homepage
+const FRONTEND_WEB_URL = process.env.SECURE_FRONTEND_URL!;
+const FRONTEND_MOBILE_URL = process.env.SECURE_MOBILE_URL!;
 
 export default class GoogleService implements IService {
     // eslint-disable-next-line class-methods-use-this
@@ -52,7 +52,6 @@ export default class GoogleService implements IService {
                 secure: process.env.NODE_ENV === 'production'
             });
 
-            // Parse platform from state
             let platform = 'web';
             if (req.query.state) {
                 try {
@@ -62,7 +61,6 @@ export default class GoogleService implements IService {
                 }
             }
 
-            // Choose redirect based on platform
             const redirectUrl = platform === 'web' ? FRONTEND_WEB_URL : FRONTEND_MOBILE_URL;
 
             res.redirect(redirectUrl);
