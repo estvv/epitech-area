@@ -17,13 +17,16 @@ export function getUserIdFromExpiredToken(req: Request): number | undefined {
         return undefined;
     }
 
-    const decoded = jwt.decode(authcookie) as { user_id?: number } | null;
+    try {
+        const decoded = jwt.verify(authcookie, process.env.JWT_SECRET!, {
+            ignoreExpiration: true
+        }) as { user_id?: number };
 
-    if (!decoded || !decoded.user_id) {
+        return decoded.user_id;
+    } catch (err) {
+        console.log('Error decoding token:', err);
         return undefined;
     }
-
-    return decoded.user_id;
 }
 
 export async function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) {
