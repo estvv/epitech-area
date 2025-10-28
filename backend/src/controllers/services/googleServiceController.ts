@@ -10,12 +10,12 @@ import { getUserIdFromExpiredToken } from '@/middlewares/authMiddleware.js';
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!;
 const FRONTEND_WEB_URL = process.env.SECURE_FRONTEND_URL!;
-const FRONTEND_MOBILE_URL = process.env.SECURE_MOBILE_URL!;
 
 export default class GoogleService implements IService {
     // eslint-disable-next-line class-methods-use-this
     async login(req: Request, res: Response, next: NextFunction): Promise<void> {
         const platform = req.query.platform || 'web';
+
         passport.authenticate('google', {
             scope: [
                 'profile',
@@ -61,7 +61,7 @@ export default class GoogleService implements IService {
                 }
             }
 
-            const redirectUrl = platform === 'web' ? FRONTEND_WEB_URL : FRONTEND_MOBILE_URL;
+            const redirectUrl = platform === 'web' ? FRONTEND_WEB_URL : `com.tek.area://auth/callback?token=${token}`;
 
             res.redirect(redirectUrl);
         })(req, res);
