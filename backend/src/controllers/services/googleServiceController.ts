@@ -9,11 +9,13 @@ import { getUserIdFromExpiredToken } from '@/middlewares/authMiddleware.js';
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!;
-const FRONTEND_REDIRECT_URI = process.env.SECURE_FRONTEND_URL!;
+const FRONTEND_WEB_URL = process.env.SECURE_FRONTEND_URL!; // e.g., https://frontarea.loca.lt
+const FRONTEND_MOBILE_URL = process.env.SECURE_MOBILE_URL!; // e.g., myapp://homepage
 
 export default class GoogleService implements IService {
     // eslint-disable-next-line class-methods-use-this
     async login(req: Request, res: Response, next: NextFunction): Promise<void> {
+        const platform = req.query.platform || 'web';
         passport.authenticate('google', {
             scope: [
                 'profile',
@@ -26,19 +28,21 @@ export default class GoogleService implements IService {
             ],
             accessType: 'offline',
             prompt: 'consent',
-            session: false
+            session: false,
+            state: JSON.stringify({ platform })
         })(req, res, next);
 
-        console.log('Google Login initiated');
+        console.log('Google Login initiated', platform);
     }
 
-    // eslint-disable-next-line
+    // eslint-disable-next-line class-methods-use-this
     async callback(req: Request, res: Response): Promise<void> {
-        passport.authenticate('google', { session: false, failureRedirect: `${FRONTEND_REDIRECT_URI}/auth/login` }, async (err, user) => {
+        passport.authenticate('google', { session: false, failureRedirect: `${FRONTEND_WEB_URL}/auth/login` }, async (err, user) => {
             if (err || !user) {
                 res.status(401).json({ error: 'Authentication failed.' });
                 return;
             }
+
             const token = jwt.sign({ user_id: (user as User).id, email: (user as User).email }, process.env.JWT_SECRET!, { expiresIn: '1h' });
 
             res.cookie('authcookie', token, {
@@ -48,7 +52,20 @@ export default class GoogleService implements IService {
                 secure: process.env.NODE_ENV === 'production'
             });
 
-            res.redirect(process.env.SECURE_FRONTEND_URL!);
+            // Parse platform from state
+            let platform = 'web';
+            if (req.query.state) {
+                try {
+                    platform = JSON.parse(req.query.state as string).platform || 'web';
+                } catch (error) {
+                    console.log('Error parsing state parameter:', error);
+                }
+            }
+
+            // Choose redirect based on platform
+            const redirectUrl = platform === 'web' ? FRONTEND_WEB_URL : FRONTEND_MOBILE_URL;
+
+            res.redirect(redirectUrl);
         })(req, res);
     }
 
