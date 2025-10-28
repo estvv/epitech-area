@@ -17,12 +17,14 @@ export default class SpotifyService implements IService {
     // eslint-disable-next-line
     async login(req: Request, res: Response): Promise<void> {
         authenticateToken(req, res, async () => {
+            const platform = req.query.platform || 'web';
             const params = querystring.stringify({
                 response_type: 'code',
                 client_id: CLIENT_ID,
                 scope: SCOPE,
                 redirect_uri: REDIRECT_URI,
-                show_dialog: true
+                show_dialog: true,
+                state: JSON.stringify({ platform })
             });
             res.redirect(`https://accounts.spotify.com/authorize?${params}`);
         });
@@ -64,7 +66,16 @@ export default class SpotifyService implements IService {
                 }
                 await user?.updateKeys('spotify', { api_key: access_token, refresh_key: refresh_token, expires_in });
 
-                res.redirect(`${process.env.SECURE_FRONTEND_URL}/profile?success=true&service=spotify`);
+                let platform = 'web';
+                if (req.query.state) {
+                    try {
+                        platform = JSON.parse(req.query.state as string).platform || 'web';
+                    } catch (error) {
+                        console.log('Error parsing state parameter:', error);
+                    }
+                }
+                const redirectUrl = platform === 'web' ? process.env.SECURE_FRONTEND_URL! : `com.tek.area://auth/callback?token=${access_token}`;
+                res.redirect(`${redirectUrl}/profile?success=true&service=spotify`);
             } catch (err) {
                 if (err instanceof Error) {
                     res.status(500).json({ error: err.message });
