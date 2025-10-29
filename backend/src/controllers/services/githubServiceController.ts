@@ -66,7 +66,7 @@ export default class GithubService implements IService {
 
     // eslint-disable-next-line class-methods-use-this
     async refreshToken(req: Request, res: Response): Promise<void> {
-        res.status(200).json({ message: "GitHub doesn't support refresh tokens" });
+        res.status(401).json({ message: "GitHub doesn't support refresh tokens" });
     }
 
     // eslint-disable-next-line class-methods-use-this

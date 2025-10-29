@@ -130,7 +130,7 @@ export default class SpotifyService implements IService {
                     secure: process.env.NODE_ENV === 'production'
                 });
 
-                res.json({ access_token, expires_in });
+                res.json({ access_token, expires_in, token });
             } catch (err) {
                 res.status(500).json({ error: String(err) });
             }
