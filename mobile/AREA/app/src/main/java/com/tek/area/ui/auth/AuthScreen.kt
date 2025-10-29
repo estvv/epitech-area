@@ -112,6 +112,7 @@ fun AuthScreen(
     val apiBaseUrl by viewModel.apiBaseUrl.collectAsState()
 
     val context = LocalContext.current
+    val authPreferences = remember { AuthPreferences(context) }
 
     LaunchedEffect(uiState) {
         when (val state = uiState) {
@@ -411,7 +412,11 @@ fun AuthScreen(
                         // Social buttons
                         OutlinedButton(
                             onClick = {
-                                val url = "${apiBaseUrl}/api/services/google/login?platform=mobile"
+                                val service = "google"
+                                val url =
+                                    "${apiBaseUrl}/api/services/$service/login?platform=mobile"
+                                authPreferences.setPendingOAuthService(service)
+
                                 try {
                                     val customTabsIntent = CustomTabsIntent.Builder().build()
                                     customTabsIntent.launchUrl(context, url.toUri())

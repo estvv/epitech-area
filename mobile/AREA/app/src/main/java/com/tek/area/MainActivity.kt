@@ -2,30 +2,17 @@ package com.tek.area
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import com.tek.area.data.network.AuthApi
 import com.tek.area.data.preferences.AuthPreferences
-import com.tek.area.data.repository.AuthRepository
-import com.tek.area.ui.auth.AuthViewModel
-import com.tek.area.ui.auth.AuthViewModelFactory
 import com.tek.area.ui.theme.AREATheme
 
 class MainActivity : ComponentActivity() {
-    private val authViewModel: AuthViewModel by viewModels {
-        AuthViewModelFactory(
-            AuthRepository(AuthApi(), AuthPreferences(this)),
-            AuthPreferences(this)
-        )
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -48,31 +35,31 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        val action = intent?.action
-        val data = intent?.data
+        if (intent?.action == Intent.ACTION_VIEW) {
+            val uri = intent.data
 
-        Log.d("MainActivity", "Handling Intent: Action=$action, Data=$data")
+            if (uri != null && uri.scheme == "com.tek.area" && uri.host == "auth" && uri.path == "/callback") {
 
-        if (Intent.ACTION_VIEW == action && data != null) {
-            val scheme = data.scheme
-            val host = data.host
-            val path = data.path
+                val token = uri.getQueryParameter("token")
 
-            Log.d("MainActivity", "Intent Data: Scheme=$scheme, Host=$host, Path=$path")
+                if (token != null) {
+                    val authPrefs = AuthPreferences(applicationContext)
 
-            if ("com.tek.area" == scheme && "auth" == host && "/callback" == path) {
-                val token = data.getQueryParameter("token")
-                Log.d("MainActivity", "Callback received. Token: $token")
-                if (!token.isNullOrBlank()) {
-                    authViewModel.saveTokenAndLogin(token)
-                } else {
-                    Log.w("MainActivity", "Callback received but token is missing or blank.")
+                    val service = authPrefs.getPendingOAuthService()
+                    authPrefs.setPendingOAuthService(null)
+
+                    if (service != null) {
+                        authPrefs.setUserToken(token)
+                        authPrefs.setLoginType(service)
+
+                        val restartIntent = Intent(this, MainActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        }
+                        startActivity(restartIntent)
+                        finish()
+                    }
                 }
-            } else {
-                Log.d("MainActivity", "Intent data does not match callback structure.")
             }
-        } else {
-            Log.d("MainActivity", "Intent is not ACTION_VIEW or data is null.")
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.tek.area.data.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -51,4 +52,10 @@ data class UserServiceStatus(
     val code: String,
     val name: String,
     val connected: Boolean
+)
+
+@Serializable
+data class RefreshTokenResponse(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("expires_in") val expiresIn: Int
 )

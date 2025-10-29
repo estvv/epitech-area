@@ -42,8 +42,24 @@ class AuthPreferences(context: Context) {
         return prefs.getString(KEY_API_BASE_URL, null)
     }
 
-    fun isLoggedIn(): Boolean {
-        return getUserToken() != null
+    fun setPendingOAuthService(serviceCode: String?) {
+        if (serviceCode == null) {
+            prefs.edit { remove(KEY_PENDING_OAUTH_SERVICE) }
+        } else {
+            prefs.edit { putString(KEY_PENDING_OAUTH_SERVICE, serviceCode) }
+        }
+    }
+
+    fun getPendingOAuthService(): String? {
+        return prefs.getString(KEY_PENDING_OAUTH_SERVICE, null)
+    }
+
+    fun setLoginType(type: String) {
+        prefs.edit { putString(KEY_LOGIN_TYPE, type) }
+    }
+
+    fun getLoginType(): String? {
+        return prefs.getString(KEY_LOGIN_TYPE, null)
     }
 
     fun clear() {
@@ -61,5 +77,7 @@ class AuthPreferences(context: Context) {
         private const val KEY_USER_PASSWORD = "user_password"
         private const val KEY_USER_TOKEN = "user_token"
         private const val KEY_API_BASE_URL = "api_base_url"
+        private const val KEY_LOGIN_TYPE = "login_type"
+        private const val KEY_PENDING_OAUTH_SERVICE = "pending_oauth_service"
     }
 }

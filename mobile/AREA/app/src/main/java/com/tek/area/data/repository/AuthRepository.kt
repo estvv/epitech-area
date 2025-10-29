@@ -26,6 +26,7 @@ class AuthRepository(
                 authPreferences.setUserEmail(userData.email)
                 authPreferences.setUserPassword(userData.password)
                 authPreferences.setApiBaseUrl(baseUrl)
+                authPreferences.setLoginType("password")
                 ApiResult.Success(Unit)
             }
 
@@ -43,6 +44,23 @@ class AuthRepository(
             }
 
             is ApiResult.Error -> result
+        }
+    }
+
+    suspend fun refreshToken(serviceCode: String, currentToken: String): ApiResult<Unit> {
+        val baseUrl =
+            authPreferences.getApiBaseUrl() ?: return ApiResult.Error("API Base URL not found.")
+
+        return when (val result = authApi.refreshToken(baseUrl, serviceCode, currentToken)) {
+            is ApiResult.Success -> {
+                authPreferences.setUserToken(result.data.accessToken)
+                ApiResult.Success(Unit)
+            }
+
+            is ApiResult.Error -> {
+                authPreferences.clear()
+                result
+            }
         }
     }
 }
