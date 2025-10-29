@@ -51,6 +51,8 @@ data class UpdateUserResponse(
 data class UserServiceStatus(
     val code: String,
     val name: String,
+    @SerialName("auth")
+    val authType: String,
     val connected: Boolean
 )
 

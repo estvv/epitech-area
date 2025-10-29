@@ -47,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -158,28 +159,37 @@ fun ServiceCard(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
-            Button(
-                onClick = { /* Do nothing for preview */ },
-                shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (service.connected) {
-                        MaterialTheme.colorScheme.surface
-                    } else {
-                        MaterialTheme.colorScheme.primary
-
-                    }
-                )
-            ) {
-                Text(
-                    text = if (service.connected) stringResource(R.string.profile_button_disconnect) else stringResource(
-                        R.string.profile_button_connect
-                    ),
-                    color = if (service.connected) {
-                        MaterialTheme.colorScheme.onBackground
-                    } else {
-                        MaterialTheme.colorScheme.onPrimary
-                    }
-                )
+            if (service.authType != "none") {
+                Button(
+                    onClick = { /* Do nothing for preview */ },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (service.connected) {
+                            MaterialTheme.colorScheme.surface
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        }
+                    )
+                ) {
+                    Text(
+                        text = if (service.connected)
+                            stringResource(R.string.profile_button_disconnect)
+                        else
+                            stringResource(R.string.profile_button_connect),
+                        color = if (service.connected) {
+                            MaterialTheme.colorScheme.onBackground
+                        } else {
+                            MaterialTheme.colorScheme.onPrimary
+                        }
+                    )
+                }
+            } else {
+                Button(
+                    onClick = { /* Do nothing for preview */ },
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.alpha(0f)
+                ) {
+                }
             }
         }
     }
@@ -503,8 +513,8 @@ fun ProfileScreenContentPreview() {
             userInfo = UserInfo("John Doe", "john.doe@example.com"),
             servicesState = ApiResult.Success(
                 listOf(
-                    UserServiceStatus("gmail", "Gmail", true),
-                    UserServiceStatus("discord", "Discord", false),
+                    UserServiceStatus("gmail", "Gmail", "oauth2", true),
+                    UserServiceStatus("discord", "Discord", "none", false),
                 )
             ),
             profileUpdateState = ProfileUpdateState.Idle,

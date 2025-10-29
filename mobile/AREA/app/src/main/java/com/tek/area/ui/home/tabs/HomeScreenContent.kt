@@ -374,16 +374,19 @@ fun HomeScreenContentPreview() {
                 UserServiceStatus(
                     "gmail",
                     "Gmail",
+                    "oauth2",
                     true
                 ),
                 UserServiceStatus(
                     "googlecalendar",
                     "Google Calendar",
+                    "oauth2",
                     false
                 ),
                 UserServiceStatus(
-                    "googletask",
-                    "Google Tasks",
+                    "chess",
+                    "Chess.com",
+                    "none",
                     true
                 )
             )
