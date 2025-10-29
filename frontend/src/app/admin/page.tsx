@@ -21,7 +21,7 @@ export default function AdminDashboardPage() {
         if (current.role === 'admin') {
           loadStats();
         }
-      } catch (e: any) {
+      } catch (e) {
         setMe(null);
       } finally {
         setAuthLoading(false);
@@ -35,8 +35,8 @@ export default function AdminDashboardPage() {
     try {
       const data = await AdminApi.getDashboardStats();
       setStats(data);
-    } catch (e: any) {
-      setError(e?.message || 'Failed to load statistics');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load statistics');
     } finally {
       setLoading(false);
     }

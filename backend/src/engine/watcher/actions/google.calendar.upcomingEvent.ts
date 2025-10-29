@@ -65,7 +65,7 @@ export async function googleCalendarUpcomingEvent(
             return null;
         }
 
-        const matchingEvent = events.find((event: any) => {
+        const matchingEvent = events.find((event: GoogleCalendarEventObject) => {
             const summaryMatch = summary_contains ? event.summary?.toLowerCase().includes(summary_contains.toLowerCase()) : true;
             const locationMatch = location ? event.location?.toLowerCase().includes(location.toLowerCase()) : true;
 

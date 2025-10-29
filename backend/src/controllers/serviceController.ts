@@ -302,7 +302,10 @@ export const serviceWebhookReceive = async (req: Request<WebhookParams>, res: Re
     }
     try {
         await service.webhookReceive(req, res);
-    } catch (err: any) {
-        res.status(500).json({ error: err.message });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, `Error fetching reactions of service ${code}`);
     }
 };

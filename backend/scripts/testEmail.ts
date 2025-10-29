@@ -70,12 +70,6 @@ const testEmail = async () => {
         if (error instanceof Error) {
             console.error('\nError details:');
             console.error('   Message:', error.message);
-            if ('code' in error) {
-                console.error('   Code:', (error as any).code);
-            }
-            if ('command' in error) {
-                console.error('   Command:', (error as any).command);
-            }
         }
 
         console.log('\nCommon solutions:');

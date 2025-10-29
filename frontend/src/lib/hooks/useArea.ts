@@ -33,16 +33,16 @@ export function useArea() {
         if (!node.data.code) {
           throw new Error(`Action at position ${i + 1} has no code`)
         }
-        
+
         const payload = node.data.payload || {}
-        
+
         try {
           await AreaApi.createAreaAction(area.id, {
             action_code: node.data.code,
             payload: payload,
           })
-        } catch (actionErr: any) {
-          const errorMsg = actionErr?.data?.details || actionErr?.data?.error || actionErr.message || actionErr
+        } catch (actionErr: unknown) {
+          const errorMsg = (actionErr as Error)?.message || 'Unknown error'
           throw new Error(`Failed to create action "${node.data.name || node.data.code}": ${errorMsg}`)
         }
       }
@@ -55,16 +55,16 @@ export function useArea() {
         if (!node.data.code) {
           throw new Error(`Reaction at position ${i + 1} has no code`)
         }
-        
+
         const payload = node.data.payload || {}
-        
+
         try {
           await AreaApi.createAreaReaction(area.id, {
             reaction_code: node.data.code,
             payload: payload,
           })
-        } catch (reactionErr: any) {
-          const errorMsg = reactionErr?.data?.details || reactionErr?.data?.error || reactionErr.message || reactionErr
+        } catch (reactionErr: unknown) {
+          const errorMsg = (reactionErr as Error)?.message || 'Unknown error'
           throw new Error(`Failed to create reaction "${node.data.name || node.data.code}": ${errorMsg}`)
         }
       }
@@ -72,9 +72,9 @@ export function useArea() {
       console.log('Area saved successfully:', area)
 
       return area
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error saving Area:', err)
-      const errorMessage = err.message || 'Error while saving Area'
+      const errorMessage = (err as Error)?.message || 'Error while saving Area'
       setError(errorMessage)
       throw err
     } finally {

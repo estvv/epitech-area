@@ -80,8 +80,8 @@ export default function AreaPage() {
 
         setActions(allActions)
         setReactions(allReactions)
-      } catch (err: any) {
-        setError(err.message || 'Error while loading datas.')
+      } catch (err: unknown) {
+        setError((err as Error)?.message || 'Error while loading datas.')
       } finally {
         setLoading(false)
       }
@@ -188,8 +188,8 @@ export default function AreaPage() {
       setTimeout(() => {
         router.push('/areas/workspace')
       }, 1500)
-    } catch (err: any) {
-      console.error('Save error:', err)
+    } catch (err: unknown) {
+      console.error('Save error:', (err as Error)?.message)
     }
   }
 

@@ -81,8 +81,8 @@ export function ServiceKeyManager({ userId, refreshTrigger }: ServiceKeyManagerP
       const availableServices = servicesWithConnection.filter(s => s.auth_type !== "none")
 
       setServices(availableServices)
-    } catch (err: any) {
-      setError(err.message || 'Failed to load services')
+    } catch (err: unknown) {
+      setError((err as Error)?.message || 'Failed to load services')
     } finally {
       setIsLoading(false)
     }
@@ -122,8 +122,8 @@ export function ServiceKeyManager({ userId, refreshTrigger }: ServiceKeyManagerP
         setIsFormOpen(false)
         setSelectedService(null)
       }
-    } catch (err: any) {
-      setError(err.message || 'Failed to connect service')
+    } catch (err: unknown) {
+      setError((err as Error)?.message || 'Failed to connect service')
     }
   }
 
@@ -136,8 +136,8 @@ export function ServiceKeyManager({ userId, refreshTrigger }: ServiceKeyManagerP
       await ServiceApi.disconnectService(serviceCode)
       setSuccess(`Successfully disconnected from ${serviceCode}`)
       await fetchServices()
-    } catch (err: any) {
-      setError(err.message || 'Failed to disconnect service')
+    } catch (err: unknown) {
+      setError((err as Error)?.message || 'Failed to disconnect service')
     }
   }
 
@@ -148,8 +148,8 @@ export function ServiceKeyManager({ userId, refreshTrigger }: ServiceKeyManagerP
       await ServiceApi.refreshServiceToken(serviceCode)
       setSuccess(`Successfully refreshed token for ${serviceCode}`)
       await fetchServices()
-    } catch (err: any) {
-      setError(err.message || 'Failed to refresh token')
+    } catch (err: unknown) {
+      setError((err as Error)?.message || 'Failed to refresh token')
     }
   }
 

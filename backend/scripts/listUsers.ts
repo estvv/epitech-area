@@ -1,7 +1,10 @@
+/* eslint-disable no-console */
+
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import models from '../src/models/index.js';
+import { UserAttributes } from '../src/types/user.js';
 
 const filename = fileURLToPath(import.meta.url);
 const dir = dirname(filename);
@@ -14,7 +17,7 @@ const listUsers = async () => {
         console.log('Database connected');
 
         const users = await models.User.findAll({
-            attributes: ['id', 'name', 'email', 'role', 'is_email_confirmed', 'createdAt']
+            attributes: ['id', 'name', 'email', 'role', 'is_email_confirmed']
         });
 
         console.log('\n='.repeat(80));
@@ -25,14 +28,13 @@ const listUsers = async () => {
             console.log('\nNo users found in database');
         } else {
             console.log(`\nTotal users: ${users.length}\n`);
-            users.forEach((user: any) => {
+            users.forEach((user: UserAttributes) => {
                 console.log('─'.repeat(80));
                 console.log(`ID:              ${user.id}`);
                 console.log(`Name:            ${user.name}`);
                 console.log(`Email:           ${user.email}`);
                 console.log(`Role:            ${user.role}`);
                 console.log(`Email Confirmed: ${user.is_email_confirmed ? '✓ Yes' : '✗ No'}`);
-                console.log(`Created:         ${user.createdAt}`);
             });
             console.log('─'.repeat(80));
         }

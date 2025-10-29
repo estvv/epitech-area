@@ -55,14 +55,14 @@ export async function processEvent(evt: ActionResult<JsonValue>) {
 
     const resultObject = ensureJsonObject(evt.result);
     const payload_updated = replacePlaceholders(payload, resultObject);
-    const reactionPayload: ReactionPayload<any> = {
+    const reactionPayload = {
         area_id: evt.area_id,
         reaction_code,
         user_id: area.user_id,
         payload: payload_updated
     };
 
-    return handler(reactionPayload);
+    return handler(reactionPayload as ReactionPayload<any>);
 }
 
 export default processEvent;

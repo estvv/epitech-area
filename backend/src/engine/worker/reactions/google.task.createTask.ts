@@ -42,7 +42,7 @@ export async function googleTaskAddTask(payload: ReactionPayload<GoogleTaskPaylo
     });
     console.log('Creating task for Google account:', userInfo.email);
 
-    const taskBody: Record<string, any> = {
+    const taskBody: Record<string, string | undefined> = {
         title,
         notes
     };
@@ -64,7 +64,7 @@ export async function googleTaskAddTask(payload: ReactionPayload<GoogleTaskPaylo
         return {
             title: task.title,
             due_date: task.due || taskBody.due,
-            web_link: task.selfLink || task.links?.find((l: any) => l.type === 'view')?.link
+            web_link: task.selfLink || task.links?.find((l: { type: string }) => l.type === 'view')?.link
         };
     } catch (err: unknown) {
         if (err instanceof Error) {

@@ -26,7 +26,7 @@ export default function AdminAreaDetailsPage() {
         if (current.role === 'admin') {
           loadAreaDetails();
         }
-      } catch (e: any) {
+      } catch (e) {
         setMe(null);
       } finally {
         setAuthLoading(false);
@@ -40,8 +40,8 @@ export default function AdminAreaDetailsPage() {
     try {
       const data = await AdminApi.getAreaById(areaId);
       setAreaDetails(data);
-    } catch (e: any) {
-      setError(e?.message || 'Failed to load area details');
+    } catch (e: unknown) {
+      setError((e as Error)?.message || 'Failed to load area details');
     } finally {
       setLoading(false);
     }
@@ -54,8 +54,8 @@ export default function AdminAreaDetailsPage() {
     try {
       await AdminApi.deleteArea(areaId);
       router.push('/admin/areas');
-    } catch (e: any) {
-      alert(e?.message || 'Failed to delete area');
+    } catch (e: unknown) {
+      alert((e as Error)?.message || 'Failed to delete area');
     }
   };
 
@@ -65,8 +65,8 @@ export default function AdminAreaDetailsPage() {
     try {
       await AdminApi.toggleAreaStatus(areaId, !areaDetails.area.is_enabled);
       await loadAreaDetails();
-    } catch (e: any) {
-      alert(e?.message || 'Failed to toggle area status');
+    } catch (e: unknown) {
+      alert((e as Error)?.message || 'Failed to toggle area status');
     }
   };
 

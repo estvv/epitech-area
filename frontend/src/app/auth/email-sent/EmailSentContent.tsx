@@ -37,8 +37,8 @@ export default function EmailSentContent() {
     try {
       await AuthApi.resendConfirmationEmail(email)
       setResendMessage('Un nouveau lien de confirmation a été envoyé à votre adresse email.')
-    } catch (error: any) {
-      setResendMessage(error.message || 'Erreur lors de l\'envoi du lien de confirmation.')
+    } catch (error: unknown) {
+      setResendMessage((error as Error)?.message || 'Erreur lors de l\'envoi du lien de confirmation.')
     } finally {
       setIsResending(false)
     }

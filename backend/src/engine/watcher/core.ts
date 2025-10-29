@@ -19,7 +19,7 @@ export async function processArea(area: Area, redis: Redis) {
     // eslint-disable-next-line no-restricted-syntax
     for (const act of actions) {
         const action_code = act.get('action_code');
-        const payload = act.get('payload');
+        const payload = act.get('payload') as Record<string, unknown>;
         const action_id = act.get('id') as number;
 
         if (!(action_code in actionHandlers)) {
@@ -27,7 +27,7 @@ export async function processArea(area: Area, redis: Redis) {
             continue;
         }
 
-        const handler = getHandler(action_code);
+        const handler = getHandler(action_code as keyof typeof actionHandlers);
 
         if (!handler) {
             console.error(`Can't find an Handler for ${action_code}`);
@@ -49,7 +49,8 @@ export async function processArea(area: Area, redis: Redis) {
         const payload_updated = applyDefaults(schema, payload);
         const actionPayload = { area_id, action_code, user_id, payload: payload_updated, action_id };
 
-        const evt = await handler(actionPayload);
+        // Ensure the payload matches the expected type for the handler
+        const evt = await handler(actionPayload as any);
 
         if (evt) {
             await redis.lpush('event_queue', JSON.stringify(evt));
