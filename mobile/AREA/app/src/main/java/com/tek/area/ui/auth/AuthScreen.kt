@@ -1,5 +1,6 @@
 package com.tek.area.ui.auth
 
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -59,6 +60,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
 import com.tek.area.data.network.AuthApi
@@ -108,6 +110,8 @@ fun AuthScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val apiBaseUrl by viewModel.apiBaseUrl.collectAsState()
+
+    val context = LocalContext.current
 
     LaunchedEffect(uiState) {
         when (val state = uiState) {
@@ -406,8 +410,14 @@ fun AuthScreen(
 
                         // Social buttons
                         OutlinedButton(
-                            //onClick = onSignInWithGoogle(),
-                            onClick = {},
+                            onClick = {
+                                val url = "${apiBaseUrl}/api/services/google/login?platform=mobile"
+                                try {
+                                    val customTabsIntent = CustomTabsIntent.Builder().build()
+                                    customTabsIntent.launchUrl(context, url.toUri())
+                                } catch (_: Exception) {
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.auth_oauth_google))

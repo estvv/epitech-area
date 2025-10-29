@@ -92,6 +92,11 @@ class AuthViewModel(
         }
     }
 
+    fun saveTokenAndLogin(token: String) {
+        authPreferences.setUserToken(token)
+        _uiState.update { AuthUiState.Success }
+    }
+
     fun resetState() {
         _uiState.update { AuthUiState.Idle }
     }
