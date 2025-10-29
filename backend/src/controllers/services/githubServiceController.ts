@@ -58,7 +58,7 @@ export default class GithubService implements IService {
                         console.log('Error parsing state parameter:', error);
                     }
                 }
-                const redirectUrl = platform === 'web' ? process.env.SECURE_FRONTEND_URL! : process.env.SECURE_MOBILE_URL!;
+                const redirectUrl = platform === 'web' ? process.env.SECURE_FRONTEND_URL : `com.tek.area://auth/callback?token=${token}`;
                 res.redirect(`${redirectUrl}/profile?success=true&service=github`);
             }
         )(req, res);

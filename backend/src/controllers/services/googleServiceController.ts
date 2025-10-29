@@ -111,6 +111,15 @@ export default class GoogleService implements IService {
                 expires_in
             });
 
+            const token = jwt.sign({ user_id: (user as User).id, email: (user as User).email }, process.env.JWT_SECRET!, { expiresIn: '1h' });
+
+            res.cookie('authcookie', token, {
+                maxAge: 4 * 60 * 60 * 1000,
+                httpOnly: true,
+                sameSite: 'lax',
+                secure: process.env.NODE_ENV === 'production'
+            });
+
             res.json({ access_token, expires_in });
         } catch (err) {
             res.status(500).json({ error: String(err) });

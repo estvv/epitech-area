@@ -5,6 +5,7 @@ import axios from 'axios';
 import { authenticateToken } from '@/middlewares/authMiddleware.js';
 import { IService } from '@/types/services.js';
 import User from '@/models/user.js';
+import jwt from 'jsonwebtoken';
 
 dotenv.config();
 
@@ -120,6 +121,14 @@ export default class SpotifyService implements IService {
                 const { access_token, expires_in } = response.data;
 
                 await user?.updateKeys('spotify', { api_key: access_token, refresh_key: userRefreshToken, expires_in });
+                const token = jwt.sign({ user_id: (user as User).id, email: (user as User).email }, process.env.JWT_SECRET!, { expiresIn: '1h' });
+
+                res.cookie('authcookie', token, {
+                    maxAge: 4 * 60 * 60 * 1000,
+                    httpOnly: true,
+                    sameSite: 'lax',
+                    secure: process.env.NODE_ENV === 'production'
+                });
 
                 res.json({ access_token, expires_in });
             } catch (err) {
