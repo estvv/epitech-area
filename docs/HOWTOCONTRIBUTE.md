@@ -61,6 +61,117 @@ npm test
 
 - A PR must be approved by at least one maintainer
 
+## Add an Service
+
+The implementation of a new service depends on the authentication needs, follow the steps corresponding to your auth method.
+
+#### No authentication
+If the service doesn't need authentication, it only needs to be added to the database (no code has to be written).
+
+#### API key
+To add a service that only uses an API key, follow these steps:
+1. Create the following file:
+   - `backend/src/types/services/{nameOfTheService}.ts`
+
+2. Add your service API key to the .env
+```
+########################################
+# ExampleService OAuth2 Credentials
+########################################
+EXAMPLESERVICE_ROYALE_TOKEN
+
+```
+
+3. In `backend/src/types/services/{nameOfTheService}.ts`  declare all the types you will use in your requests.
+```typescript
+export type ExampleResponse = {
+    data: string;
+    moreData: string;
+};
+```
+
+> **! The service needs to be added to the database to be usable on the platform**
+
+#### OAuth
+To add a service that uses OAuth, follow these steps:
+1. Create the following files:
+   - `backend/src/types/services/{nameOfTheService}.ts`
+   - `backend/src/controllers/services/{nameOfTheService}.ts`
+
+2. Add your service API variables to the .env
+```
+########################################
+# ExampleService OAuth2 Credentials
+########################################
+EXAMPLESERVICE_CLIENT_ID=id
+EXAMPLESERVICE_CLIENT_SECRET=secret
+EXAMPLESERVICE_CALLBACK_URL=${SECURE_BACKEND_URL}/api/services/exampleService/callback
+
+```
+
+3. In `backend/src/types/services/{nameOfTheService}.ts`  declare all the types you will use in your requests.
+```typescript
+export type ExampleResponse = {
+    data: string;
+    moreData: string;
+};
+```
+
+4. In `backend/src/controllers/services/{nameOfTheService}.ts` create a class `{nameOfTheService}Service` that implements IService:
+
+``` typescript
+import { IService } from '@/types/services.js';
+
+export default class ExampleService implements IService {
+
+    async login(req: Request, res: Response, next: NextFunction): Promise<void> {
+        // Implement the login method
+    }
+
+    async callback(req: Request, res: Response): Promise<void> {
+        // Implement the callback method
+    }
+
+    async refreshToken(req: Request, res: Response): Promise<void> {
+        // Implement the refreshToken method
+    }
+
+    async logout(req: Request, res: Response): Promise<void> {
+        // Implement the logout method
+    }
+}
+```
+
+The service key needs to be updated in the users keys when login occurs
+``` typescript
+user.updateKeys('serviceName', { api_key, refresh_key, expires_in: 3600 }); // change name and expiration time
+```
+
+> **! We encourage you to use passport.js to implement service authentication**
+
+5. Create a passport for you service (not mandatory)
+In `backend/src/config/passport.ts` add a passport for your service
+
+```typescript
+passport.use(
+    "passportName",
+    new ExampleStrategy(
+        {
+            clientID: process.env.EXAMPLESERVICE_CLIENT_ID,
+            clientSecret: process.env.EXAMPLESERVICE_CLIENT_SECRET,
+            callbackURL: process.env.EXAMPLESERVICE_CALLBACK_URL
+        },
+        async (accessToken, refreshToken, profile, done) => {
+            // Verify code
+        }
+    )
+)
+```
+
+Go to : https://www.passportjs.org/ to get more information on passport
+
+> **! The service needs to be added to the database to be usable on the platform**
+
 ## Add an Action
 
 To add a new action to the project, follow these steps:
