@@ -45,8 +45,8 @@ export default function AdminUsersPage() {
       try {
         const current = await UserApi.getCurrentUser();
         setMe(current);
-      } catch (e: any) {
-        setAuthError(typeof e?.message === 'string' ? e.message : 'Authentication required');
+      } catch (e: unknown) {
+        setAuthError(typeof (e as Error)?.message === 'string' ? (e as Error).message : 'Authentication required');
         setMe(null);
       } finally {
         setAuthLoading(false);
@@ -63,8 +63,8 @@ export default function AdminUsersPage() {
     try {
       const data = await UserApi.list();
       setUsers(data);
-    } catch (e: any) {
-      setListError(e?.message || 'Failed to load users');
+    } catch (e: unknown) {
+      setListError((e as Error)?.message || 'Failed to load users');
     } finally {
       setLoadingList(false);
     }
@@ -113,11 +113,11 @@ export default function AdminUsersPage() {
       }
       await refresh();
       onCancel();
-    } catch (e: any) {
+    } catch (e: unknown) {
       setForm((f) => ({
         ...f,
         loading: false,
-        error: typeof e?.message === 'string' ? e.message : 'Submit failed',
+        error: typeof (e as Error)?.message === 'string' ? (e as Error).message : 'Submit failed',
       }));
     }
   };
@@ -127,8 +127,8 @@ export default function AdminUsersPage() {
     try {
       await UserApi.remove(u.id);
       await refresh();
-    } catch (e: any) {
-      alert(e?.message || 'Delete failed');
+    } catch (e: unknown) {
+      alert((e as Error)?.message || 'Delete failed');
     }
   };
 

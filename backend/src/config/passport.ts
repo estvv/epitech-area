@@ -58,7 +58,7 @@ passport.use(
             callbackURL: process.env.GITHUB_CALLBACK_URL,
             scope: ['repo', 'user']
         },
-        async (accessToken: string, refreshToken: string, profile: Profile, done: (err: any, user?: User | null, info?: string) => void) => {
+        async (accessToken: string, refreshToken: string, profile: Profile, done: (err: Error | null, user?: User | null, info?: string) => void) => {
             try {
                 let user = await User.findOne({ where: { github_id: profile.id } });
                 const existingUser = await User.findOne({ where: { email: profile.emails?.[0]?.value } });
@@ -81,7 +81,7 @@ passport.use(
                 await user?.updateKeys('github', { api_key: accessToken, refresh_key: refreshToken, expires_in: 315360000 });
                 done(null, user);
             } catch (err) {
-                done(err);
+                done(err as Error);
             }
         }
     )

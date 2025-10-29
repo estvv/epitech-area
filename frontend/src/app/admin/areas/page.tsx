@@ -26,7 +26,7 @@ export default function AdminAreasPage() {
       try {
         const current = await UserApi.getCurrentUser();
         setMe(current);
-      } catch (e: any) {
+      } catch (e) {
         setMe(null);
       } finally {
         setAuthLoading(false);
@@ -53,8 +53,8 @@ export default function AdminAreasPage() {
       setAreas(data.areas);
       setTotalPages(data.pagination.totalPages);
       setTotal(data.pagination.total);
-    } catch (e: any) {
-      setError(e?.message || 'Failed to load areas');
+    } catch (e: unknown) {
+      setError((e as Error)?.message || 'Failed to load areas');
     } finally {
       setLoading(false);
     }
@@ -66,8 +66,8 @@ export default function AdminAreasPage() {
     try {
       await AdminApi.deleteArea(area.id);
       await loadAreas();
-    } catch (e: any) {
-      alert(e?.message || 'Failed to delete area');
+    } catch (e: unknown) {
+      alert((e as Error)?.message || 'Failed to delete area');
     }
   };
 
@@ -75,8 +75,8 @@ export default function AdminAreasPage() {
     try {
       await AdminApi.toggleAreaStatus(area.id, !area.is_enabled);
       await loadAreas();
-    } catch (e: any) {
-      alert(e?.message || 'Failed to toggle area status');
+    } catch (e: unknown) {
+      alert((e as Error)?.message || 'Failed to toggle area status');
     }
   };
 

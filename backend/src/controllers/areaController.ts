@@ -344,7 +344,7 @@ export const createAreaAction = async (req: CreateActionRequest, res: Response) 
             if (!ok) {
                 return res.status(400).json({
                     error: 'Invalid action payload',
-                    details: errors?.map((err: any) => `${err.instancePath || err.schemaPath}: ${err.message}`).join(', ')
+                    details: errors?.map(err => `${err.instancePath || err.schemaPath}: ${err.message}`).join(', ')
                 });
             }
         }
@@ -551,7 +551,7 @@ export const createAreaReaction = async (req: CreateReactionRequest, res: Respon
             if (!ok) {
                 return res.status(400).json({
                     error: 'Invalid reaction payload',
-                    details: errors?.map((err: any) => `${err.instancePath || err.schemaPath}: ${err.message}`).join(', ')
+                    details: errors?.map(err => `${err.instancePath || err.schemaPath}: ${err.message}`).join(', ')
                 });
             }
         }

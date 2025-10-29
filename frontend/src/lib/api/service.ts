@@ -112,7 +112,7 @@ export class ServiceApi {
     });
   }
 
-  static async refreshServiceToken(code: string): Promise<any> {
+  static async refreshServiceToken(code: string): Promise<{ message: string }> {
     const url = `${this.baseUrl}/${code}/refresh_token`;
     const config: RequestInit = {
       headers: {

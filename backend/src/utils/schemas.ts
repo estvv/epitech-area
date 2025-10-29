@@ -18,14 +18,14 @@ export function validatePayload(schema: object, data: unknown) {
     return { ok: !!ok, errors: validate.errors };
 }
 
-export function applyDefaults(schema: any, payload: any) {
+export function applyDefaults(schema: { properties?: Record<string, { default?: unknown }> }, payload: Record<string, unknown>) {
     const result = { ...payload };
 
     if (schema.properties) {
         // eslint-disable-next-line no-restricted-syntax
         for (const [key, prop] of Object.entries(schema.properties)) {
             if (result[key] === undefined && prop && typeof prop === 'object' && 'default' in prop) {
-                result[key] = (prop as any).default;
+                result[key] = prop.default;
             }
         }
     }

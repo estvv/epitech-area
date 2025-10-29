@@ -78,8 +78,8 @@ export default function ProfilePage() {
       await UserApi.update(user.id, { name, email })
       await fetchUser()
       setNotif({ message: "Profile updated successfully.", type: "success" })
-    } catch (err: any) {
-      const message = err?.message || "Failed to update profile."
+    } catch (err: unknown) {
+      const message = (err as Error)?.message || "Failed to update profile."
       setNotif({ message, type: "error" })
     } finally {
       setIsSaving(false)

@@ -22,7 +22,7 @@ export default function AdminActivityPage() {
         if (current.role === 'admin') {
           loadActivities();
         }
-      } catch (e: any) {
+      } catch (e) {
         setMe(null);
       } finally {
         setAuthLoading(false);
@@ -42,8 +42,8 @@ export default function AdminActivityPage() {
     try {
       const data = await AdminApi.getActivityLogs(limit);
       setActivities(data);
-    } catch (e: any) {
-      setError(e?.message || 'Failed to load activity logs');
+    } catch (e: unknown) {
+      setError((e as Error)?.message || 'Failed to load activity logs');
     } finally {
       setLoading(false);
     }

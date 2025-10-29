@@ -142,9 +142,9 @@ export default function EditAreaPage() {
         setCurrentNodes(initialNodes)
         setCurrentEdges(initialEdges)
 
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Error loading area data:', err)
-        const errorMessage = err?.data?.error || err.message || 'Error while loading AREA.'
+        const errorMessage = (err as Error)?.message || 'Error while loading AREA.'
         setError(errorMessage)
       } finally {
         setLoading(false)
@@ -278,8 +278,8 @@ export default function EditAreaPage() {
             action_code: node.data.code,
             payload: payload,
           })
-        } catch (actionErr: any) {
-          const errorMsg = actionErr?.data?.details || actionErr?.data?.error || actionErr.message || actionErr
+        } catch (actionErr: unknown) {
+          const errorMsg = (actionErr as Error)?.message || 'Error while creating action.'
           throw new Error(`Failed to create action "${node.data.name || node.data.code}": ${errorMsg}`)
         }
       }
@@ -297,8 +297,8 @@ export default function EditAreaPage() {
             reaction_code: node.data.code,
             payload: payload,
           })
-        } catch (reactionErr: any) {
-          const errorMsg = reactionErr?.data?.details || reactionErr?.data?.error || reactionErr.message || reactionErr
+        } catch (reactionErr: unknown) {
+          const errorMsg = (reactionErr as Error)?.message || 'Error while creating reaction.'
           throw new Error(`Failed to create reaction "${node.data.name || node.data.code}": ${errorMsg}`)
         }
       }
@@ -307,9 +307,9 @@ export default function EditAreaPage() {
       setTimeout(() => {
         router.push('/areas/workspace')
       }, 1500)
-    } catch (err: any) {
-      console.error('Save error:', err)
-      setSaveError(err.message || 'Error while saving AREA.')
+    } catch (err: unknown) {
+      console.error('Save error:', (err as Error)?.message)
+      setSaveError((err as Error)?.message || 'Error while saving AREA.')
     } finally {
       setSaving(false)
     }

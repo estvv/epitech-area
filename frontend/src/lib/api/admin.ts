@@ -115,7 +115,7 @@ export class AdminApi {
         throw new ApiException(response.status, data.error || 'An error occurred.', data);
       }
       return data as T;
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof ApiException) throw err;
       throw new ApiException(0, 'Connection error.', err);
     }

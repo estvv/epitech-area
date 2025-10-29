@@ -30,9 +30,9 @@ export default function AreasPage() {
         setError(null)
         const areasData = await AreaApi.getAreas()
         setAreas(areasData)
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Error loading areas:', err)
-        setError(err.message || 'Error while getting AREAs')
+        setError((err as Error)?.message || 'Error while getting AREAs')
       } finally {
         setLoading(false)
       }
@@ -56,9 +56,9 @@ export default function AreasPage() {
       } else {
         await AreaApi.enableArea(area.id)
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error toggling area:', err)
-      setError(err.message || 'Error while editing AREA')
+      setError((err as Error)?.message || 'Error while editing AREA')
 
       setAreas((prev) =>
         prev.map((a) =>
@@ -76,9 +76,9 @@ export default function AreasPage() {
     try {
       await AreaApi.deleteArea(areaId)
       setAreas((prev) => prev.filter((a) => a.id !== areaId))
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error deleting area:', err)
-      setError(err.message || 'Error while deleting AREA')
+      setError((err as Error)?.message || 'Error while deleting AREA')
     }
   }
 

@@ -22,7 +22,7 @@ export default function AdminServicesPage() {
         if (current.role === 'admin') {
           loadServices();
         }
-      } catch (e: any) {
+      } catch (_) {
         setMe(null);
       } finally {
         setAuthLoading(false);
@@ -36,8 +36,8 @@ export default function AdminServicesPage() {
     try {
       const data = await AdminApi.getAllServices();
       setServices(data);
-    } catch (e: any) {
-      setError(e?.message || 'Failed to load services');
+    } catch (e: unknown) {
+      setError((e as Error)?.message || 'Failed to load services');
     } finally {
       setLoading(false);
     }

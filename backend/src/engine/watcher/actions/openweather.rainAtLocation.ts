@@ -49,7 +49,7 @@ export async function openweatherRainAtLocation(payload: ActionPayload<Openweath
         // eslint-disable-next-line prefer-destructuring
         const data = res.data;
         const hasRain =
-            (data.weather && Array.isArray(data.weather) && data.weather.some((w: any) => w.main.toLowerCase().includes('rain'))) ||
+            (data.weather && Array.isArray(data.weather) && data.weather.some((w: { main: string }) => w.main.toLowerCase().includes('rain'))) ||
             data.rain !== undefined;
 
         seenCache.set(payload.area_id, { raining: hasRain, lastCheck: now });

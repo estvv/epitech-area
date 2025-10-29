@@ -11,7 +11,7 @@ export function googleCalendarUpcomingEventHook(
         return false;
     }
 
-    const matchingEvent = events.find((event: any) => {
+    const matchingEvent = events.find(event => {
         const summaryMatch = payload.payload.summary_contains
             ? event.summary?.toLowerCase().includes(payload.payload.summary_contains.toLowerCase())
             : true;

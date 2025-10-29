@@ -26,7 +26,7 @@ export default function AdminServiceDetailsPage() {
         if (current.role === 'admin') {
           loadServiceDetails();
         }
-      } catch (e: any) {
+      } catch (e) {
         setMe(null);
       } finally {
         setAuthLoading(false);
@@ -40,8 +40,8 @@ export default function AdminServiceDetailsPage() {
     try {
       const data = await AdminApi.getServiceByCode(serviceCode);
       setServiceDetails(data);
-    } catch (e: any) {
-      setError(e?.message || 'Failed to load service details');
+    } catch (e: unknown) {
+      setError((e as Error)?.message || 'Failed to load service details');
     } finally {
       setLoading(false);
     }

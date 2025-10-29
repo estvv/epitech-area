@@ -1,4 +1,4 @@
-export type ActionPayload<T = any> = {
+export type ActionPayload<T> = {
     action_id: number;
     area_id: number;
     action_code: string;
@@ -6,7 +6,7 @@ export type ActionPayload<T = any> = {
     payload: T;
 };
 
-export type ActionResult<T = any> = {
+export type ActionResult<T> = {
     action_id: number;
     area_id: number;
     action_code: string;

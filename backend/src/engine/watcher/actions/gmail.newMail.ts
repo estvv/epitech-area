@@ -11,10 +11,22 @@ import Key from '@/models/key.js';
 // Utils
 import refreshGoogleAccessToken from '@/utils/googleRefresh.js';
 
-const globalCache = new Set<string>();
-const cache = new Map<string, string>();
+const actionCache = new Map<string, Set<string>>(); // key = userId:areaId:actionId
+
+function hasSeenMail(userId: number, areaId: string, actionId: string, messageId: string): boolean {
+    const key = `${userId}:${areaId}:${actionId}`;
+    if (!actionCache.has(key)) actionCache.set(key, new Set());
+    return actionCache.get(key)!.has(messageId);
+}
+
+function markMailSeen(userId: number, areaId: string, actionId: string, messageId: string) {
+    const key = `${userId}:${areaId}:${actionId}`;
+    if (!actionCache.has(key)) actionCache.set(key, new Set());
+    actionCache.get(key)!.add(messageId);
+}
 
 function mailMatchesSchema(mail: GmailNewMailResult, schema: GmailNewMailPayload): boolean {
+    console.log('Matching mail against schema:', mail, schema);
     if (schema.from && !mail.from.includes(schema.from)) {
         return false;
     }
@@ -42,6 +54,19 @@ async function getGoogleKey(userId: number): Promise<Key | null> {
         return null;
     }
     return user.getKey('google');
+}
+
+function extractEmail(from: string | undefined): string {
+    if (!from) {
+        return '';
+    }
+
+    const match = from.match(/<(.+?)>/);
+
+    if (match) {
+        return match[1];
+    }
+    return from;
 }
 
 function buildQuery(payload: GmailNewMailPayload): string {
@@ -116,16 +141,10 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
     }
 
     let firstMail: GmailNewMailResult | null = null;
-    const cacheKey = `${payload.user_id}:${payload.area_id}`;
 
-    // eslint-disable-next-line no-restricted-syntax
+    // eslint-disable-next-line
     for (const id of ids) {
-        if (globalCache.has(id)) {
-            continue;
-        }
-
-        const lastSeenId = cache.get(cacheKey);
-        if (lastSeenId === id) {
+        if (hasSeenMail(payload.user_id, payload.area_id.toString(), payload.action_id.toString(), id)) {
             continue;
         }
 
@@ -135,7 +154,7 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
         }
 
         const mail: GmailNewMailResult = {
-            from: header(msg.payload?.headers, 'From') || 'Unknown',
+            from: extractEmail(header(msg.payload?.headers, 'From')) || 'Unknown',
             subject: header(msg.payload?.headers, 'Subject') || 'Empty',
             body: msg.snippet || 'Empty'
         };
@@ -144,8 +163,7 @@ export async function gmailNewMail(payload: ActionPayload<GmailNewMailPayload>):
             continue;
         }
 
-        cache.set(cacheKey, id);
-        globalCache.add(id);
+        markMailSeen(payload.user_id, payload.area_id.toString(), payload.action_id.toString(), id);
 
         if (payload.payload.mark_as_read !== false) {
             await modifyMessageReadStatus(accessToken, id);

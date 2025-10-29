@@ -47,14 +47,14 @@ export default function ConfirmEmailContent() {
         setTimeout(() => {
           router.push('/')
         }, 2000)
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('Erreur lors de la confirmation:', error)
-        if (error.message?.includes('expired')) {
+        if ((error as Error)?.message?.includes('expired')) {
           setStatus('expired')
           setMessage('Le lien de confirmation a expiré. Veuillez demander un nouveau lien.')
         } else {
           setStatus('error')
-          setMessage(error.message || 'Une erreur est survenue lors de la confirmation de votre email.')
+          setMessage((error as Error)?.message || 'Une erreur est survenue lors de la confirmation de votre email.')
         }
       }
     }
