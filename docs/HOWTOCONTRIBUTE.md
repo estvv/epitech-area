@@ -63,7 +63,35 @@ npm test
 
 ## Add an Service
 
-To add a new service to the project, follow these steps:
+The implementation of a new service depends on the authentication needs, follow the steps corresponding to your auth method.
+
+#### No authentication
+If the service doesn't need authentication, it only needs to be added to the database (no code has to be written).
+
+#### API key
+1. Create the following file:
+   - `backend/src/types/services/{nameOfTheService}.ts`
+
+2. Add your service API key to the .env
+```
+########################################
+# ExampleService OAuth2 Credentials
+########################################
+EXAMPLESERVICE_ROYALE_TOKEN
+
+```
+
+3. In `backend/src/types/services/{nameOfTheService}.ts`  declare all the types you will use in your requests.
+```typescript
+export type ExampleResponse = {
+    data: string;
+    moreData: string;
+};
+```
+
+> **! The service needs to be added to the database to be usable on the platform**
+
+#### OAuth
 1. Create the following files:
    - `backend/src/types/services/{nameOfTheService}.ts`
    - `backend/src/controllers/services/{nameOfTheService}.ts`
@@ -73,9 +101,9 @@ To add a new service to the project, follow these steps:
 ########################################
 # ExampleService OAuth2 Credentials
 ########################################
-GITHUB_CLIENT_ID=id
-GITHUB_CLIENT_SECRET=secret
-GITHUB_CALLBACK_URL=${SECURE_BACKEND_URL}/api/services/exampleService/callback
+EXAMPLESERVICE_CLIENT_ID=id
+EXAMPLESERVICE_CLIENT_SECRET=secret
+EXAMPLESERVICE_CALLBACK_URL=${SECURE_BACKEND_URL}/api/services/exampleService/callback
 
 ```
 
@@ -140,6 +168,7 @@ passport.use(
 
 Go to : https://www.passportjs.org/ to get more information on passport
 
+> **! The service needs to be added to the database to be usable on the platform**
 
 ## Add an Action
 

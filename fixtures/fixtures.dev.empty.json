@@ -48,7 +48,7 @@
       "code": "gmail.sendMail",
       "service_code": "gmail",
       "auth": "oauth2",
-      "description": "Sending mail",
+      "description": "Sending mCronail",
       "payload_schema": {
         "properties": {
           "to": { "type": "string" },
