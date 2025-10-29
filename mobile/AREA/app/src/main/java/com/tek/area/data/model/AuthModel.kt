@@ -58,6 +58,5 @@ data class UserServiceStatus(
 
 @Serializable
 data class RefreshTokenResponse(
-    @SerialName("access_token") val accessToken: String,
-    @SerialName("expires_in") val expiresIn: Int
+    val token: String
 )

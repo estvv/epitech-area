@@ -53,7 +53,7 @@ class AuthRepository(
 
         return when (val result = authApi.refreshToken(baseUrl, serviceCode, currentToken)) {
             is ApiResult.Success -> {
-                authPreferences.setUserToken(result.data.accessToken)
+                authPreferences.setUserToken(result.data.token)
                 ApiResult.Success(Unit)
             }
 
