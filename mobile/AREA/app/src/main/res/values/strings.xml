@@ -55,6 +55,7 @@
     <string name="home_desc_profile">Manage your account and preferences</string>
 
     <string name="home_screen_areas">AREAs Screen</string>
+    <string name="home_screen_no_areas">You do not have any area yet</string>
     <string name="home_screen_create">Create Screen</string>
     <string name="home_screen_activity">Activity Screen</string>
     <string name="home_screen_profile">Profile Screen</string>

@@ -52,6 +52,7 @@
     <string name="home_desc_profile">Gérez votre compte et vos préférences</string>
 
     <string name="home_screen_areas">Écran des AREAs</string>
+    <string name="home_screen_no_areas">Vous n\'avez pas encore d\'AREA</string>
     <string name="home_screen_create">Écran de création</string>
     <string name="home_screen_activity">Écran d\'activité</string>
     <string name="home_screen_profile">Écran de profil</string>
@@ -118,7 +119,7 @@
     <string name="create_area_configure_reaction_title">Configurer la réaction : %s</string>
     <string name="create_area_reaction_variables_title">Variables disponibles depuis l\'Action :</string>
     <string name="create_area_reaction_variables_explanation">Vous pouvez utiliser ces variables comme {nom_variable} dans les champs ci-dessous.</string>
-    
+
     <string name="create_area_step3_title">Étape 3 : Résumé</string>
     <string name="create_area_name_label">Nom de l\'AREA*</string>
     <string name="create_area_description_label">Description de l\'AREA</string>
