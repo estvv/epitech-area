@@ -102,7 +102,8 @@ export const getUserServices = async (req: GetUserProfileRequest, res: Response)
             return {
                 code: service.code,
                 name: service.name,
-                connected
+                auth: service.auth,
+                connected: connected || service.auth === 'none'
             };
         });
 

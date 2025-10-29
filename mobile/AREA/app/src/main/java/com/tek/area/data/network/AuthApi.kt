@@ -1,14 +1,15 @@
 package com.tek.area.data.network
 
-import com.tek.area.BuildConfig
-import com.tek.area.data.model.AuthResponse
 import com.tek.area.data.model.ErrorResponse
 import com.tek.area.data.model.LoginRequest
+import com.tek.area.data.model.LoginResponse
 import com.tek.area.data.model.RegisterRequest
+import com.tek.area.data.model.RegisterResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -34,17 +35,30 @@ class AuthApi {
         }
     }
 
-    private val baseUrl = BuildConfig.API_BASE_URL
-
-    suspend fun login(request: LoginRequest): ApiResult<AuthResponse> {
+    suspend fun validateServer(baseUrl: String): ApiResult<Unit> {
         return try {
-            val response: HttpResponse = client.post("$baseUrl/auth/login") {
+            val response: HttpResponse = client.get("$baseUrl/about.json")
+
+            if (response.status.isSuccess()) {
+                ApiResult.Success(Unit)
+            } else {
+                ApiResult.Error("Server validation failed: Status code ${response.status.value}")
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "Server validation failed: Cannot reach server")
+        }
+    }
+
+    suspend fun login(baseUrl: String, request: LoginRequest): ApiResult<LoginResponse> {
+        return try {
+            val response: HttpResponse = client.post("$baseUrl/api/auth/login") {
                 contentType(ContentType.Application.Json)
                 setBody(request)
             }
 
             if (response.status.isSuccess()) {
-                val authResponse = response.body<AuthResponse>()
+                val authResponse = response.body<LoginResponse>()
                 ApiResult.Success(authResponse)
             } else {
                 val errorResponse = response.body<ErrorResponse>()
@@ -56,15 +70,15 @@ class AuthApi {
         }
     }
 
-    suspend fun register(request: RegisterRequest): ApiResult<AuthResponse> {
+    suspend fun register(baseUrl: String, request: RegisterRequest): ApiResult<RegisterResponse> {
         return try {
-            val response: HttpResponse = client.post("$baseUrl/auth/register") {
+            val response: HttpResponse = client.post("$baseUrl/api/auth/register") {
                 contentType(ContentType.Application.Json)
                 setBody(request)
             }
 
             if (response.status.isSuccess()) {
-                val authResponse = response.body<AuthResponse>()
+                val authResponse = response.body<RegisterResponse>()
                 ApiResult.Success(authResponse)
             } else {
                 val errorResponse = response.body<ErrorResponse>()

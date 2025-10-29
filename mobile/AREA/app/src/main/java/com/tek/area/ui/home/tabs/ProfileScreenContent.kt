@@ -16,28 +16,33 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,19 +54,21 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tek.area.R
+import com.tek.area.data.model.UserServiceStatus
+import com.tek.area.data.network.ApiResult
 import com.tek.area.ui.common.ElevatedCard
+import com.tek.area.ui.home.ProfileUpdateState
+import com.tek.area.ui.home.UserInfo
 import com.tek.area.ui.theme.AREATheme
-
-data class ProfileService(
-    val name: String,
-    val icon: ImageVector,
-    val isConnected: Boolean
-)
+import com.tek.area.ui.utils.getIconForService
 
 @Composable
 fun SectionCard(
@@ -126,8 +133,12 @@ fun CircleInitialAvatar(
 
 @Composable
 fun ServiceCard(
-    service: ProfileService
+    service: UserServiceStatus
 ) {
+    val icon = remember(service.code) {
+        getIconForService(service.code)
+    }
+
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondary
@@ -140,7 +151,7 @@ fun ServiceCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(imageVector = service.icon, contentDescription = service.name)
+            Icon(imageVector = icon, contentDescription = service.name)
             Text(
                 text = service.name,
                 style = MaterialTheme.typography.bodyLarge,
@@ -151,7 +162,7 @@ fun ServiceCard(
                 onClick = { /* Do nothing for preview */ },
                 shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (service.isConnected) {
+                    containerColor = if (service.connected) {
                         MaterialTheme.colorScheme.surface
                     } else {
                         MaterialTheme.colorScheme.primary
@@ -160,10 +171,10 @@ fun ServiceCard(
                 )
             ) {
                 Text(
-                    text = if (service.isConnected) stringResource(R.string.profile_button_disconnect) else stringResource(
+                    text = if (service.connected) stringResource(R.string.profile_button_disconnect) else stringResource(
                         R.string.profile_button_connect
                     ),
-                    color = if (service.isConnected) {
+                    color = if (service.connected) {
                         MaterialTheme.colorScheme.onBackground
                     } else {
                         MaterialTheme.colorScheme.onPrimary
@@ -176,28 +187,45 @@ fun ServiceCard(
 
 @Composable
 fun ProfileScreenContent(
-    userName: String,
-    userEmail: String,
+    userInfo: UserInfo?,
+    servicesState: ApiResult<List<UserServiceStatus>>,
+    profileUpdateState: ProfileUpdateState,
     onLogout: () -> Unit,
-    onProfileUpdate: (String, String, String) -> Unit
+    onProfileUpdate: (String, String) -> Unit
 ) {
-    var currentUserName by rememberSaveable { mutableStateOf(userName) }
-    var currentUserEmail by rememberSaveable { mutableStateOf(userEmail) }
+    val currentUserNameState =
+        rememberSaveable(userInfo?.name) { mutableStateOf(userInfo?.name ?: "") }
+    var currentUserName by currentUserNameState
+    val userEmail = userInfo?.email ?: "..."
     var newPassword by rememberSaveable { mutableStateOf("") }
+    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    var showPassword by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(userName, userEmail) {
-        currentUserName = userName
-        currentUserEmail = userEmail
+    LaunchedEffect(userInfo) {
+        currentUserName = userInfo?.name ?: ""
+    }
+
+    val arePasswordsMatching by remember(newPassword, confirmPassword) {
+        derivedStateOf { newPassword == confirmPassword }
+    }
+
+    val isSaveEnabled by remember(
+        currentUserName,
+        newPassword,
+        confirmPassword,
+        profileUpdateState,
+        userInfo
+    ) {
+        derivedStateOf {
+            val nameChanged = currentUserName != (userInfo?.name ?: "")
+            val passwordIsValid = newPassword.isNotBlank() && arePasswordsMatching
+            (nameChanged || passwordIsValid) && profileUpdateState !is ProfileUpdateState.Loading
+        }
     }
 
     val initials = currentUserName.trim().splitToSequence(" ", limit = 2)
-        .map { it.first() }
+        .map { it.firstOrNull() ?: ' ' }
         .joinToString("").uppercase()
-    val services = listOf(
-        ProfileService("Gmail", Icons.Default.Email, true),
-        ProfileService("Discord", Icons.Default.Notifications, false),
-        ProfileService("GitHub", Icons.Default.Notifications, true)
-    )
 
     val focusManager = LocalFocusManager.current
 
@@ -236,7 +264,7 @@ fun ProfileScreenContent(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = currentUserEmail,
+                                    text = userEmail, // Display only, not editable
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
@@ -249,46 +277,79 @@ fun ProfileScreenContent(
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text(text = stringResource(R.string.profile_label_user_name)) },
                             keyboardActions = KeyboardActions(
-                                onDone = {
-                                    focusManager.clearFocus()
-                                }
+                                onNext = { focusManager.clearFocus() }
                             ),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
                         )
-                        OutlinedTextField(
-                            value = currentUserEmail,
-                            onValueChange = {
-                                currentUserEmail = it
-                            },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(text = stringResource(R.string.profile_label_user_email)) },
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    focusManager.clearFocus()
-                                }
-                            ),
-                        )
+
                         OutlinedTextField(
                             value = newPassword,
-                            onValueChange = {
-                                newPassword = it
-                            },
+                            onValueChange = { newPassword = it },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text(text = stringResource(R.string.profile_label_user_new_password)) },
-                            visualTransformation = PasswordVisualTransformation(),
+                            visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Next,
+                                keyboardType = KeyboardType.Password
+                            ),
+                            trailingIcon = {
+                                IconButton(onClick = { showPassword = !showPassword }) {
+                                    Icon(
+                                        imageVector = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                        contentDescription = stringResource(R.string.profile_show_password)
+                                    )
+                                }
+                            }
+                        )
+                        OutlinedTextField(
+                            value = confirmPassword,
+                            onValueChange = { confirmPassword = it },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(text = stringResource(R.string.profile_label_user_new_password_confirm)) },
+                            visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Done,
+                                keyboardType = KeyboardType.Password
+                            ),
                             keyboardActions = KeyboardActions(
                                 onDone = {
                                     focusManager.clearFocus()
                                 }
                             ),
+                            isError = !arePasswordsMatching && confirmPassword.isNotEmpty(),
+                            supportingText = {
+                                if (!arePasswordsMatching && confirmPassword.isNotEmpty()) {
+                                    Text(stringResource(R.string.profile_passwords_do_not_match))
+                                }
+                            },
+                            trailingIcon = {
+                                IconButton(onClick = { showPassword = !showPassword }) {
+                                    Icon(
+                                        imageVector = if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                        contentDescription = stringResource(R.string.profile_show_password)
+                                    )
+                                }
+                            }
                         )
+
                         Button(
                             onClick = {
-                                onProfileUpdate(currentUserName, currentUserEmail, newPassword)
-                            }
+                                focusManager.clearFocus()
+                                onProfileUpdate(currentUserName, newPassword)
+                            },
+                            enabled = isSaveEnabled,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(text = stringResource(R.string.profile_button_save_changes))
+                            if (profileUpdateState is ProfileUpdateState.Loading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                            } else {
+                                Text(text = stringResource(R.string.profile_button_save_changes))
+                            }
                         }
                     }
                 }
@@ -303,8 +364,19 @@ fun ProfileScreenContent(
                     Column(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        services.forEach { service ->
-                            ServiceCard(service)
+                        when (servicesState) {
+                            is ApiResult.Success -> {
+                                servicesState.data.forEach { service ->
+                                    ServiceCard(service = service)
+                                }
+                            }
+
+                            is ApiResult.Error -> {
+                                Text(
+                                    text = "Error loading services: ${servicesState.message}",
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
                     }
                 }
@@ -428,10 +500,16 @@ fun ProfileScreenContent(
 fun ProfileScreenContentPreview() {
     AREATheme {
         ProfileScreenContent(
-            userName = "John Doe",
-            userEmail = "john.doe@example.com",
-            onLogout = { /* Do nothing for preview */ },
-            onProfileUpdate = { _, _, _ -> }
+            userInfo = UserInfo("John Doe", "john.doe@example.com"),
+            servicesState = ApiResult.Success(
+                listOf(
+                    UserServiceStatus("gmail", "Gmail", true),
+                    UserServiceStatus("discord", "Discord", false),
+                )
+            ),
+            profileUpdateState = ProfileUpdateState.Idle,
+            onLogout = {},
+            onProfileUpdate = { _, _ -> }
         )
     }
 }

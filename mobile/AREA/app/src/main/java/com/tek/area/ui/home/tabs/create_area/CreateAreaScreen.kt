@@ -18,9 +18,9 @@ import com.tek.area.ui.theme.AREATheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateAreaScreen(
+    viewModel: CreateAreaViewModel,
     onNavigateBack: () -> Unit
 ) {
-    val viewModel: CreateAreaViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
@@ -37,8 +37,7 @@ fun CreateAreaScreen(
                     }
                 },
                 onCreateClick = {
-                    viewModel.createArea()
-                    // TODO: Handle navigation after creation or show success message
+                    viewModel.createArea(onSuccess = onNavigateBack)
                 }
             )
         }
@@ -52,19 +51,32 @@ fun CreateAreaScreen(
                 0 -> StepSelectAction(
                     state = uiState,
                     onServiceSelected = { viewModel.onActionServiceSelected(it) },
-                    onActionSelected = { viewModel.onActionSelected(it) }
+                    onActionSelected = { viewModel.onActionSelected(it) },
+                    onPayloadChanged = { key, value ->
+                        viewModel.onActionPayloadChanged(
+                            key,
+                            value
+                        )
+                    }
                 )
 
                 1 -> StepSelectReaction(
                     state = uiState,
                     onServiceSelected = { viewModel.onReactionServiceSelected(it) },
-                    onReactionSelected = { viewModel.onReactionSelected(it) }
+                    onReactionSelected = { viewModel.onReactionSelected(it) },
+                    onPayloadChanged = { key, value ->
+                        viewModel.onReactionPayloadChanged(
+                            key,
+                            value
+                        )
+                    }
                 )
 
                 2 -> StepSummary(
                     state = uiState,
                     onNameChanged = { viewModel.onAreaNameChange(it) },
-                    onDescriptionChanged = { viewModel.onAreaDescriptionChange(it) }
+                    onDescriptionChanged = { viewModel.onAreaDescriptionChange(it) },
+                    onEnabledChanged = { viewModel.onAreaEnabledChange(it) }
                 )
             }
         }
@@ -72,9 +84,21 @@ fun CreateAreaScreen(
 }
 
 private fun isNextStepEnabled(state: CreateAreaUiState): Boolean {
+    if (state.isLoading) return false
+
     return when (state.currentStep) {
-        0 -> state.selectedAction != null
-        1 -> state.selectedReaction != null
+        0 -> {
+            if (state.selectedAction == null) return false
+            state.selectedAction.payloadSchema.required.all { requiredKey ->
+                state.actionPayload[requiredKey]?.isNotBlank() == true
+            }
+        }
+        1 -> {
+            if (state.selectedReaction == null) return false
+            state.selectedReaction.payloadSchema.required.all { requiredKey ->
+                state.reactionPayload[requiredKey]?.isNotBlank() == true
+            }
+        }
         2 -> state.areaName.isNotBlank()
         else -> false
     }
@@ -84,6 +108,6 @@ private fun isNextStepEnabled(state: CreateAreaUiState): Boolean {
 @Composable
 private fun CreateAreaScreenPreview() {
     AREATheme {
-        CreateAreaScreen(onNavigateBack = {})
+        CreateAreaScreen(viewModel = viewModel(), onNavigateBack = {})
     }
 }
