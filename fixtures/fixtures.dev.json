@@ -1,19 +1,20 @@
 {
   "service": [
     { "code": "google", "name": "Google", "auth": "oauth2" },
-    { "code": "gmail", "name": "Gmail", "auth": "oauth2"  },
-    { "code": "googleCalendar", "name": "Google Calendar", "auth": "oauth2"  },
-    { "code": "googleTask", "name": "Google Task", "auth": "oauth2"  },
-    { "code": "openweather", "name": "Open Weather", "auth": "api_key"  },
-    { "code": "discord", "name": "Discord", "auth": "none"  },
-    { "code": "spotify", "name": "Spotify", "auth": "oauth2"  },
-    { "code": "cron", "name": "Cron", "auth": "none"  },
-    { "code": "chess", "name": "Chess.com", "auth": "none"  },
-    { "code": "brawlstars", "name": "Brawl Stars", "auth": "none"  },
-    { "code": "clashroyale", "name": "Clash Royale", "auth": "none"  },
-    { "code": "notify", "name": "Notify", "auth": "none"  },
-    { "code": "googleDrive", "name": "Google Drive", "auth": "oauth2"  },
-    { "code": "steam", "name": "Steam", "auth": "none"  }
+    { "code": "github", "name": "GitHub", "auth": "oauth2" },
+    { "code": "gmail", "name": "Gmail", "auth": "oauth2" },
+    { "code": "googleCalendar", "name": "Google Calendar", "auth": "oauth2" },
+    { "code": "googleTask", "name": "Google Task", "auth": "oauth2" },
+    { "code": "openweather", "name": "Open Weather", "auth": "api_key" },
+    { "code": "discord", "name": "Discord", "auth": "none" },
+    { "code": "spotify", "name": "Spotify", "auth": "oauth2" },
+    { "code": "cron", "name": "Cron", "auth": "none" },
+    { "code": "chess", "name": "Chess.com", "auth": "none" },
+    { "code": "brawlstars", "name": "Brawl Stars", "auth": "none" },
+    { "code": "clashroyale", "name": "Clash Royale", "auth": "none" },
+    { "code": "notify", "name": "Notify", "auth": "none" },
+    { "code": "googleDrive", "name": "Google Drive", "auth": "oauth2" },
+    { "code": "steam", "name": "Steam", "auth": "none" }
   ],
   "action_catalog": [
     {
