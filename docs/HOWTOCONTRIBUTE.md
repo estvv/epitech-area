@@ -69,6 +69,7 @@ The implementation of a new service depends on the authentication needs, follow 
 If the service doesn't need authentication, it only needs to be added to the database (no code has to be written).
 
 #### API key
+To add a services that only uses an API key, follow these steps:
 1. Create the following file:
    - `backend/src/types/services/{nameOfTheService}.ts`
 
@@ -92,6 +93,7 @@ export type ExampleResponse = {
 > **! The service needs to be added to the database to be usable on the platform**
 
 #### OAuth
+To add a services that uses OAuth, follow these steps:
 1. Create the following files:
    - `backend/src/types/services/{nameOfTheService}.ts`
    - `backend/src/controllers/services/{nameOfTheService}.ts`
