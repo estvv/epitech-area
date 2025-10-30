@@ -35,7 +35,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(passport.initialize());
 
-if (process.env.NODE_ENV !== "test") {
+if (process.env.NODE_ENV !== 'test') {
     await connectRedis();
 }
 
