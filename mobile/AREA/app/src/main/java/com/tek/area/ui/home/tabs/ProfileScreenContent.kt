@@ -1,5 +1,6 @@
 package com.tek.area.ui.home.tabs
 
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +64,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.tek.area.R
 import com.tek.area.data.model.UserServiceStatus
 import com.tek.area.data.network.ApiResult
@@ -238,6 +241,7 @@ fun ProfileScreenContent(
         .joinToString("").uppercase()
 
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
 
     LazyColumn(
         modifier = Modifier
@@ -402,7 +406,16 @@ fun ProfileScreenContent(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Surface(
-                            onClick = {},
+                            onClick = {
+                                val url =
+                                    "https://healthy-helenium-892.notion.site/Terms-and-conditions-29b6e0cfb3b880e08807d480e6c66480"
+
+                                try {
+                                    val customTabsIntent = CustomTabsIntent.Builder().build()
+                                    customTabsIntent.launchUrl(context, url.toUri())
+                                } catch (_: Exception) {
+                                }
+                            },
                             color = MaterialTheme.colorScheme.background,
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
@@ -436,7 +449,16 @@ fun ProfileScreenContent(
                             }
                         }
                         Surface(
-                            onClick = {},
+                            onClick = {
+                                val url =
+                                    "https://healthy-helenium-892.notion.site/Terms-and-conditions-29b6e0cfb3b880e08807d480e6c66480"
+
+                                try {
+                                    val customTabsIntent = CustomTabsIntent.Builder().build()
+                                    customTabsIntent.launchUrl(context, url.toUri())
+                                } catch (_: Exception) {
+                                }
+                            },
                             color = MaterialTheme.colorScheme.background,
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier
