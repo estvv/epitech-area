@@ -35,7 +35,9 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(passport.initialize());
 
-await connectRedis();
+if (process.env.NODE_ENV !== "test") {
+    await connectRedis();
+}
 
 app.get('/', (req, res) => {
     res.json({ message: 'Api is up.' });
