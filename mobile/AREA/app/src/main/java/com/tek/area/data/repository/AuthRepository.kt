@@ -3,20 +3,29 @@ package com.tek.area.data.repository
 import com.tek.area.data.model.LoginRequest
 import com.tek.area.data.model.RegisterRequest
 import com.tek.area.data.model.UserData
-import com.tek.area.data.preferences.AuthPreferences
 import com.tek.area.data.network.ApiResult
 import com.tek.area.data.network.AuthApi
+import com.tek.area.data.preferences.AuthPreferences
 
 class AuthRepository(
     private val authApi: AuthApi,
     private val authPreferences: AuthPreferences
 ) {
-    suspend fun login(request: LoginRequest, userData: UserData): ApiResult<Unit> {
-        return when (val result = authApi.login(request)) {
+    suspend fun validateServer(baseUrl: String): ApiResult<Unit> {
+        return authApi.validateServer(baseUrl)
+    }
+
+    suspend fun login(
+        baseUrl: String,
+        request: LoginRequest,
+        userData: UserData
+    ): ApiResult<Unit> {
+        return when (val result = authApi.login(baseUrl, request)) {
             is ApiResult.Success -> {
                 authPreferences.setUserToken(result.data.token)
                 authPreferences.setUserEmail(userData.email)
                 authPreferences.setUserPassword(userData.password)
+                authPreferences.setApiBaseUrl(baseUrl)
                 ApiResult.Success(Unit)
             }
 
@@ -24,13 +33,13 @@ class AuthRepository(
         }
     }
 
-    suspend fun register(request: RegisterRequest, userData: UserData): ApiResult<Unit> {
-        return when (val result = authApi.register(request)) {
+    suspend fun register(
+        baseUrl: String,
+        request: RegisterRequest
+    ): ApiResult<String> {
+        return when (val result = authApi.register(baseUrl, request)) {
             is ApiResult.Success -> {
-                authPreferences.setUserToken(result.data.token)
-                authPreferences.setUserEmail(userData.email)
-                authPreferences.setUserPassword(userData.password)
-                ApiResult.Success(Unit)
+                ApiResult.Success(result.data.message)
             }
 
             is ApiResult.Error -> result

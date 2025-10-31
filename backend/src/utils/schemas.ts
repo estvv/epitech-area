@@ -7,7 +7,7 @@ import ReactionCatalog from '../models/reactionCatalog.js';
 
 const ajv = new Ajv({ allErrors: true, strict: false });
 
-export function validatePayload(schema: any, data: any) {
+export function validatePayload(schema: object, data: unknown) {
     if (!schema) {
         return { ok: true };
     }
@@ -16,6 +16,21 @@ export function validatePayload(schema: any, data: any) {
     const ok = validate(data);
 
     return { ok: !!ok, errors: validate.errors };
+}
+
+export function applyDefaults(schema: { properties?: Record<string, { default?: unknown }> }, payload: Record<string, unknown>) {
+    const result = { ...payload };
+
+    if (schema.properties) {
+        // eslint-disable-next-line no-restricted-syntax
+        for (const [key, prop] of Object.entries(schema.properties)) {
+            if (result[key] === undefined && prop && typeof prop === 'object' && 'default' in prop) {
+                result[key] = prop.default;
+            }
+        }
+    }
+
+    return result;
 }
 
 export async function findReactionsByArea(areaId: number) {

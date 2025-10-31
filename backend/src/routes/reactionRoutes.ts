@@ -1,8 +1,9 @@
-import express from 'express';
-import reactionTrigger from '../controllers/reactionController.js';
+import { Router } from 'express';
 
-const router = express.Router();
+const router = Router();
 
-router.post('/:reactionId', reactionTrigger);
+router.get('/', (req, res) => {
+    res.json({ message: 'Reaction routes placeholder' });
+});
 
 export default router;

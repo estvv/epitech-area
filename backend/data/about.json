@@ -2,6 +2,16 @@
   "server": {
     "services": [
       {
+        "name": "Cron",
+        "actions": [
+          {
+            "name": "Cron",
+            "description": "At every minutes, hours or day, it triggers."
+          }
+        ],
+        "reactions": []
+      },
+      {
         "name": "Gmail",
         "actions": [
           {
@@ -18,11 +28,26 @@
       },
       {
         "name": "Google Calendar",
-        "actions": [],
+        "actions": [
+          {
+            "name": "Upcoming Event",
+            "description": "Trigger the action if an event is upcoming."
+          }
+        ],
         "reactions": [
           {
             "name": "Create Event",
             "description": "Create an event in the calendar linked to the google account."
+          }
+        ]
+      },
+      {
+        "name": "Google Task",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Create Task",
+            "description": "Create a task."
           }
         ]
       },
@@ -38,13 +63,99 @@
       },
       {
         "name": "Discord",
-        "actions": [
+        "actions": [],
+        "reactions": [
           {
             "name": "Send Message to a Channel",
             "description": "Send a message to a given channel."
           }
+        ]
+      },
+      {
+        "name": "Spotify",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Play a song",
+            "description": "Play a requested song."
+          }
+        ]
+      },
+      {
+        "name": "Chess.com",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
+          }
         ],
         "reactions": []
+      },
+      {
+        "name": "Github",
+        "actions": [
+          {
+            "name": "Webhook triggered",
+            "description": "Triggers when an action is realised on a given repo."
+          }
+        ],
+        "reactions": []
+      },
+      {
+        "name": "Brawl Stars",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
+          }
+        ],
+        "reactions": []
+      },
+      {
+        "name": "Clash Royale",
+        "actions": [
+          {
+            "name": "Game finished",
+            "description": "Trigger when a game is finished."
+          }
+        ],
+        "reactions": []
+      },
+      {
+        "name": "Notify",
+        "actions": [],
+        "reactions": [
+          {
+            "name": "Send Notification",
+            "description": "Send a notification to a topic."
+          }
+        ]
+      },
+      {
+        "name": "Drive",
+        "actions": [
+          {
+            "name": "File created",
+            "description": "A file is created."
+          },
+          {
+            "name": "File updated",
+            "description": "A file is updated."
+          }
+        ],
+        "reactions": [
+        ]
+      },
+      {
+        "name": "Steam",
+        "actions": [
+          {
+            "name": "Discount on a game",
+            "description": "A game has a discount."
+          }
+        ],
+        "reactions": [
+        ]
       }
     ]
   }

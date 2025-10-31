@@ -1,8 +1,9 @@
-import express from 'express';
-import actionTriggering from '../controllers/actionController.js';
+import { Router } from 'express';
 
-const router = express.Router();
+const router = Router();
 
-router.post('/:actionId', actionTriggering);
+router.get('/', (req, res) => {
+    res.json({ message: 'Action routes placeholder' });
+});
 
 export default router;

@@ -69,8 +69,12 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+      - GITHUB_WEBHOOK_URL
+      - GITHUB_WEBHOOK_SECRET
       - AREA_EMAIL
       - AREA_EMAIL_PASSWORD
+      - BRAWL_STARS_TOKEN
+      - CLASH_ROYALE_TOKEN
 
   ########################################
   # APK Builder (Mobile)
@@ -89,8 +93,6 @@ services:
     build:
       context: ./backend
       target: prod
-      args:
-        TARGET: src/watcher/index.ts
     restart: always
     depends_on:
       redis:
@@ -108,8 +110,15 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+      - GITHUB_WEBHOOK_URL
+      - GITHUB_WEBHOOK_SECRET
+      - SPOTIFY_CLIENT_ID
+      - SPOTIFY_CLIENT_SECRET
+      - SPOTIFY_REDIRECT_URI
+      - BRAWL_STARS_TOKEN
+      - CLASH_ROYALE_TOKEN
     command: >
-      npx tsx src/worker/index.ts
+      npx tsx src/engine/worker/index.ts
 
   ########################################
   # Watcher
@@ -135,8 +144,15 @@ services:
       - GITHUB_CLIENT_ID
       - GITHUB_CLIENT_SECRET
       - GITHUB_CALLBACK_URL
+      - GITHUB_WEBHOOK_URL
+      - GITHUB_WEBHOOK_SECRET
+      - SPOTIFY_CLIENT_ID
+      - SPOTIFY_CLIENT_SECRET
+      - SPOTIFY_REDIRECT_URI
+      - BRAWL_STARS_TOKEN
+      - CLASH_ROYALE_TOKEN
     command: >
-      npx tsx src/watcher/index.ts
+      npx tsx src/engine/watcher/index.ts
 
   # ########################################
   # # Frontend

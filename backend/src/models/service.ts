@@ -1,14 +1,14 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
-interface ServiceAttributes {
-    code: string;
-    name: string;
-}
+// Types
+import { ServiceAttributes } from '@/types/services.js';
 
 export default class Service extends Model<ServiceAttributes, Optional<ServiceAttributes, 'code'>> implements ServiceAttributes {
     declare code: string;
 
     declare name: string;
+
+    declare auth: string;
 
     static initModel(sequelize: Sequelize) {
         return Service.init(
@@ -18,6 +18,10 @@ export default class Service extends Model<ServiceAttributes, Optional<ServiceAt
                     primaryKey: true
                 },
                 name: {
+                    type: DataTypes.STRING,
+                    allowNull: false
+                },
+                auth: {
                     type: DataTypes.STRING,
                     allowNull: false
                 }

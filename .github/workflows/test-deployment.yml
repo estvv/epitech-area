@@ -8,11 +8,12 @@ env:
   SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
   ANSIBLE_VAULT_KEY: ${{ secrets.ANSIBLE_VAULT_KEY }}
   VPS_IPV4_ADDRESS: ${{ secrets.VPS_IPV4_ADDRESS }}
+  VPS2_IPV4_ADDRESS: ${{ secrets.VPS2_IPV4_ADDRESS }}
 
 jobs:
   deploy:
     name: Deploy with Ansible
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repo (app)
@@ -21,16 +22,21 @@ jobs:
       - name: Setup SSH
         run: |
           mkdir -p ~/.ssh
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
           echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
 
           # Remove old entries
           ssh-keygen -R github.com || true
           ssh-keygen -R "${VPS_IPV4_ADDRESS}" || true
+          ssh-keygen -R "${VPS2_IPV4_ADDRESS}" || true
 
           # Add fresh keys
           ssh-keyscan github.com >> ~/.ssh/known_hosts
           ssh-keyscan "${VPS_IPV4_ADDRESS}" >> ~/.ssh/known_hosts
+          ssh-keyscan "${VPS2_IPV4_ADDRESS}" >> ~/.ssh/known_hosts
 
       - name: Checkout Ansible repo
         uses: actions/checkout@v4
@@ -60,7 +66,7 @@ jobs:
           cd ansible
           ansible-galaxy collection install -r requirements.yml
           ansible-playbook -i inventories/test test.yml \
-            -e "${GITHUB_REF##*/}"
+            -e project_branch="${GITHUB_REF#refs/heads/}" \
             --private-key ~/.ssh/id_rsa \
             --vault-password-file ~/.ansible_vault.key
 

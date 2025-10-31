@@ -1,14 +1,12 @@
 import { DataTypes, Model, Sequelize, Optional } from 'sequelize';
 
-interface ActionAttributes {
-    id: number;
-    area_id: number;
-    action_code: string;
-    payload: object;
-}
+// Types
+import { ActionAttributes } from '@/types/action/action.js';
 
 export default class Action extends Model<ActionAttributes, Optional<ActionAttributes, 'id'>> implements ActionAttributes {
     declare id: number;
+
+    declare webhook_id?: number;
 
     declare area_id: number;
 
@@ -23,6 +21,10 @@ export default class Action extends Model<ActionAttributes, Optional<ActionAttri
                     type: DataTypes.INTEGER,
                     primaryKey: true,
                     autoIncrement: true
+                },
+                webhook_id: {
+                    type: DataTypes.INTEGER,
+                    allowNull: true
                 },
                 area_id: {
                     type: DataTypes.INTEGER,

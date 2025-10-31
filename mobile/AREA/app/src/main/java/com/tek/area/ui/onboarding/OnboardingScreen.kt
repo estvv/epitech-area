@@ -41,9 +41,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tek.area.R
 import com.tek.area.data.preferences.OnboardingPreferences
+import com.tek.area.ui.theme.AREATheme
 
 @Composable
 fun getOnboardingSlides(): List<OnboardingSlide> {
@@ -81,7 +83,6 @@ fun OnboardingScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Header
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -100,7 +101,6 @@ fun OnboardingScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Indicators
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -121,7 +121,6 @@ fun OnboardingScreen(
             }
         }
 
-        // Content
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -224,5 +223,13 @@ fun OnboardingScreen(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun OnboardingPreview() {
+    AREATheme {
+        OnboardingScreen({})
     }
 }

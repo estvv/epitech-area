@@ -1,0 +1,119 @@
+{
+  "service": [
+    {
+      "code": "google",
+      "name": "Google"
+    },
+    {
+      "code": "discord",
+      "name": "Discord"
+    },
+    {
+      "code": "brawlstars",
+      "name": "Brawl Stars"
+    }
+  ],
+  "action_catalog": [
+    {
+      "code": "brawl-stars.gameFinished",
+      "service_code": "brawlstars",
+      "auth": "none",
+      "description": "Trigger if a game is finished in brawlstars",
+      "payload_schema": {
+        "properties": {
+          "tag": { "type": "string" }
+        },
+        "required": ["tag"],
+        "example": {
+          "tag": "LRL9CUPP"
+        }
+      },
+      "result_schema": {
+        "properties": {
+          "mode": { "type": "string" },
+          "map": { "type": "string" },
+          "type": { "type": "string" },
+          "duration": { "type": "number" },
+          "result": { "type": "string", "values": ["win", "loss", "draw"] },
+          "star_player": { "type": "json" },
+          "players": { "type": "array" }
+        },
+        "required": ["tag"],
+        "example": {
+          "mode": "Brawlball",
+          "map": "X",
+          "type": "X",
+          "duration": 5,
+          "result": "win",
+          "star_player": {
+            "name": "estvbg"
+          },
+          "players": []
+        }
+      }
+    }
+  ],
+  "reaction_catalog": [
+    {
+      "code": "discord.sendMessage",
+      "service_code": "discord",
+      "auth": "webhook",
+      "description": "Sending a message to a Discord channel",
+      "payload_schema": {
+        "properties": {
+          "url": { "type": "string" },
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      },
+      "result_schema": {
+        "properties": {
+          "content": { "type": "string" }
+        },
+        "required": ["url", "content"],
+        "example": {
+          "url": "https://discord.com/api/webhooks/...",
+          "content": "You got mail!"
+        }
+      }
+    }
+  ],
+  "user": [
+  ],
+  "key": [
+  ],
+  "area": [
+    {
+      "id": 1,
+      "user_id": 3,
+      "name": "",
+      "description": "",
+      "is_enabled": true
+    }
+  ],
+  "action": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "action_code": "brawl-stars.gameFinished",
+      "payload": {
+        "tag": "LRL9CUPP"
+      }
+    }
+  ],
+  "reaction": [
+    {
+      "id": 1,
+      "area_id": 1,
+      "reaction_code": "discord.sendMessage",
+      "payload": {
+        "url": "https://discord.com/api/webhooks/1425090261629010033/1K_rgu0AFJjEqJj7n4B40s-pF1dBA8WFtEfQsqQs9sg6vg06E0LmA11Plm-V2e_8lkm1",
+        "content": "Played a game of {mode} on map {map} -> **{result}**.\nType: {type}, Duration: {duration}s\nStar player: **{star_player.name}**\nPlayers:\n- {players[*].name} ({players[*].brawler}, {players[*].trophies} trophies)"
+      }
+    }
+  ]
+}

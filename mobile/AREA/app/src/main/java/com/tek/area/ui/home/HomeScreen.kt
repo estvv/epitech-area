@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +18,8 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -28,30 +29,41 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
+import com.tek.area.data.network.ApiResult
+import com.tek.area.ui.home.tabs.AREAsScreenContent
+import com.tek.area.ui.home.tabs.HomeScreenContent
+import com.tek.area.ui.home.tabs.ProfileScreenContent
+import com.tek.area.ui.home.tabs.create_area.CreateAreaScreen
+import com.tek.area.ui.home.tabs.create_area.CreateAreaViewModel
 import com.tek.area.ui.theme.AREATheme
 
 data class BottomNavItem(
     val title: String,
-    val ContentTile: String,
-    val ContentDescription: String,
+    val contentTile: String,
+    val contentDescription: String,
     val icon: ImageVector
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    homeViewModel: HomeViewModel = viewModel()
+    homeViewModel: HomeViewModel = viewModel(),
+    createAreaViewModel: CreateAreaViewModel = viewModel(),
+    onLogout: () -> Unit = {},
+    onNavigateToEditArea: (Int) -> Unit
 ) {
     val items = listOf(
         BottomNavItem(
@@ -72,12 +84,12 @@ fun HomeScreen(
             stringResource(R.string.home_desc_create),
             Icons.Default.Add
         ),
-        BottomNavItem(
-            stringResource(R.string.home_bottom_nav_activity),
-            stringResource(R.string.home_title_activity),
-            stringResource(R.string.home_desc_activity),
-            Icons.Outlined.Notifications
-        ),
+//        BottomNavItem(
+//            stringResource(R.string.home_bottom_nav_activity),
+//            stringResource(R.string.home_title_activity),
+//            stringResource(R.string.home_desc_activity),
+//            Icons.Outlined.Notifications
+//        ),
         BottomNavItem(
             stringResource(R.string.home_bottom_nav_profile),
             stringResource(R.string.home_title_profile),
@@ -91,14 +103,44 @@ fun HomeScreen(
     }
 
     val areasState by homeViewModel.areasState.collectAsState()
+    val userInfo by homeViewModel.userInfo.collectAsState()
+    val profileUpdateState by homeViewModel.profileUpdateState.collectAsState()
+    val servicesState by homeViewModel.servicesState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     LaunchedEffect(selectedItemIndex) {
-        if (selectedItemIndex == 0) {
+        if (intArrayOf(0, 1).contains(selectedItemIndex)) {
             homeViewModel.getAreas()
+        }
+        if (selectedItemIndex != 2) {
+            createAreaViewModel.resetState()
+        }
+    }
+
+    LaunchedEffect(profileUpdateState) {
+        when (val state = profileUpdateState) {
+            is ProfileUpdateState.Success -> {
+                snackbarHostState.showSnackbar(context.getString(R.string.profile_update_success))
+                homeViewModel.clearProfileUpdateState()
+            }
+
+            is ProfileUpdateState.Error -> {
+                snackbarHostState.showSnackbar(
+                    context.getString(
+                        R.string.profile_update_error,
+                        state.message
+                    )
+                )
+                homeViewModel.clearProfileUpdateState()
+            }
+
+            else -> {}
         }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -108,14 +150,14 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = items[selectedItemIndex].ContentTile,
+                            text = items[selectedItemIndex].contentTile,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(start = 8.dp),
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                         Text(
-                            text = items[selectedItemIndex].ContentDescription,
+                            text = items[selectedItemIndex].contentDescription,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(start = 8.dp),
                             color = MaterialTheme.colorScheme.onPrimary
@@ -164,19 +206,46 @@ fun HomeScreen(
         ) {
             when (selectedItemIndex) {
                 0 -> {
+                    val areasData = areasState
+                    val servicesData = servicesState
+
+                    if (areasData is AreasUiState.Loading || servicesData is ApiResult.Error && servicesData.message == "Loading...") {
+                        CircularProgressIndicator()
+                    } else if (areasData is AreasUiState.Error) {
+                        Text(text = areasData.message)
+                    } else if (servicesData is ApiResult.Error) {
+                        Text(text = servicesData.message)
+                    } else if (areasData is AreasUiState.Success && servicesData is ApiResult.Success) {
+                        HomeScreenContent(
+                            onNavigateToAreaCreation = {
+                                selectedItemIndex = 2
+                            },
+                            areasList = areasData.areas,
+                            servicesList = servicesData.data,
+                            onToggleArea = { area, isEnabled ->
+                                homeViewModel.toggleArea(area.id, isEnabled)
+                            }
+                        )
+                    }
+                }
+
+                1 -> {
                     when (val state = areasState) {
                         is AreasUiState.Loading -> {
                             CircularProgressIndicator()
                         }
 
                         is AreasUiState.Success -> {
-                            HomeScreenContent(
-                                onNavigateToAreas = {
-                                    selectedItemIndex = 2
-                                },
+                            AREAsScreenContent(
                                 areasList = state.areas,
                                 onToggleArea = { area, isEnabled ->
                                     homeViewModel.toggleArea(area.id, isEnabled)
+                                },
+                                onDeleteArea = { area ->
+                                    homeViewModel.deleteArea(area)
+                                },
+                                onEditArea = { area ->
+                                    onNavigateToEditArea(area.id)
                                 }
                             )
                         }
@@ -187,10 +256,26 @@ fun HomeScreen(
                     }
                 }
 
-                1 -> Text(stringResource(R.string.home_screen_areas))
-                2 -> Text(stringResource(R.string.home_screen_create))
-                3 -> Text(stringResource(R.string.home_screen_activity))
-                4 -> Text(stringResource(R.string.home_screen_profile))
+                2 -> CreateAreaScreen(
+                    viewModel = createAreaViewModel,
+                    onNavigateBack = { selectedItemIndex = 0 }
+                )
+
+                // 3 -> Text(stringResource(R.string.home_screen_activity))
+                3 -> {
+                    ProfileScreenContent(
+                        userInfo = userInfo,
+                        servicesState = servicesState,
+                        profileUpdateState = profileUpdateState,
+                        onLogout = {
+                            homeViewModel.logout()
+                            onLogout()
+                        },
+                        onProfileUpdate = { name, password ->
+                            homeViewModel.updateProfile(name, password)
+                        }
+                    )
+                }
             }
         }
     }
@@ -200,6 +285,6 @@ fun HomeScreen(
 @Composable
 fun HomeScreenPreview() {
     AREATheme {
-        HomeScreen()
+        HomeScreen(onNavigateToEditArea = {})
     }
 }

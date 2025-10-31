@@ -45,7 +45,7 @@ export interface CurrentUser {
 export class UserApi {
   private static baseUrl = `${API_BASE_URL}/api/users`;
 
-  private static async request<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  private static async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
     const config: RequestInit = {
       headers: {
@@ -62,7 +62,7 @@ export class UserApi {
         throw new ApiException(response.status, data.error || 'An error occured.', data);
       }
       return data as T;
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (err instanceof ApiException) throw err;
       throw new ApiException(0, 'Connexion error.', err);
     }

@@ -15,17 +15,16 @@ const nodeTypes: NodeTypes = {
   reaction: ReactionNode,
 }
 
-const initialNodes: Node[] = []
-const initialEdges: Edge[] = []
-
 interface AreaBuilderProps {
   actions: Action[]
   reactions: Reaction[]
+  initialNodes?: Node[]
+  initialEdges?: Edge[]
   onNodesChange?: (nodes: any[]) => void
   onEdgesChange?: (edges: any[]) => void
 }
 
-export default function AreaBuilder({actions, reactions, onNodesChange: onNodesChangeProp, onEdgesChange: onEdgesChangeProp}: AreaBuilderProps) {
+export default function AreaBuilder({actions, reactions, initialNodes = [], initialEdges = [], onNodesChange: onNodesChangeProp, onEdgesChange: onEdgesChangeProp}: AreaBuilderProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const [nodeId, setNodeId] = useState(1)
@@ -121,6 +120,43 @@ export default function AreaBuilder({actions, reactions, onNodesChange: onNodesC
     )
   }
 
+  const getAvailableVariables = (currentNode: Node) => {
+    const availableVariables: Array<{
+      source: string
+      variables: Array<{
+        name: string
+        type: string
+        description?: string
+      }>
+    }> = []
+
+    const connectedActionNodes = nodes.filter(node => {
+      return node.type === 'action' && edges.some(edge =>
+        edge.source === node.id && edge.target === currentNode.id
+      )
+    })
+
+    connectedActionNodes.forEach(actionNode => {
+      const outputSchema = actionNode.data?.output_schema
+      if (outputSchema && outputSchema.properties) {
+        const variables = Object.entries(outputSchema.properties).map(([key, prop]: any) => ({
+          name: key,
+          type: prop.type || 'string',
+          description: prop.description || `From ${actionNode.data?.name || actionNode.data?.service}`
+        }))
+
+        if (variables.length > 0) {
+          availableVariables.push({
+            source: actionNode.data?.name || actionNode.data?.service || 'Unknown Action',
+            variables
+          })
+        }
+      }
+    })
+
+    return availableVariables
+  }
+
   return (
     <div ref={reactFlowWrapper} className="w-full h-full relative">
       <ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onInit={onInit} onDrop={onDrop} onDragOver={onDragOver} nodeTypes={nodeTypes} onNodeClick={onNodeClick} fitView className="bg-gray-50">
@@ -131,14 +167,30 @@ export default function AreaBuilder({actions, reactions, onNodesChange: onNodesC
             <p className="font-semibold text-gray-900 mb-1">💡 Tutorial</p>
             <p>• Drag and Drop Actions & Reactions</p>
             <p>• Click on them to configure</p>
-            <p>• Connect them</p>
+            <p>• Connect them (Action → Reaction)</p>
+            <p>• Use Variables button to insert {`{variables}`}</p>
             <p>• Save it !</p>
+          </div>
+        </Panel>
+
+        <Panel position="top-right" className="bg-white/90 backdrop-blur-sm p-3 rounded-lg shadow-lg">
+          <div className="text-sm text-gray-600">
+            <p className="font-semibold text-gray-900 mb-1">📋 Règles de validation</p>
+            <p>• Au moins 1 action et 1 réaction</p>
+            <p>• Tous les nœuds doivent être connectés</p>
+            <p>• Au moins 1 connexion Action → Réaction</p>
+            <p>• Tous les champs requis remplis</p>
           </div>
         </Panel>
       </ReactFlow>
 
       {selectedNode && (
-        <ConfigModal node={selectedNode} onClose={() => setSelectedNode(null)} onUpdate={handleUpdateNodeData}/>
+        <ConfigModal
+          node={selectedNode}
+          onClose={() => setSelectedNode(null)}
+          onUpdate={handleUpdateNodeData}
+          availableVariables={getAvailableVariables(selectedNode)}
+        />
       )}
     </div>
   )

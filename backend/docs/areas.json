@@ -17,7 +17,7 @@
             "timestamp": "3600"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "cron": { "type": "boolean" }
           },
@@ -47,7 +47,7 @@
             "keywords": ["meeting"]
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "id": { "type": "string" },
             "summary": { "type": "string" },
@@ -85,7 +85,7 @@
             "time": "2025-10-05T18:00:00Z"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "city": { "type": "string" },
             "precipitation": { "type": "number" }
@@ -117,7 +117,7 @@
             "from": "email@gmail.com"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "from": { "type": "string" },
             "subject": { "type": "string" },
@@ -149,7 +149,7 @@
             "from": "email@outlook.com"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "from": { "type": "string" },
             "subject": { "type": "string" },
@@ -179,7 +179,7 @@
             "artist_id": "12345"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "track_id": { "type": "string" },
             "title": { "type": "string" }
@@ -207,7 +207,7 @@
             "steam_id": "76561198000000000"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "game_id": { "type": "string" },
             "title": { "type": "string" },
@@ -239,7 +239,7 @@
             "content": "Hello from my AREA"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "id": { "type": "string" },
             "content": { "type": "string" }
@@ -273,7 +273,7 @@
             "end": "2025-10-03T11:00:00Z"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "id": { "type": "string" },
             "htmlLink": { "type": "string" }
@@ -307,7 +307,7 @@
             "notes": "Don't forget to attach slides"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "id": { "type": "string" },
             "title": { "type": "string" },
@@ -347,7 +347,7 @@
             "notes": "Don't forget to attach slides"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "id": { "type": "string" },
             "title": { "type": "string" },
@@ -385,7 +385,7 @@
             "body": "rdm"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "to": { "type": "string" },
             "subject": { "type": "string" },
@@ -419,7 +419,7 @@
             "body": "rdm"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "to": { "type": "string" },
             "subject": { "type": "string" },
@@ -449,7 +449,7 @@
             "track_url": "spotify:track:6rqhFgbbKwnb9MLmUQDhG6"
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "status": { "type": "string" }
           },
@@ -479,7 +479,7 @@
             "public": true
           }
         },
-        "output_schema": {
+        "result_schema": {
           "properties": {
             "id": { "type": "string" },
             "name": { "type": "string" }

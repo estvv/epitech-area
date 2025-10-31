@@ -9,24 +9,45 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAuth } from "@/lib/hooks/useAuth"
 import { ServiceKeyManager } from "@/components/keyManager"
 import { Spinner } from "@/components/ui/spinner"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Notification } from "@/components/ui/notification"
+import { UserApi } from "@/lib/api/user"
 
 export default function ProfilePage() {
-  const { isAuthenticated, user, isLoading } = useAuth()
+  const { isAuthenticated, user, isLoading, fetchUser } = useAuth()
   const router = useRouter()
-  // const searchParams = useSearchParams()
 
-  // useEffect(() => {
-  //   const success = searchParams.get("success")
-  //   const error = searchParams.get("error")
-  //   const service = searchParams.get("service")
+  const [name, setName] = useState<string>(user?.name ?? "")
+  const [email, setEmail] = useState<string>(user?.email ?? "")
+  const [isSaving, setIsSaving] = useState<boolean>(false)
+  const [notif, setNotif] = useState<{ message: string; type: "success" | "error" } | null>(null)
+  const [serviceConnected, setServiceConnected] = useState<string | null>(null)
 
-  //   // TODO AFTER
-  //   if (success === "true" && service) {
-  //     router.replace("/profile")
-  //   } else if (error) {
-  //     router.replace("/profile")
-  //   }
-  // }, [searchParams, router])
+  useEffect(() => {
+    if (user) {
+      setName(user.name)
+      setEmail(user.email)
+    }
+  }, [user])
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search)
+      const success = params.get("success")
+      const error = params.get("error")
+      const service = params.get("service")
+
+      if (success === "true" && service) {
+        setServiceConnected(service)
+        setNotif({ message: `Successfully connected to ${service}!`, type: "success" })
+        window.history.replaceState({}, '', '/profile')
+      } else if (error) {
+        setNotif({ message: `Failed to connect service: ${error}`, type: "error" })
+        window.history.replaceState({}, '', '/profile')
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -46,9 +67,27 @@ export default function ProfilePage() {
     return null
   }
 
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (name.trim() === "" || email.trim() === "") {
+      setNotif({ message: "Name and email are required.", type: "error" })
+      return
+    }
+    setIsSaving(true)
+    try {
+      await UserApi.update(user.id, { name, email })
+      await fetchUser()
+      setNotif({ message: "Profile updated successfully.", type: "success" })
+    } catch (err: unknown) {
+      const message = (err as Error)?.message || "Failed to update profile."
+      setNotif({ message, type: "error" })
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   return (
     <main className="min-h-screen bg-gray-50">
-      {/* Header */}
       <header className="sticky top-0 z-30 backdrop-blur supports-[backdrop-filter]:bg-white/80 bg-white/90 border-b border-gray-200">
         <div className="container mx-auto flex items-center justify-between py-4 px-4 lg:px-8">
           <Link href="/" className="flex items-center gap-3">
@@ -72,10 +111,8 @@ export default function ProfilePage() {
         </div>
       </header>
 
-      {/* Profile Content */}
       <div className="container mx-auto px-4 lg:px-8 py-12">
         <div className="max-w-5xl mx-auto space-y-8">
-          {/* Profile Header */}
           <div className="flex items-center gap-6">
             <div className="h-24 w-24 rounded-full bg-gradient-to-br from-[#573280] to-[#23022E] flex items-center justify-center text-white text-4xl font-bold">
               {user.name.charAt(0).toUpperCase()}
@@ -87,36 +124,58 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* Account Information */}
           <Card>
             <CardHeader>
               <CardTitle>Account Information</CardTitle>
               <CardDescription>Your personal account details</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Name</label>
-                  <p className="text-base text-gray-900 mt-1">{user.name}</p>
+            <CardContent className="space-y-6">
+              {notif && (
+                <Notification message={notif.message} type={notif.type} />
+              )}
+
+              <form onSubmit={onSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <Label htmlFor="name">Name</Label>
+                    <Input
+                      id="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your name"
+                      disabled={isSaving}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      disabled={isSaving}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Role</Label>
+                    <Input value={user.role} disabled readOnly />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>User ID</Label>
+                    <Input value={String(user.id)} disabled readOnly />
+                  </div>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Email</label>
-                  <p className="text-base text-gray-900 mt-1">{user.email}</p>
+                <div className="flex justify-end">
+                  <Button type="submit" disabled={isSaving}>
+                    {isSaving ? "Saving..." : "Save changes"}
+                  </Button>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Role</label>
-                  <p className="text-base text-gray-900 mt-1 capitalize">{user.role}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700">User ID</label>
-                  <p className="text-base text-gray-900 mt-1">{user.id}</p>
-                </div>
-              </div>
+              </form>
             </CardContent>
           </Card>
 
-          {/* Service Keys Management */}
-          <ServiceKeyManager userId={user.id}/>
+          <ServiceKeyManager userId={user.id} refreshTrigger={serviceConnected}/>
         </div>
       </div>
     </main>

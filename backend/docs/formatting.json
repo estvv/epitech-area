@@ -1,0 +1,20 @@
+{
+    "content": "{variable}, {json_object.value}\n{{each array}}- {value1} formatting, {value2} !\n{{/each}}but here is the fst value outside a each {{array[0].value2}}",
+    "example": {
+        "variable": "value",
+        "json_object": {
+            "value": "test"
+        },
+        "array": [
+            {
+                "value1": "array 0",
+                "value2": "array 0 :)"
+            },
+            {
+                "value1": "array 1",
+                "value2": "array 1 :)"
+            }
+        ],
+        "output": "value, test\n- array 0 formatting, array 0 :) !\n- array 1 formatting, array 1 :) !\nbut here is the fst value outside a each array 0 :)"
+    }
+}

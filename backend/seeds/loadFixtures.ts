@@ -18,9 +18,21 @@ const __dirname = dirname(__filename);
 
 dotenv.config({ path: resolve(__dirname, './../../.env') });
 
-const sequelize = new Sequelize(`postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:5432/${process.env.DB_NAME}`, {
-    logging: false
-});
+// prod
+// const pwd = "";
+// `postgres://dev:${pwd}@${process.env.DB_HOST}:5454/dev_db`
+// ou
+// `postgres://${process.env.DB_USER}:${pwd}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`,
+
+// local
+// `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:${process.env.DB_PORT}/${process.env.DB_NAME}`
+
+const sequelize = new Sequelize(
+    `postgres://${process.env.DB_USER}:${process.env.DB_PASSWORD}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`,
+    {
+        logging: false
+    }
+);
 
 Service.initModel(sequelize);
 ActionCatalog.initModel(sequelize);
@@ -34,12 +46,21 @@ Key.initModel(sequelize);
 type JsonAny = Record<string, unknown>;
 
 type Fixtures = {
-    service: Array<{ code: string; name: string }>;
-    action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
-    reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; output_schema: JsonAny }>;
-    user: Array<{ id: number; name: string; email: string; role: string; password: string; google_id: string }>;
+    service: Array<{ code: string; name: string; auth: string }>;
+    action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
+    reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
+    user: Array<{
+        id: number;
+        name: string;
+        email: string;
+        role: string;
+        password: string;
+        google_id: string;
+        github_id: string;
+        is_email_confirmed?: boolean;
+    }>;
     area: Array<{ id: number; user_id: number; name: string; is_enabled: boolean; description: string }>;
-    action: Array<{ id: number; action_code: string; area_id: number; payload?: JsonAny }>;
+    action: Array<{ id: number; webhook_id: number; action_code: string; area_id: number; payload?: JsonAny }>;
     reaction: Array<{ id: number; reaction_code: string; area_id: number; payload?: JsonAny }>;
     key: Array<{ id: number; user_id: number; service_code: string; api_key: string; expires_at: Date; refresh_key: string }>;
 };
@@ -61,7 +82,8 @@ async function loadServices(rows: NonNullable<Fixtures['service']>) {
     for (const row of rows) {
         await Service.upsert({
             code: row.code,
-            name: row.name
+            name: row.name,
+            auth: row.auth
         });
     }
     console.log('Services loaded.');
@@ -74,8 +96,8 @@ async function loadActionCatalog(rows: NonNullable<Fixtures['action_catalog']>) 
             service_code: r.service_code,
             description: r.description,
             payload_schema: r.payload_schema,
-            output_schema: r.output_schema
-        } as any);
+            result_schema: r.result_schema
+        });
     }
     console.log('Action Catalog loaded.');
 }
@@ -87,8 +109,8 @@ async function loadReactionCatalog(rows: NonNullable<Fixtures['action_catalog']>
             service_code: r.service_code,
             description: r.description,
             payload_schema: r.payload_schema,
-            output_schema: r.output_schema
-        } as any);
+            result_schema: r.result_schema
+        });
     }
     console.log('Reaction Catalog loaded.');
 }
@@ -106,7 +128,8 @@ async function loadUsers(rows: NonNullable<Fixtures['user']>) {
             email: u.email,
             role: u.role,
             password: hashedPassword,
-            google_id: u.google_id
+            google_id: u.google_id,
+            github_id: u.github_id
         });
     }
     console.log('Users loaded.');
@@ -119,7 +142,7 @@ async function loadAreas(rows: NonNullable<Fixtures['area']>) {
             name: a.name,
             description: a.description,
             is_enabled: a.is_enabled
-        } as any);
+        });
     }
     console.log('Areas loaded.');
 }
@@ -129,6 +152,7 @@ async function loadActions(rows: NonNullable<Fixtures['action']>) {
         rows.map(a =>
             Action.upsert({
                 area_id: a.area_id,
+                webhook_id: a.webhook_id ?? null,
                 action_code: a.action_code,
                 payload: a.payload ?? {}
             })
@@ -150,7 +174,7 @@ async function loadReactions(rows: NonNullable<Fixtures['reaction']>) {
     console.log('Reactions loaded.');
 }
 
-const loaders: Record<string, (rows: any[]) => Promise<void>> = {
+const loaders: { [K in keyof Fixtures]: (rows: Fixtures[K]) => Promise<void> } = {
     service: loadServices,
     action_catalog: loadActionCatalog,
     reaction_catalog: loadReactionCatalog,
@@ -167,15 +191,11 @@ async function main() {
 
     console.log('Fixtures loading...');
 
-    for (const section of ['service', 'action_catalog', 'reaction_catalog', 'user', 'area', 'action', 'reaction', 'key']) {
+    for (const section of ['service', 'action_catalog', 'reaction_catalog', 'user', 'area', 'action', 'reaction', 'key'] as (keyof Fixtures)[]) {
         const rows = data[section];
 
-        if (rows && Array.isArray(rows) && rows.length) {
-            const fn = loaders[section as string];
-
-            if (fn) {
-                await fn(rows as any[]);
-            }
+        if (rows && rows.length > 0) {
+            await (loaders[section] as (rows: NonNullable<Fixtures[keyof Fixtures]>) => Promise<void>)(rows);
         }
     }
 

@@ -1,8 +1,26 @@
 import bcrypt from 'bcrypt';
-import User from '../models/user.js';
-import handlingError from '../utils/handlingErrors.js';
+import { Response } from 'express';
 
-export const getUserProfile = async (req: any, res: any) => {
+// Models
+import User from '@/models/user.js';
+import Service from '@/models/service.js';
+import Key from '@/models/key.js';
+
+// Types
+import {
+    GetUserProfileRequest,
+    UpdateUserProfileRequest,
+    GetUserByIdAsAdminRequest,
+    UpdateUserByIdAsAdminRequest,
+    DeleteUserByIdAsAdminRequest,
+    GetUsersAsAdminRequest,
+    CreateUserAsAdminRequest
+} from '@/types/user.js';
+
+// Utils
+import handlingError from '@/utils/handlingErrors.js';
+
+export const getUserProfile = async (req: GetUserProfileRequest, res: Response) => {
     try {
         const user_id = req.user?.user_id;
 
@@ -18,13 +36,16 @@ export const getUserProfile = async (req: any, res: any) => {
             return res.status(404).json({ error: 'User not found' });
         }
 
-        return res.json(user);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch users');
+        return res.status(200).json(user);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch user');
     }
 };
 
-export const updateUserProfile = async (req: any, res: any) => {
+export const updateUserProfile = async (req: UpdateUserProfileRequest, res: Response) => {
     try {
         const user_id = req.user?.user_id;
 
@@ -50,34 +71,83 @@ export const updateUserProfile = async (req: any, res: any) => {
             await user.update({ name, email });
         }
 
-        return res.json(user);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to update user');
+        return res.status(200).json(user);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to update user');
     }
 };
 
-export const getUsersAsAdmin = async (req: any, res: any) => {
+export const getUserServices = async (req: GetUserProfileRequest, res: Response) => {
+    try {
+        const user_id = req.user?.user_id;
+
+        if (!user_id) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        const user = await User.findByPk(user_id);
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        const services = await Service.findAll();
+        const keys = await Key.findAll({ where: { user_id } });
+
+        const response = services.map(service => {
+            const connected = keys.some(k => k.service_code === service.code);
+            return {
+                code: service.code,
+                name: service.name,
+                auth: service.auth,
+                connected: connected || service.auth === 'none'
+            };
+        });
+
+        return res.status(200).json(response);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch user services');
+    }
+};
+
+export const getUsersAsAdmin = async (_: GetUsersAsAdminRequest, res: Response) => {
     try {
         const users = await User.findAll();
-        return res.json(users);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch users');
+
+        return res.status(200).json(users);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch users');
     }
 };
 
-export const getUserByIdAsAdmin = async (req: any, res: any) => {
+export const getUserByIdAsAdmin = async (req: GetUserByIdAsAdminRequest, res: Response) => {
     try {
         const { id } = req.params;
         const user = await User.findByPk(id);
 
-        if (!user) return res.status(404).json({ error: 'User not found' });
-        return res.json(user);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to fetch user by ID');
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        return res.status(200).json(user);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to fetch user by ID');
     }
 };
 
-export const createUserAsAdmin = async (req: any, res: any) => {
+export const createUserAsAdmin = async (req: CreateUserAsAdminRequest, res: Response) => {
     try {
         const { name, email, role, password } = req.body;
 
@@ -86,7 +156,9 @@ export const createUserAsAdmin = async (req: any, res: any) => {
         }
 
         const existing = await User.findOne({ where: { email } });
-        if (existing) return res.status(400).json({ error: 'Email already in use.' });
+        if (existing) {
+            return res.status(400).json({ error: 'Email already in use.' });
+        }
 
         const hashedPassword = password ? await bcrypt.hash(password, 10) : null;
 
@@ -98,39 +170,92 @@ export const createUserAsAdmin = async (req: any, res: any) => {
         });
 
         return res.status(201).json(user);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to create user');
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to create user');
     }
 };
 
-export const updateUserByIdAsAdmin = async (req: any, res: any) => {
+export const updateUserByIdAsAdmin = async (req: UpdateUserByIdAsAdminRequest, res: Response) => {
     try {
         const { id } = req.params;
         const { name, email, role, password } = req.body;
-
         const user = await User.findByPk(id);
-        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
 
         const updates = { name, email, role, password };
-        if (password) updates.password = await bcrypt.hash(password, 10);
+
+        if (password) {
+            updates.password = await bcrypt.hash(password, 10);
+        }
 
         await user.update(updates);
-        return res.json(user);
-    } catch (err) {
-        return handlingError(res, err, 'Failed to update user by ID');
+        return res.status(200).json(user);
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to update user by ID');
     }
 };
 
-export const deleteUserAsAdmin = async (req: any, res: any) => {
+export const deleteUserAsAdmin = async (req: DeleteUserByIdAsAdminRequest, res: Response) => {
     try {
         const { id } = req.params;
         const user = await User.findByPk(id);
 
-        if (!user) return res.status(404).json({ error: 'User not found' });
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
 
         await user.destroy();
-        return res.json({ message: 'User deleted successfully.' });
-    } catch (err) {
-        return handlingError(res, err, 'Failed to delete user');
+        return res.status(200).json({ message: 'User deleted successfully.' });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to delete user');
+    }
+};
+
+export const patchUserProfile = async (req: GetUserProfileRequest, res: Response) => {
+    try {
+        const user_id = req.user?.user_id;
+        if (!user_id) {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        const user = await User.findByPk(user_id);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        const updates: Record<string, string> = {};
+        const allowedFields = ['name', 'email', 'password'];
+
+        // eslint-disable-next-line
+        for (const [key, value] of Object.entries(req.query)) {
+            if (allowedFields.includes(key)) {
+                updates[key] = String(value);
+            }
+        }
+
+        if (updates.password) {
+            updates.password = await bcrypt.hash(updates.password, 10);
+        }
+
+        await user.update(updates);
+
+        return res.status(200).json({ message: 'Profile updated successfully.', user });
+    } catch (err: unknown) {
+        if (err instanceof Error) {
+            return handlingError(res, err.message);
+        }
+        return handlingError(res, 'Failed to update user profile');
     }
 };

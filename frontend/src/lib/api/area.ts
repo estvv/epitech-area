@@ -4,10 +4,30 @@ export interface Area {
   id: number;
   name: string;
   description?: string;
-  enabled: boolean;
+  is_enabled: boolean;
   user_id: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AreaAction {
+  id: number;
+  action_code: string;
+  payload: any;
+  area_id: number;
+}
+
+export interface AreaReaction {
+  id: number;
+  reaction_code: string;
+  payload: any;
+  area_id: number;
+}
+
+export interface AreaWithDetails {
+  area: Area;
+  actions: AreaAction[];
+  reactions: AreaReaction[];
 }
 
 export interface CreateAreaRequest {
@@ -73,6 +93,10 @@ export class AreaApi {
     return this.request<Area>(`/${id}`);
   }
 
+  static async getAreaWithDetails(id: number): Promise<AreaWithDetails> {
+    return this.request<AreaWithDetails>(`/${id}`);
+  }
+
   static async updateArea(id: number, data: Partial<CreateAreaRequest>): Promise<Area> {
     return this.request<Area>(`/${id}`, {
       method: 'PUT',
@@ -109,6 +133,18 @@ export class AreaApi {
     return this.request<any>(`/${areaId}/reactions`, {
       method: 'POST',
       body: JSON.stringify(data),
+    });
+  }
+
+  static async deleteAreaActionById(areaId: number, actionId: number): Promise<void> {
+    return this.request<void>(`/${areaId}/actions/${actionId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  static async deleteAreaReactionById(areaId: number, reactionId: number): Promise<void> {
+    return this.request<void>(`/${areaId}/reactions/${reactionId}`, {
+      method: 'DELETE',
     });
   }
 }

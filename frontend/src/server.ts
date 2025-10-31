@@ -1,5 +1,6 @@
 import fs from 'fs';
 import https from 'https';
+import http from 'http';
 import next from 'next';
 import { parse } from 'url';
 import path from 'path';
@@ -17,10 +18,21 @@ const httpsOptions = {
 };
 
 app.prepare().then(() => {
-    https.createServer(httpsOptions, (req, res) => {
-        const parsedUrl = parse(req.url!, true);
-        handle(req, res, parsedUrl);
-    }).listen(process.env.NEXT_PUBLIC_PORT, () => {
-        console.log(`Frontend HTTPS running on https://localhost:${process.env.NEXT_PUBLIC_PORT}`);
-    });
+    const port = process.env.FRONTEND_PORT || process.env.PORT || process.env.NEXT_PUBLIC_PORT || 8081;
+
+    if (process.env.NEXT_PUBLIC_NODE_ENV === 'development') {
+        https.createServer(httpsOptions, (req, res) => {
+            const parsedUrl = parse(req.url!, true);
+            handle(req, res, parsedUrl);
+        }).listen(port, () => {
+            console.log(`Frontend HTTPS running on https://localhost:${port}`);
+        });
+    } else {
+        http.createServer((req, res) => {
+            const parsedUrl = parse(req.url!, true);
+            handle(req, res, parsedUrl);
+        }).listen(port, () => {
+            console.log(`Frontend HTTP running on http://localhost:${port}`);
+        });
+    }
 });

@@ -1,5 +1,9 @@
 import express from 'express';
-import { authenticateToken } from '../middlewares/authMiddleware.js';
+
+// Middlewares
+import { authenticateToken } from '@/middlewares/authMiddleware.js';
+
+// Controllers
 import {
     getAreas,
     createArea,
@@ -8,17 +12,19 @@ import {
     getAreaActionsAndReactionsById,
     enableAreaById,
     disableAreaById,
+    getActionsList,
     getAreaActionsById,
     createAreaAction,
     getAreaActionById,
     updateAreaActionById,
     deleteAreaActionById,
+    getReactionsList,
     getAreaReactionsById,
     createAreaReaction,
     getAreaReactionById,
     updateAreaReactionById,
     deleteAreaReactionById
-} from '../controllers/areaController.js';
+} from '@/controllers/areaController.js';
 
 const router = express.Router();
 
@@ -33,18 +39,18 @@ router.post('/:id/enable', authenticateToken, enableAreaById);
 router.post('/:id/disable', authenticateToken, disableAreaById);
 
 // Actions
+router.get('/all/actions', getActionsList); // TODO: add authentication and check if service is available for the user
 router.get('/:id/actions', authenticateToken, getAreaActionsById);
-router.post('/:id/actions', authenticateToken, createAreaAction);
-
 router.get('/:id/actions/:action_id', authenticateToken, getAreaActionById);
+router.post('/:id/actions', authenticateToken, createAreaAction);
 router.put('/:id/actions/:action_id', authenticateToken, updateAreaActionById);
 router.delete('/:id/actions/:action_id', authenticateToken, deleteAreaActionById);
 
 // Reactions
+router.get('/all/reactions', getReactionsList); // TODO: add authentication and check if service is available for the user
 router.get('/:id/reactions', authenticateToken, getAreaReactionsById);
-router.post('/:id/reactions', authenticateToken, createAreaReaction);
-
 router.get('/:id/reactions/:reaction_id', authenticateToken, getAreaReactionById);
+router.post('/:id/reactions', authenticateToken, createAreaReaction);
 router.put('/:id/reactions/:reaction_id', authenticateToken, updateAreaReactionById);
 router.delete('/:id/reactions/:reaction_id', authenticateToken, deleteAreaReactionById);
 
