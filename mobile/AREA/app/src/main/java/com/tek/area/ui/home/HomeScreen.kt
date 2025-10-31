@@ -297,6 +297,7 @@ fun HomeScreen(
 
                 2 -> CreateAreaScreen(
                     viewModel = createAreaViewModel,
+                    servicesState = servicesState,
                     onNavigateBack = { selectedItemIndex = 0 }
                 )
 

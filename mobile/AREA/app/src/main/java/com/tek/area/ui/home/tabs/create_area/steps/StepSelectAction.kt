@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tek.area.R
 import com.tek.area.data.model.Action
+import com.tek.area.data.model.UserServiceStatus
 import com.tek.area.ui.home.tabs.create_area.ActionCard
 import com.tek.area.ui.home.tabs.create_area.CreateAreaUiState
 import com.tek.area.ui.home.tabs.create_area.ServiceActionCard
@@ -23,6 +24,7 @@ import com.tek.area.ui.home.tabs.create_area.ServiceActionCard
 @Composable
 fun StepSelectAction(
     state: CreateAreaUiState,
+    connectedServices: List<UserServiceStatus>,
     onServiceSelected: (String) -> Unit,
     onActionSelected: (Action) -> Unit,
     onPayloadChanged: (String, String) -> Unit
@@ -44,9 +46,13 @@ fun StepSelectAction(
             )
         }
         items(state.actionServices) { service ->
+            val serviceStatus = connectedServices.find { it.code == service.service }
+            val isEnabled = serviceStatus?.authType == "none" || serviceStatus?.connected == true
+
             ServiceActionCard(
                 service = service,
                 isSelected = state.selectedActionService == service.service,
+                isEnabled = isEnabled,
                 onClick = { onServiceSelected(service.service) }
             )
         }

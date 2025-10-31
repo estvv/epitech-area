@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tek.area.data.model.Action
@@ -18,12 +19,18 @@ import com.tek.area.data.model.ServiceActions
 import com.tek.area.data.model.ServiceReactions
 
 @Composable
-fun ServiceActionCard(service: ServiceActions, isSelected: Boolean, onClick: () -> Unit) {
+fun ServiceActionCard(
+    service: ServiceActions,
+    isSelected: Boolean,
+    isEnabled: Boolean,
+    onClick: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .clickable(onClick = onClick),
+            .alpha(if (isEnabled) 1f else 0.5f)
+            .clickable(enabled = isEnabled, onClick = onClick),
         border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -33,12 +40,18 @@ fun ServiceActionCard(service: ServiceActions, isSelected: Boolean, onClick: () 
 }
 
 @Composable
-fun ServiceReactionCard(service: ServiceReactions, isSelected: Boolean, onClick: () -> Unit) {
+fun ServiceReactionCard(
+    service: ServiceReactions,
+    isSelected: Boolean,
+    isEnabled: Boolean,
+    onClick: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .clickable(onClick = onClick),
+            .alpha(if (isEnabled) 1f else 0.5f)
+            .clickable(enabled = isEnabled, onClick = onClick),
         border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
