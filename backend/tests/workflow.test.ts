@@ -56,9 +56,6 @@ vi.mock('@/models/area.js', () => {
         initModel: vi.fn(),
         findOne: vi.fn(),
         findAll: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        destroy: vi.fn(),
         belongsTo: vi.fn(),
         hasMany: vi.fn()
     };
@@ -71,9 +68,6 @@ vi.mock('@/models/action.js', () => {
         initModel: vi.fn(),
         findAll: vi.fn(),
         findOne: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        destroy: vi.fn(),
         belongsTo: vi.fn()
     };
     mock.initModel.mockReturnValue(mock);
@@ -85,9 +79,6 @@ vi.mock('@/models/reaction.js', () => {
         initModel: vi.fn(),
         findAll: vi.fn(),
         findOne: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        destroy: vi.fn(),
         belongsTo: vi.fn()
     };
     mock.initModel.mockReturnValue(mock);
@@ -113,13 +104,6 @@ vi.mock('@/models/reactionCatalog.js', () => {
     mock.initModel.mockReturnValue(mock);
     return { default: mock };
 });
-
-vi.mock('bcrypt', () => ({
-    default: {
-        hash: vi.fn().mockResolvedValue('hashed_password'),
-        compare: vi.fn()
-    }
-}));
 
 describe('Area Endpoints (/api/areas)', () => {
     const mockUser = { id: 1, name: 'Test User', email: 'test@example.com' };
