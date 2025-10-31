@@ -65,3 +65,8 @@ data class SaveApiKeyRequest(
 data class RefreshTokenResponse(
     val token: String
 )
+
+@Serializable
+data class ForgotPasswordRequest(
+    val email: String
+)

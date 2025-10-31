@@ -1,5 +1,6 @@
 package com.tek.area.data.repository
 
+import com.tek.area.data.model.ForgotPasswordRequest
 import com.tek.area.data.model.LoginRequest
 import com.tek.area.data.model.RegisterRequest
 import com.tek.area.data.model.UserData
@@ -62,5 +63,9 @@ class AuthRepository(
                 result
             }
         }
+    }
+
+    suspend fun forgotPassword(baseUrl: String, email: String): ApiResult<Unit> {
+        return authApi.forgotPassword(baseUrl, ForgotPasswordRequest(email))
     }
 }

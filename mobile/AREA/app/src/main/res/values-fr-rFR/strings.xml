@@ -33,6 +33,12 @@
     <string name="auth_oauth_microsoft">Se connecter avec Microsoft</string>
     <string name="auth_password_mismatch">Les mots de passe ne correspondent pas</string>
 
+    <string name="auth_forgot_password">Mot de passe oublié ?</string>
+    <string name="auth_forgot_password_title">Réinitialiser le mot de passe</string>
+    <string name="auth_forgot_password_text">Entrez votre adresse e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.</string>
+    <string name="auth_forgot_password_button_send">Envoyer le lien</string>
+    <string name="auth_forgot_password_success">Si un compte avec cet e-mail existe, un lien de réinitialisation a été envoyé.</string>
+
     <!-- Home Screen -->
     <string name="home_bottom_nav_home">Accueil</string>
     <string name="home_bottom_nav_areas">AREAs</string>
