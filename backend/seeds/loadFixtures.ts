@@ -46,7 +46,7 @@ Key.initModel(sequelize);
 type JsonAny = Record<string, unknown>;
 
 type Fixtures = {
-    service: Array<{ code: string;  global_service_code: string; name: string; auth: string }>;
+    service: Array<{ code: string; global_service_code: string; name: string; auth: string }>;
     action_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
     reaction_catalog: Array<{ code: string; service_code: string; description: string; payload_schema: JsonAny; result_schema: JsonAny }>;
     user: Array<{
