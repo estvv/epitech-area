@@ -327,13 +327,22 @@ fun HomeScreenContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    areasList.forEach { area ->
-                        AreaItemCard(
-                            area = area,
-                            onToggle = { isEnabled -> onToggleArea(area, isEnabled) }
+                    if (areasList.isEmpty()) {
+                        Text(
+                            stringResource(R.string.home_screen_no_areas),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(vertical = 32.dp)
                         )
+                    } else {
+                        areasList.forEach { area ->
+                            AreaItemCard(
+                                area = area,
+                                onToggle = { isEnabled -> onToggleArea(area, isEnabled) }
+                            )
+                        }
                     }
                 }
             }
@@ -373,17 +382,23 @@ fun HomeScreenContentPreview() {
             servicesList = listOf(
                 UserServiceStatus(
                     "gmail",
+                    "google",
                     "Gmail",
+                    "oauth2",
                     true
                 ),
                 UserServiceStatus(
                     "googlecalendar",
+                    "google",
                     "Google Calendar",
+                    "oauth2",
                     false
                 ),
                 UserServiceStatus(
-                    "googletask",
-                    "Google Tasks",
+                    "chess",
+                    "chess",
+                    "Chess.com",
+                    "none",
                     true
                 )
             )

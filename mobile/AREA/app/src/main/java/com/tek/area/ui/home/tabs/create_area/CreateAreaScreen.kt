@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tek.area.data.model.UserServiceStatus
+import com.tek.area.data.network.ApiResult
 import com.tek.area.ui.home.tabs.create_area.steps.StepSelectAction
 import com.tek.area.ui.home.tabs.create_area.steps.StepSelectReaction
 import com.tek.area.ui.home.tabs.create_area.steps.StepSummary
@@ -19,9 +21,12 @@ import com.tek.area.ui.theme.AREATheme
 @Composable
 fun CreateAreaScreen(
     viewModel: CreateAreaViewModel,
+    servicesState: ApiResult<List<UserServiceStatus>>,
     onNavigateBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    val connectedServices = (servicesState as? ApiResult.Success)?.data ?: emptyList()
 
     Scaffold(
         bottomBar = {
@@ -50,6 +55,7 @@ fun CreateAreaScreen(
             when (step) {
                 0 -> StepSelectAction(
                     state = uiState,
+                    connectedServices = connectedServices,
                     onServiceSelected = { viewModel.onActionServiceSelected(it) },
                     onActionSelected = { viewModel.onActionSelected(it) },
                     onPayloadChanged = { key, value ->
@@ -62,6 +68,7 @@ fun CreateAreaScreen(
 
                 1 -> StepSelectReaction(
                     state = uiState,
+                    connectedServices = connectedServices,
                     onServiceSelected = { viewModel.onReactionServiceSelected(it) },
                     onReactionSelected = { viewModel.onReactionSelected(it) },
                     onPayloadChanged = { key, value ->
@@ -93,12 +100,14 @@ private fun isNextStepEnabled(state: CreateAreaUiState): Boolean {
                 state.actionPayload[requiredKey]?.isNotBlank() == true
             }
         }
+
         1 -> {
             if (state.selectedReaction == null) return false
             state.selectedReaction.payloadSchema.required.all { requiredKey ->
                 state.reactionPayload[requiredKey]?.isNotBlank() == true
             }
         }
+
         2 -> state.areaName.isNotBlank()
         else -> false
     }
@@ -108,6 +117,9 @@ private fun isNextStepEnabled(state: CreateAreaUiState): Boolean {
 @Composable
 private fun CreateAreaScreenPreview() {
     AREATheme {
-        CreateAreaScreen(viewModel = viewModel(), onNavigateBack = {})
+        CreateAreaScreen(
+            viewModel = viewModel(),
+            servicesState = ApiResult.Success(emptyList()),
+            onNavigateBack = {})
     }
 }

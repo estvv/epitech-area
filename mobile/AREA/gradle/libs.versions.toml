@@ -1,6 +1,7 @@
 [versions]
 agp = "8.13.0"
 appcompat = "1.7.1"
+browser = "1.9.0"
 datastorePreferences = "1.1.7"
 foundation = "<latest-version>"
 kotlin = "2.2.20"
@@ -23,6 +24,7 @@ ktlint = "13.1.0"
 
 [libraries]
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
 androidx-compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "foundation" }
 androidx-compose-material = { module = "androidx.compose.material:material", version.ref = "material" }
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }

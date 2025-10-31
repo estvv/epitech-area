@@ -1,5 +1,7 @@
 package com.tek.area.ui.home
 
+import android.os.Bundle
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,9 +42,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
 import com.tek.area.data.network.ApiResult
+import com.tek.area.data.preferences.AuthPreferences
 import com.tek.area.ui.home.tabs.AREAsScreenContent
 import com.tek.area.ui.home.tabs.HomeScreenContent
 import com.tek.area.ui.home.tabs.ProfileScreenContent
@@ -106,8 +110,11 @@ fun HomeScreen(
     val userInfo by homeViewModel.userInfo.collectAsState()
     val profileUpdateState by homeViewModel.profileUpdateState.collectAsState()
     val servicesState by homeViewModel.servicesState.collectAsState()
+    val serviceUpdateState by homeViewModel.serviceUpdateState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+
+    val authPreferences = remember(context) { AuthPreferences(context) }
 
     LaunchedEffect(selectedItemIndex) {
         if (intArrayOf(0, 1).contains(selectedItemIndex)) {
@@ -118,7 +125,7 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(profileUpdateState) {
+    LaunchedEffect(profileUpdateState, serviceUpdateState) {
         when (val state = profileUpdateState) {
             is ProfileUpdateState.Success -> {
                 snackbarHostState.showSnackbar(context.getString(R.string.profile_update_success))
@@ -133,6 +140,44 @@ fun HomeScreen(
                     )
                 )
                 homeViewModel.clearProfileUpdateState()
+            }
+
+            else -> {}
+        }
+
+        when (val state = serviceUpdateState) {
+            is ServiceUpdateState.Success -> {
+                snackbarHostState.showSnackbar(context.getString(R.string.service_update_success))
+                homeViewModel.clearServiceUpdateState()
+            }
+
+            is ServiceUpdateState.Error -> {
+                snackbarHostState.showSnackbar(
+                    context.getString(
+                        R.string.service_update_error,
+                        state.message
+                    )
+                )
+                homeViewModel.clearServiceUpdateState()
+            }
+
+            else -> {}
+        }
+
+        when (val state = serviceUpdateState) {
+            is ServiceUpdateState.Success -> {
+                snackbarHostState.showSnackbar(state.message)
+                homeViewModel.clearServiceUpdateState()
+            }
+
+            is ServiceUpdateState.Error -> {
+                snackbarHostState.showSnackbar(
+                    context.getString(
+                        R.string.service_update_error,
+                        state.message
+                    )
+                )
+                homeViewModel.clearServiceUpdateState()
             }
 
             else -> {}
@@ -258,10 +303,10 @@ fun HomeScreen(
 
                 2 -> CreateAreaScreen(
                     viewModel = createAreaViewModel,
+                    servicesState = servicesState,
                     onNavigateBack = { selectedItemIndex = 0 }
                 )
 
-                // 3 -> Text(stringResource(R.string.home_screen_activity))
                 3 -> {
                     ProfileScreenContent(
                         userInfo = userInfo,
@@ -272,7 +317,36 @@ fun HomeScreen(
                             onLogout()
                         },
                         onProfileUpdate = { name, password ->
-                            homeViewModel.updateProfile(name, password)
+                            homeViewModel.updateProfile(
+                                name,
+                                password
+                            )
+                        },
+                        onSaveApiKey = { serviceCode, apiKey ->
+                            homeViewModel.saveApiKey(serviceCode, apiKey)
+                        },
+                        onConnectOAuth = { serviceCode ->
+                            val baseUrl = authPreferences.getApiBaseUrl()
+                            val url =
+                                "${baseUrl}/api/services/$serviceCode/login?platform=mobile"
+                            val token = authPreferences.getUserToken() ?: ""
+
+                            authPreferences.setPendingOAuthService(null)
+                            try {
+                                val customTabsIntent = CustomTabsIntent.Builder().build()
+                                val headersBundle = Bundle().apply {
+                                    putString("Cookie", "authcookie=$token")
+                                }
+                                customTabsIntent.intent.putExtra(
+                                    android.provider.Browser.EXTRA_HEADERS,
+                                    headersBundle
+                                )
+                                customTabsIntent.launchUrl(context, url.toUri())
+                            } catch (_: Exception) {
+                            }
+                        },
+                        onDisconnectService = { serviceCode ->
+                            homeViewModel.disconnectService(serviceCode)
                         }
                     )
                 }

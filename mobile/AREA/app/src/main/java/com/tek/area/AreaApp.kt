@@ -1,6 +1,8 @@
 package com.tek.area
 
+import android.app.Activity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -46,6 +48,28 @@ fun AreaApp() {
         is AppStartState.NeedsAuthentication -> AppScreen.Auth.route
         is AppStartState.Authenticated -> AppScreen.Home.route
         else -> "loading"
+    }
+
+    LaunchedEffect(Unit) {
+        val activity = context as? Activity
+        val intentData = activity?.intent?.data
+
+        if (intentData != null &&
+            intentData.scheme == "com.tek.area" &&
+            intentData.host == "auth" &&
+            intentData.path == "/callback"
+        ) {
+
+            val token = intentData.getQueryParameter("token")
+
+            if (!token.isNullOrBlank()) {
+                authPreferences.setUserToken(token)
+                activity.intent = null
+                navController.navigate(AppScreen.Home.route) {
+                    popUpTo(0)
+                }
+            }
+        }
     }
 
     if (startDestination == "loading") {
