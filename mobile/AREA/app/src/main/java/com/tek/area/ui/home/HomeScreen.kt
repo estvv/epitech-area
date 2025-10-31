@@ -307,7 +307,6 @@ fun HomeScreen(
                     onNavigateBack = { selectedItemIndex = 0 }
                 )
 
-                // 3 -> Text(stringResource(R.string.home_screen_activity))
                 3 -> {
                     ProfileScreenContent(
                         userInfo = userInfo,

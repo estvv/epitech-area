@@ -159,7 +159,7 @@ fun ServiceCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp), // Adjusted padding
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
@@ -197,7 +197,7 @@ fun ServiceCard(
                         modifier = if (service.authType == "api_key" && !service.connected) Modifier.alpha(
                             0f
                         ) else Modifier,
-                        enabled = !(service.authType == "api_key" && !service.connected) // Disable if it's the hidden placeholder
+                        enabled = !(service.authType == "api_key" && !service.connected)
                     ) {
                         Text(
                             text = if (service.connected)
@@ -338,7 +338,7 @@ fun ProfileScreenContent(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = userEmail, // Display only, not editable
+                                    text = userEmail,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Color.Gray
                                 )
@@ -596,7 +596,14 @@ fun ProfileScreenContent(
     serviceToDisconnect?.let { service ->
         AlertDialog(
             onDismissRequest = { serviceToDisconnect = null },
-            title = { Text(stringResource(R.string.service_disconnect_confirm_title, service.name)) },
+            title = {
+                Text(
+                    stringResource(
+                        R.string.service_disconnect_confirm_title,
+                        service.name
+                    )
+                )
+            },
             text = { Text(stringResource(R.string.service_disconnect_confirm_text, service.name)) },
             confirmButton = {
                 Button(
@@ -626,8 +633,8 @@ fun ProfileScreenContentPreview() {
             userInfo = UserInfo("John Doe", "john.doe@example.com"),
             servicesState = ApiResult.Success(
                 listOf(
-                    UserServiceStatus("gmail", "Gmail", "oauth2", true),
-                    UserServiceStatus("discord", "Discord", "none", false),
+                    UserServiceStatus("google", "gmail", "Gmail", "oauth2", true),
+                    UserServiceStatus("discord", "discord", "Discord", "none", false),
                 )
             ),
             profileUpdateState = ProfileUpdateState.Idle,

@@ -175,7 +175,6 @@ fun AuthScreen(
                     })
                 }
         ) {
-            // Header
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -199,7 +198,6 @@ fun AuthScreen(
                 }
             }
 
-            // Content
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -414,7 +412,6 @@ fun AuthScreen(
 
                         Spacer(Modifier.height(16.dp))
 
-                        // Separator
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
@@ -438,7 +435,6 @@ fun AuthScreen(
 
                         Spacer(Modifier.height(12.dp))
 
-                        // Social buttons
                         OutlinedButton(
                             onClick = {
                                 launchOAuth("google")
