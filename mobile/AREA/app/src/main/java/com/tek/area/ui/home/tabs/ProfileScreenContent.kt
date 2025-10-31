@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -38,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -258,7 +260,9 @@ fun ProfileScreenContent(
     profileUpdateState: ProfileUpdateState,
     onLogout: () -> Unit,
     onProfileUpdate: (String, String) -> Unit,
-    onSaveApiKey: (String, String) -> Unit
+    onSaveApiKey: (String, String) -> Unit,
+    onConnectOAuth: (String) -> Unit,
+    onDisconnectService: (String) -> Unit
 ) {
     val currentUserNameState =
         rememberSaveable(userInfo?.name) { mutableStateOf(userInfo?.name ?: "") }
@@ -267,6 +271,8 @@ fun ProfileScreenContent(
     var newPassword by rememberSaveable { mutableStateOf("") }
     var confirmPassword by rememberSaveable { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
+
+    var serviceToDisconnect by remember { mutableStateOf<UserServiceStatus?>(null) }
 
     LaunchedEffect(userInfo) {
         currentUserName = userInfo?.name ?: ""
@@ -438,8 +444,10 @@ fun ProfileScreenContent(
                                     ServiceCard(
                                         service = service,
                                         onSaveApiKey = onSaveApiKey,
-                                        onConnectOAuth = {},
-                                        onDisconnect = {}
+                                        onConnectOAuth = onConnectOAuth,
+                                        onDisconnect = {
+                                            serviceToDisconnect = service
+                                        }
                                     )
                                 }
                             }
@@ -584,6 +592,30 @@ fun ProfileScreenContent(
             )
         }
     }
+
+    serviceToDisconnect?.let { service ->
+        AlertDialog(
+            onDismissRequest = { serviceToDisconnect = null },
+            title = { Text(stringResource(R.string.service_disconnect_confirm_title, service.name)) },
+            text = { Text(stringResource(R.string.service_disconnect_confirm_text, service.name)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDisconnectService(service.code)
+                        serviceToDisconnect = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text(stringResource(R.string.service_disconnect_confirm_button))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { serviceToDisconnect = null }) {
+                    Text(stringResource(R.string.dialog_cancel))
+                }
+            }
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -601,7 +633,9 @@ fun ProfileScreenContentPreview() {
             profileUpdateState = ProfileUpdateState.Idle,
             onLogout = {},
             onProfileUpdate = { _, _ -> },
-            onSaveApiKey = { _, _ -> }
+            onSaveApiKey = { _, _ -> },
+            onConnectOAuth = { _ -> },
+            onDisconnectService = { _ -> }
         )
     }
 }

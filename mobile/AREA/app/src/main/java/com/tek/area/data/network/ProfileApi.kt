@@ -11,6 +11,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -116,10 +117,10 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
 
     suspend fun saveApiKey(serviceCode: String, apiKey: String): ApiResult<Unit> {
         val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
-        val baseUrl = getBaseUrl().removeSuffix("/api")
+        val baseUrl = getBaseUrl()
 
         return try {
-            val response: HttpResponse = client.post("$baseUrl/api/services/$serviceCode/api-key") {
+            val response: HttpResponse = client.post("$baseUrl/services/$serviceCode/api-key") {
                 header("Cookie", authHeader)
                 contentType(ContentType.Application.Json)
                 setBody(SaveApiKeyRequest(api_key = apiKey))
@@ -134,6 +135,28 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
         } catch (e: Exception) {
             e.printStackTrace()
             ApiResult.Error(e.message ?: "Failed to save API key")
+        }
+    }
+
+    suspend fun disconnectService(serviceCode: String): ApiResult<Unit> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl()
+
+        return try {
+            val response: HttpResponse =
+                client.delete("$baseUrl/services/$serviceCode/disconnect") {
+                    header("Cookie", authHeader)
+                }
+
+            if (response.status.isSuccess()) {
+                ApiResult.Success(Unit)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "Failed to disconnect service")
         }
     }
 }

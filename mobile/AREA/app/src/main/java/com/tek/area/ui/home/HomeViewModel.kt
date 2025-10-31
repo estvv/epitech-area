@@ -22,7 +22,7 @@ sealed class AreasUiState {
 sealed interface ServiceUpdateState {
     object Idle : ServiceUpdateState
     object Loading : ServiceUpdateState
-    object Success : ServiceUpdateState
+    data class Success(val message: String) : ServiceUpdateState
     data class Error(val message: String) : ServiceUpdateState
 }
 
@@ -215,7 +215,25 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             _serviceUpdateState.value = ServiceUpdateState.Loading
             when (val result = profileApi.saveApiKey(serviceCode, apiKey)) {
                 is ApiResult.Success -> {
-                    _serviceUpdateState.value = ServiceUpdateState.Success
+                    _serviceUpdateState.value =
+                        ServiceUpdateState.Success("Service connected successfully")
+                    fetchUserServices()
+                }
+
+                is ApiResult.Error -> {
+                    _serviceUpdateState.value = ServiceUpdateState.Error(result.message)
+                }
+            }
+        }
+    }
+
+    fun disconnectService(serviceCode: String) {
+        viewModelScope.launch {
+            _serviceUpdateState.value = ServiceUpdateState.Loading
+            when (val result = profileApi.disconnectService(serviceCode)) {
+                is ApiResult.Success -> {
+                    _serviceUpdateState.value =
+                        ServiceUpdateState.Success("service_disconnect_success")
                     fetchUserServices()
                 }
 

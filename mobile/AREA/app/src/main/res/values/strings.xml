@@ -141,4 +141,11 @@
     <string name="edit_area_save_success">AREA updated successfully!</string>
     <string name="edit_area_save_error">Failed to save AREA: %s</string>
     <string name="edit_area_enable_area">Enable AREA</string>
+
+    <string name="dialog_cancel">Cancel</string>
+    <string name="service_disconnect_confirm_title">Disconnect %s?</string>
+    <string name="service_disconnect_confirm_text">Are you sure you want to disconnect %s? This may break your active AREAs.</string>
+    <string name="service_disconnect_confirm_button">Disconnect</string>
+    <string name="service_disconnect_success">Service disconnected successfully</string>
+    <string name="service_disconnect_error">Failed to disconnect service: %s</string>
 </resources>

@@ -139,4 +139,10 @@
     <string name="edit_area_save_error">Échec de l’enregistrement de l\'AREA : %s</string>
     <string name="edit_area_enable_area">Activer l\'AREA</string>
 
+    <string name="dialog_cancel">Annuler</string>
+    <string name="service_disconnect_confirm_title">Déconnecter %s ?</string>
+    <string name="service_disconnect_confirm_text">Êtes-vous sûr de vouloir déconnecter %s ? Cela pourrait casser vos AREAs actives.</string>
+    <string name="service_disconnect_confirm_button">Déconnecter</string>
+    <string name="service_disconnect_success">Service déconnecté avec succès</string>
+    <string name="service_disconnect_error">Échec de la déconnexion du service : %s</string>
 </resources>

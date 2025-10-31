@@ -119,7 +119,7 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(profileUpdateState) {
+    LaunchedEffect(profileUpdateState, serviceUpdateState) {
         when (val state = profileUpdateState) {
             is ProfileUpdateState.Success -> {
                 snackbarHostState.showSnackbar(context.getString(R.string.profile_update_success))
@@ -142,6 +142,25 @@ fun HomeScreen(
         when (val state = serviceUpdateState) {
             is ServiceUpdateState.Success -> {
                 snackbarHostState.showSnackbar(context.getString(R.string.service_update_success))
+                homeViewModel.clearServiceUpdateState()
+            }
+
+            is ServiceUpdateState.Error -> {
+                snackbarHostState.showSnackbar(
+                    context.getString(
+                        R.string.service_update_error,
+                        state.message
+                    )
+                )
+                homeViewModel.clearServiceUpdateState()
+            }
+
+            else -> {}
+        }
+
+        when (val state = serviceUpdateState) {
+            is ServiceUpdateState.Success -> {
+                snackbarHostState.showSnackbar(state.message)
                 homeViewModel.clearServiceUpdateState()
             }
 
@@ -292,10 +311,19 @@ fun HomeScreen(
                             onLogout()
                         },
                         onProfileUpdate = { name, password ->
-                            homeViewModel.updateProfile(name, password)
+                            homeViewModel.updateProfile(
+                                name,
+                                password
+                            )
                         },
-                        onSaveApiKey = { serviceId, isEnabled ->
-                            homeViewModel.saveApiKey(serviceId, isEnabled)
+                        onSaveApiKey = { serviceCode, apiKey ->
+                            homeViewModel.saveApiKey(serviceCode, apiKey)
+                        },
+                        onConnectOAuth = { serviceCode ->
+                            // TODO: Implement OAuth logic here
+                        },
+                        onDisconnectService = { serviceCode ->
+                            homeViewModel.disconnectService(serviceCode)
                         }
                     )
                 }
