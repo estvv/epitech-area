@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import bcrypt from 'bcrypt';
-import Area from '@/models/area.ts'
-import User from '@/models/user.ts'
+import Area from '@/models/area.ts';
+import User from '@/models/user.ts';
 import { AuthRequest } from '@/types/authRequest.js';
+import app from '@/app.js';
+import request from 'supertest';
 
 vi.mock('@/middlewares/authMiddleware.js', async importOriginal => {
     const actual = (await importOriginal()) as any;
@@ -20,9 +21,6 @@ vi.mock('@/middlewares/authMiddleware.js', async importOriginal => {
         })
     };
 });
-
-import app from '@/app.js';
-import request from 'supertest';
 
 vi.mock('@/models/user.js', () => {
     const mock = {
@@ -62,7 +60,7 @@ vi.mock('@/models/area.js', () => {
         update: vi.fn(),
         destroy: vi.fn(),
         belongsTo: vi.fn(),
-        hasMany: vi.fn(),
+        hasMany: vi.fn()
     };
     mock.initModel.mockReturnValue(mock);
     return { default: mock };
@@ -135,12 +133,10 @@ describe('Area Endpoints (/api/areas)', () => {
         it('Get all areas (no areas set)', async () => {
             (Area.findOne as vi.Mock).mockResolvedValue(null);
 
-            const res = await request(app)
-                .get('/api/areas')
-                .set('Authorization', 'Bearer mockToken');
+            const res = await request(app).get('/api/areas').set('Authorization', 'Bearer mockToken');
 
             expect(res.status).toBe(200);
-            expect(res.body).toEqual("");
+            expect(res.body).toEqual('');
         });
     });
 
@@ -151,27 +147,31 @@ describe('Area Endpoints (/api/areas)', () => {
                 user_id: 1,
                 name: 'test',
                 description: null,
-                is_enabled: true,
+                is_enabled: true
             };
 
             (Area.findOne as vi.Mock).mockResolvedValue(mockArea);
 
-            const res = await request(app)
-                .get('/api/areas/1')
-                .set('Authorization', 'Bearer mockToken');
+            const res = await request(app).get('/api/areas/1').set('Authorization', 'Bearer mockToken');
             expect(res.status).toBe(200);
-            expect(res.body).toEqual({ area : mockArea });
+            expect(res.body).toEqual({ area: mockArea });
+            expect(Area.findOne).toHaveBeenCalledWith({ where: { id: '1', user_id: 1 } });
         });
 
-        it('Area not found', async () => {
+        it('Get area by id (invalid id)', async () => {
             (Area.findOne as vi.Mock).mockResolvedValue(null);
 
-            const res = await request(app)
-                .get('/api/areas/999')
-                .set('Authorization', 'Bearer mockToken');
+            const res = await request(app).get('/api/areas/999').set('Authorization', 'Bearer mockToken');
 
             expect(res.status).toBe(404);
             expect(res.body).toEqual({ error: 'Area not found' });
+            expect(Area.findOne).toHaveBeenCalledWith({ where: { id: '999', user_id: 1 } });
         });
     });
+
+    // describe('GET /api/areas/:id/actions', () => {
+    //     it('Get area actions', async() => {
+
+    //     });
+    // });
 });
