@@ -180,10 +180,10 @@ fun ServiceCard(
                         onClick = {
                             if (!service.connected) {
                                 if (service.authType == "oauth2") {
-                                    onConnectOAuth(service.code)
+                                    onConnectOAuth(service.globalServiceCode)
                                 }
                             } else {
-                                onDisconnect(service.code)
+                                onDisconnect(service.globalServiceCode)
                             }
                         },
                         shape = RoundedCornerShape(24.dp),
