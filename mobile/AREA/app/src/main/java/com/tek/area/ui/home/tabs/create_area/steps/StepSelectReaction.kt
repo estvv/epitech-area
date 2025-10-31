@@ -51,7 +51,7 @@ fun StepSelectReaction(
             val isEnabled = serviceStatus?.authType == "none" || serviceStatus?.connected == true
 
             ServiceReactionCard(
-                service = service,
+                serviceName = serviceStatus?.name ?: "Unknown service",
                 isSelected = state.selectedReactionService == service.service,
                 isEnabled = isEnabled,
                 onClick = { onServiceSelected(service.service) }

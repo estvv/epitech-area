@@ -15,12 +15,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tek.area.data.model.Action
 import com.tek.area.data.model.Reaction
-import com.tek.area.data.model.ServiceActions
-import com.tek.area.data.model.ServiceReactions
 
 @Composable
 fun ServiceActionCard(
-    service: ServiceActions,
+    serviceName: String,
     isSelected: Boolean,
     isEnabled: Boolean,
     onClick: () -> Unit
@@ -34,14 +32,14 @@ fun ServiceActionCard(
         border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(service.service, fontWeight = FontWeight.Bold)
+            Text(serviceName, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 @Composable
 fun ServiceReactionCard(
-    service: ServiceReactions,
+    serviceName: String,
     isSelected: Boolean,
     isEnabled: Boolean,
     onClick: () -> Unit
@@ -55,7 +53,7 @@ fun ServiceReactionCard(
         border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(service.service, fontWeight = FontWeight.Bold)
+            Text(serviceName, fontWeight = FontWeight.Bold)
         }
     }
 }

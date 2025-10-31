@@ -50,7 +50,7 @@ fun StepSelectAction(
             val isEnabled = serviceStatus?.authType == "none" || serviceStatus?.connected == true
 
             ServiceActionCard(
-                service = service,
+                serviceName = serviceStatus?.name ?: "Unknown service",
                 isSelected = state.selectedActionService == service.service,
                 isEnabled = isEnabled,
                 onClick = { onServiceSelected(service.service) }
