@@ -8,14 +8,12 @@ vi.mock('axios', () => ({
     default: {
         post: vi.fn().mockResolvedValue({ data: {} }),
         get: vi.fn().mockResolvedValue({ data: {} }),
-        delete: vi.fn().mockResolvedValue({ data: {} }),
-    },
+        delete: vi.fn().mockResolvedValue({ data: {} })
+    }
 }));
 
 async function seedDatabaseForTest() {
-    await models.Service.bulkCreate([
-        { code: 'system', global_service_code: 'system', name: 'System', auth: 'none' },
-    ]);
+    await models.Service.bulkCreate([{ code: 'system', global_service_code: 'system', name: 'System', auth: 'none' }]);
 
     await models.ActionCatalog.bulkCreate([
         {
@@ -23,8 +21,8 @@ async function seedDatabaseForTest() {
             service_code: 'system',
             description: 'Déclencheur temporel',
             payload_schema: { type: 'object', properties: { minute: { type: 'number' } } },
-            result_schema: {},
-        },
+            result_schema: {}
+        }
     ]);
 
     await models.ReactionCatalog.bulkCreate([
@@ -33,8 +31,8 @@ async function seedDatabaseForTest() {
             service_code: 'system',
             description: 'Envoyer une notification',
             payload_schema: { type: 'object', properties: { topic: { type: 'string' }, message: { type: 'string' } } },
-            result_schema: {},
-        },
+            result_schema: {}
+        }
     ]);
 }
 
@@ -86,14 +84,20 @@ describe('complete user workflow', () => {
     });
 
     it('should add an Action to the Area', async () => {
-        const res = await request(app).post(`/api/areas/${newAreaId}/actions`).set('Cookie', [authCookie]).send({ action_code: 'cron', payload: { minute: 10 } });
+        const res = await request(app)
+            .post(`/api/areas/${newAreaId}/actions`)
+            .set('Cookie', [authCookie])
+            .send({ action_code: 'cron', payload: { minute: 10 } });
         expect(res.status).toBe(201);
         expect(res.body.action_code).toBe('cron');
         expect(res.body.area_id).toBe(newAreaId);
     });
 
     it('should add a Reaction to the Area', async () => {
-        const res = await request(app).post(`/api/areas/${newAreaId}/reactions`).set('Cookie', [authCookie]).send({ reaction_code: 'notify.sendNotification', payload: { topic: 'test', message: 'hello' } });
+        const res = await request(app)
+            .post(`/api/areas/${newAreaId}/reactions`)
+            .set('Cookie', [authCookie])
+            .send({ reaction_code: 'notify.sendNotification', payload: { topic: 'test', message: 'hello' } });
         expect(res.status).toBe(201);
         expect(res.body.reaction_code).toBe('notify.sendNotification');
         expect(res.body.area_id).toBe(newAreaId);

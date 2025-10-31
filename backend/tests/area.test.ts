@@ -7,7 +7,7 @@ import deleteGitHubWebhook from '@/utils/githubUtils/githubWebhookDelete.js';
 
 function createModelMock(methods: string[]) {
     const mock: Record<string, vi.Mock> = {
-        initModel: vi.fn(),
+        initModel: vi.fn()
     };
     methods.forEach(method => {
         mock[method] = vi.fn();
@@ -27,18 +27,18 @@ vi.mock('@/middlewares/authMiddleware.js', async importOriginal => {
         authenticateAdminToken: vi.fn((req: AuthRequest, res: Response, next: () => void) => {
             req.user = { user_id: 99, email: 'admin@example.com', role: 'admin' };
             next();
-        }),
+        })
     };
 });
 
 vi.mock('@/utils/schemas.js', () => ({
     validatePayload: vi.fn(() => ({ ok: true })),
     getActionSchema: vi.fn(() => Promise.resolve({ type: 'object' })),
-    getReactionSchema: vi.fn(() => Promise.resolve({ type: 'object' })),
+    getReactionSchema: vi.fn(() => Promise.resolve({ type: 'object' }))
 }));
 
 vi.mock('@/utils/githubUtils/githubWebhookDelete.js', () => ({
-    default: vi.fn(() => Promise.resolve()),
+    default: vi.fn(() => Promise.resolve())
 }));
 
 vi.mock('@/models/user.js', () => createModelMock(['findOne', 'findByPk', 'create', 'hasMany', 'getKey']));
@@ -66,7 +66,7 @@ describe('Area Endpoints (/api/areas)', () => {
         description: 'Description de test',
         is_enabled: true,
         update: vi.fn(),
-        destroy: vi.fn(),
+        destroy: vi.fn()
     };
 
     const mockAreaJSON = {
@@ -74,7 +74,7 @@ describe('Area Endpoints (/api/areas)', () => {
         user_id: 1,
         name: 'Test Area',
         description: 'Description de test',
-        is_enabled: true,
+        is_enabled: true
     };
 
     const mockAction = {
@@ -82,14 +82,14 @@ describe('Area Endpoints (/api/areas)', () => {
         area_id: 1,
         action_code: 'cron',
         payload: { minute: 10 },
-        destroy: vi.fn(),
+        destroy: vi.fn()
     };
 
     const mockActionJSON = {
         id: 1,
         area_id: 1,
         action_code: 'cron',
-        payload: { minute: 10 },
+        payload: { minute: 10 }
     };
 
     const mockReaction = {
@@ -97,14 +97,14 @@ describe('Area Endpoints (/api/areas)', () => {
         area_id: 1,
         reaction_code: 'notify.sendNotification',
         payload: { topic: 'test', message: 'hello' },
-        destroy: vi.fn(),
+        destroy: vi.fn()
     };
 
     const mockReactionJSON = {
         id: 1,
         area_id: 1,
         reaction_code: 'notify.sendNotification',
-        payload: { topic: 'test', message: 'hello' },
+        payload: { topic: 'test', message: 'hello' }
     };
 
     describe('GET /api/areas', () => {
@@ -122,7 +122,7 @@ describe('Area Endpoints (/api/areas)', () => {
             expect(res.status).toBe(200);
             expect(res.body).toEqual([]);
         });
-  });
+    });
 
     describe('POST /api/areas', () => {
         it('should create a new area', async () => {
@@ -134,7 +134,7 @@ describe('Area Endpoints (/api/areas)', () => {
                 user_id: 1,
                 name: 'Test Area',
                 description: 'Description de test',
-                is_enabled: true,
+                is_enabled: true
             });
         });
 
@@ -195,13 +195,15 @@ describe('Area Endpoints (/api/areas)', () => {
             (Area.findOne as vi.Mock).mockResolvedValue(mockArea);
             (Action.create as vi.Mock).mockResolvedValue(mockAction);
             (schemaUtils.validatePayload as vi.Mock).mockReturnValue({ ok: true });
-            const res = await request(app).post('/api/areas/1/actions').send({ action_code: 'cron', payload: { minute: 10 } });
+            const res = await request(app)
+                .post('/api/areas/1/actions')
+                .send({ action_code: 'cron', payload: { minute: 10 } });
             expect(res.status).toBe(201);
             expect(res.body).toEqual(mockActionJSON);
             expect(Action.create).toHaveBeenCalledWith({
                 area_id: '1',
                 action_code: 'cron',
-                payload: { minute: 10 },
+                payload: { minute: 10 }
             });
         });
     });
@@ -224,7 +226,9 @@ describe('Area Endpoints (/api/areas)', () => {
             (Area.findOne as vi.Mock).mockResolvedValue(mockArea);
             (Reaction.create as vi.Mock).mockResolvedValue(mockReaction);
             (schemaUtils.validatePayload as vi.Mock).mockReturnValue({ ok: true });
-            const res = await request(app).post('/api/areas/1/reactions').send({ reaction_code: 'notify.sendNotification', payload: { topic: 'test', message: 'hello' } });
+            const res = await request(app)
+                .post('/api/areas/1/reactions')
+                .send({ reaction_code: 'notify.sendNotification', payload: { topic: 'test', message: 'hello' } });
             expect(res.status).toBe(201);
             expect(res.body).toEqual(mockReactionJSON);
             expect(Reaction.create).toHaveBeenCalled();

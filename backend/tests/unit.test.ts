@@ -1,12 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Response } from 'express';
-import {
-    getUserProfile,
-    updateUserProfile,
-    getUserServices,
-    getUsersAsAdmin,
-    deleteUserAsAdmin
-} from '@/controllers/userController.js';
+import { getUserProfile, updateUserProfile, getUserServices, getUsersAsAdmin, deleteUserAsAdmin } from '@/controllers/userController.js';
 import User from '@/models/user.js';
 import Service from '@/models/service.js';
 import Key from '@/models/key.js';
@@ -22,24 +16,24 @@ vi.mock('@/models/user.js', () => ({
         update: vi.fn(),
         destroy: vi.fn(),
         hasMany: vi.fn(),
-        getKey: vi.fn(),
-    },
+        getKey: vi.fn()
+    }
 }));
 
 vi.mock('@/models/service.js', () => ({
     default: {
-        findAll: vi.fn(),
-    },
+        findAll: vi.fn()
+    }
 }));
 
 vi.mock('@/models/key.js', () => ({
     default: {
-        findAll: vi.fn(),
-    },
+        findAll: vi.fn()
+    }
 }));
 
 vi.mock('@/utils/handlingErrors.js', () => ({
-    default: vi.fn(),
+    default: vi.fn()
 }));
 
 const mockResponse = () => {
@@ -65,7 +59,7 @@ describe('Tests Unitaires: userController', () => {
         expect(res.json).toHaveBeenCalledWith(mockUser);
     });
 
-    it('getUserProfile: devrait retourner 404 si l\'utilisateur n\'est pas trouvé', async () => {
+    it("getUserProfile: devrait retourner 404 si l'utilisateur n'est pas trouvé", async () => {
         (User.findOne as vi.Mock).mockResolvedValue(null);
         const req: GetUserProfileRequest = { user: { user_id: 1 } } as GetUserProfileRequest;
         const res = mockResponse();
@@ -82,19 +76,18 @@ describe('Tests Unitaires: userController', () => {
         expect(res.json).toHaveBeenCalledWith({ error: 'Unauthorized' });
     });
 
-
     it('should update user profile and hash password', async () => {
         const mockUser = {
             id: 1,
             name: 'Old Name',
-            update: vi.fn().mockResolvedValue(true),
+            update: vi.fn().mockResolvedValue(true)
         };
 
         (User.findOne as vi.Mock).mockResolvedValue(mockUser);
 
         const req: UpdateUserProfileRequest = {
             user: { user_id: 1 },
-            body: { name: 'New Name', password: 'newpassword123' },
+            body: { name: 'New Name', password: 'newpassword123' }
         } as UpdateUserProfileRequest;
 
         const res = mockResponse();
@@ -107,14 +100,14 @@ describe('Tests Unitaires: userController', () => {
         const mockUser = {
             id: 1,
             name: 'Old Name',
-            update: vi.fn().mockResolvedValue(true),
+            update: vi.fn().mockResolvedValue(true)
         };
 
         (User.findOne as vi.Mock).mockResolvedValue(mockUser);
 
         const req: UpdateUserProfileRequest = {
             user: { user_id: 1 },
-            body: { name: 'New Name', email: 'new@email.com' },
+            body: { name: 'New Name', email: 'new@email.com' }
         } as UpdateUserProfileRequest;
 
         const res = mockResponse();
@@ -127,11 +120,9 @@ describe('Tests Unitaires: userController', () => {
         const mockServices = [
             { code: 'google', name: 'Google', auth: 'oauth' },
             { code: 'github', name: 'GitHub', auth: 'oauth' },
-            { code: 'cron', name: 'Cron', auth: 'none' },
+            { code: 'cron', name: 'Cron', auth: 'none' }
         ];
-        const mockKeys = [
-            { service_code: 'google' },
-        ];
+        const mockKeys = [{ service_code: 'google' }];
 
         (User.findByPk as vi.Mock).mockResolvedValue({ id: 1 });
         (Service.findAll as vi.Mock).mockResolvedValue(mockServices);
@@ -143,7 +134,7 @@ describe('Tests Unitaires: userController', () => {
         expect(res.json).toHaveBeenCalledWith([
             { code: 'google', name: 'Google', auth: 'oauth', connected: true },
             { code: 'github', name: 'GitHub', auth: 'oauth', connected: false },
-            { code: 'cron', name: 'Cron', auth: 'none', connected: true },
+            { code: 'cron', name: 'Cron', auth: 'none', connected: true }
         ]);
     });
 
@@ -156,7 +147,6 @@ describe('Tests Unitaires: userController', () => {
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith(mockUsers);
     });
-
 
     it('should delete user as admin', async () => {
         const mockUser = { id: 1, destroy: vi.fn().mockResolvedValue(true) };
