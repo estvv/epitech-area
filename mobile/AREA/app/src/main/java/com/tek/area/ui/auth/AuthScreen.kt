@@ -429,8 +429,18 @@ fun AuthScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
-                            // onClick = onSignInWithGithub(),
-                            onClick = {},
+                            onClick = {
+                                val service = "github"
+                                val url =
+                                    "${apiBaseUrl}/api/services/$service/login?platform=mobile"
+                                authPreferences.setPendingOAuthService(service)
+
+                                try {
+                                    val customTabsIntent = CustomTabsIntent.Builder().build()
+                                    customTabsIntent.launchUrl(context, url.toUri())
+                                } catch (_: Exception) {
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.auth_oauth_github))

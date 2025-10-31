@@ -43,7 +43,7 @@ class MainViewModel(
                 val baseUrl = authPreferences.getApiBaseUrl()
 
                 when {
-                    (loginType == "google" /* || loginType == "github" */) && token != null -> {
+                    (loginType == "google" || loginType == "github") && token != null -> {
                         when (authRepository.refreshToken(loginType, token)) {
                             is ApiResult.Success -> {
                                 _startState.value = AppStartState.Authenticated
