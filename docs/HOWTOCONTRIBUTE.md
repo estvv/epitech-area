@@ -78,7 +78,7 @@ To add a service that only uses an API key, follow these steps:
 ########################################
 # ExampleService OAuth2 Credentials
 ########################################
-EXAMPLESERVICE_ROYALE_TOKEN
+EXAMPLESERVICE_TOKEN
 
 ```
 
