@@ -2,6 +2,7 @@ package com.tek.area.data.network
 
 import com.tek.area.BuildConfig
 import com.tek.area.data.model.ErrorResponse
+import com.tek.area.data.model.SaveApiKeyRequest
 import com.tek.area.data.model.UpdateUserResponse
 import com.tek.area.data.model.User
 import com.tek.area.data.model.UserServiceStatus
@@ -14,7 +15,11 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -106,6 +111,29 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
         } catch (e: Exception) {
             e.printStackTrace()
             ApiResult.Error(e.message ?: "An unknown error occurred fetching services")
+        }
+    }
+
+    suspend fun saveApiKey(serviceCode: String, apiKey: String): ApiResult<Unit> {
+        val authHeader = getAuthHeader() ?: return ApiResult.Error("User not logged in")
+        val baseUrl = getBaseUrl().removeSuffix("/api")
+
+        return try {
+            val response: HttpResponse = client.post("$baseUrl/api/services/$serviceCode/api-key") {
+                header("Cookie", authHeader)
+                contentType(ContentType.Application.Json)
+                setBody(SaveApiKeyRequest(api_key = apiKey))
+            }
+
+            if (response.status.isSuccess()) {
+                ApiResult.Success(Unit)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "Failed to save API key")
         }
     }
 }

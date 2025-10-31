@@ -19,6 +19,13 @@ sealed class AreasUiState {
     data class Error(val message: String) : AreasUiState()
 }
 
+sealed interface ServiceUpdateState {
+    object Idle : ServiceUpdateState
+    object Loading : ServiceUpdateState
+    object Success : ServiceUpdateState
+    data class Error(val message: String) : ServiceUpdateState
+}
+
 sealed interface ProfileUpdateState {
     object Idle : ProfileUpdateState
     object Loading : ProfileUpdateState
@@ -46,6 +53,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val _servicesState =
         MutableStateFlow<ApiResult<List<UserServiceStatus>>>(ApiResult.Error("Loading..."))
     val servicesState: StateFlow<ApiResult<List<UserServiceStatus>>> = _servicesState
+
+    private val _serviceUpdateState =
+        MutableStateFlow<ServiceUpdateState>(ServiceUpdateState.Idle)
+    val serviceUpdateState: StateFlow<ServiceUpdateState> = _serviceUpdateState
 
     init {
         getAreas()
@@ -197,6 +208,26 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearProfileUpdateState() {
         _profileUpdateState.value = ProfileUpdateState.Idle
+    }
+
+    fun saveApiKey(serviceCode: String, apiKey: String) {
+        viewModelScope.launch {
+            _serviceUpdateState.value = ServiceUpdateState.Loading
+            when (val result = profileApi.saveApiKey(serviceCode, apiKey)) {
+                is ApiResult.Success -> {
+                    _serviceUpdateState.value = ServiceUpdateState.Success
+                    fetchUserServices()
+                }
+
+                is ApiResult.Error -> {
+                    _serviceUpdateState.value = ServiceUpdateState.Error(result.message)
+                }
+            }
+        }
+    }
+
+    fun clearServiceUpdateState() {
+        _serviceUpdateState.value = ServiceUpdateState.Idle
     }
 
     fun logout() {

@@ -104,6 +104,11 @@
     <string name="profile_update_success">Profile updated successfully</string>
     <string name="profile_update_error">Failed to update profile: %s</string>
 
+    <string name="profile_label_api_key">API Key</string>
+    <string name="profile_button_save">Save</string>
+    <string name="service_update_success">Service connected successfully</string>
+    <string name="service_update_error">Failed to connect service: %s</string>
+
     <string name="unknown_error">Unknown error</string>
 
     <!-- Create Area Screen -->

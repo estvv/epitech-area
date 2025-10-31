@@ -57,6 +57,11 @@ data class UserServiceStatus(
 )
 
 @Serializable
+data class SaveApiKeyRequest(
+    val api_key: String
+)
+
+@Serializable
 data class RefreshTokenResponse(
     val token: String
 )

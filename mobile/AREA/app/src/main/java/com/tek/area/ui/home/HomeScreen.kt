@@ -106,6 +106,7 @@ fun HomeScreen(
     val userInfo by homeViewModel.userInfo.collectAsState()
     val profileUpdateState by homeViewModel.profileUpdateState.collectAsState()
     val servicesState by homeViewModel.servicesState.collectAsState()
+    val serviceUpdateState by homeViewModel.serviceUpdateState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
@@ -133,6 +134,25 @@ fun HomeScreen(
                     )
                 )
                 homeViewModel.clearProfileUpdateState()
+            }
+
+            else -> {}
+        }
+
+        when (val state = serviceUpdateState) {
+            is ServiceUpdateState.Success -> {
+                snackbarHostState.showSnackbar(context.getString(R.string.service_update_success))
+                homeViewModel.clearServiceUpdateState()
+            }
+
+            is ServiceUpdateState.Error -> {
+                snackbarHostState.showSnackbar(
+                    context.getString(
+                        R.string.service_update_error,
+                        state.message
+                    )
+                )
+                homeViewModel.clearServiceUpdateState()
             }
 
             else -> {}
@@ -273,6 +293,9 @@ fun HomeScreen(
                         },
                         onProfileUpdate = { name, password ->
                             homeViewModel.updateProfile(name, password)
+                        },
+                        onSaveApiKey = { serviceId, isEnabled ->
+                            homeViewModel.saveApiKey(serviceId, isEnabled)
                         }
                     )
                 }

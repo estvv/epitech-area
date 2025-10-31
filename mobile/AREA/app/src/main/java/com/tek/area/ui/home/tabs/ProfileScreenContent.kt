@@ -137,61 +137,114 @@ fun CircleInitialAvatar(
 
 @Composable
 fun ServiceCard(
-    service: UserServiceStatus
+    service: UserServiceStatus,
+    onSaveApiKey: (String, String) -> Unit,
+    onConnectOAuth: (String) -> Unit,
+    onDisconnect: (String) -> Unit
 ) {
     val icon = remember(service.code) {
         getIconForService(service.code)
     }
+
+    var apiKey by rememberSaveable { mutableStateOf("") }
+    var showApiKey by rememberSaveable { mutableStateOf(false) }
 
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.secondary
         )
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp), // Adjusted padding
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(imageVector = icon, contentDescription = service.name)
-            Text(
-                text = service.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            if (service.authType != "none") {
-                Button(
-                    onClick = { /* Do nothing for preview */ },
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (service.connected) {
-                            MaterialTheme.colorScheme.surface
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        }
-                    )
-                ) {
-                    Text(
-                        text = if (service.connected)
-                            stringResource(R.string.profile_button_disconnect)
-                        else
-                            stringResource(R.string.profile_button_connect),
-                        color = if (service.connected) {
-                            MaterialTheme.colorScheme.onBackground
-                        } else {
-                            MaterialTheme.colorScheme.onPrimary
-                        }
-                    )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(imageVector = icon, contentDescription = service.name)
+                Text(
+                    text = service.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+
+                if (service.authType != "none") {
+                    Button(
+                        onClick = {
+                            if (!service.connected) {
+                                if (service.authType == "oauth") {
+                                    onConnectOAuth(service.code)
+                                }
+                            } else {
+                                onDisconnect(service.code)
+                            }
+                        },
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (service.connected) {
+                                MaterialTheme.colorScheme.surface
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            }
+                        ),
+                        modifier = if (service.authType == "api_key" && !service.connected) Modifier.alpha(
+                            0f
+                        ) else Modifier,
+                        enabled = !(service.authType == "api_key" && !service.connected) // Disable if it's the hidden placeholder
+                    ) {
+                        Text(
+                            text = if (service.connected)
+                                stringResource(R.string.profile_button_disconnect)
+                            else
+                                stringResource(R.string.profile_button_connect),
+                            color = if (service.connected) {
+                                MaterialTheme.colorScheme.onBackground
+                            } else {
+                                MaterialTheme.colorScheme.onPrimary
+                            }
+                        )
+                    }
+                } else {
+                    Button(
+                        onClick = {},
+                        shape = RoundedCornerShape(24.dp),
+                        modifier = Modifier.alpha(0f)
+                    ) {}
                 }
-            } else {
+            }
+
+            if (service.authType == "api_key" && !service.connected) {
+                OutlinedTextField(
+                    value = apiKey,
+                    onValueChange = { apiKey = it },
+                    label = { Text(stringResource(R.string.profile_label_api_key)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    visualTransformation = if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    trailingIcon = {
+                        IconButton(onClick = { showApiKey = !showApiKey }) {
+                            Icon(
+                                imageVector = if (showApiKey) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                contentDescription = stringResource(R.string.profile_show_password)
+                            )
+                        }
+                    }
+                )
                 Button(
-                    onClick = { /* Do nothing for preview */ },
-                    shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.alpha(0f)
+                    onClick = { onSaveApiKey(service.code, apiKey) },
+                    enabled = apiKey.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
+                    Text(stringResource(R.string.profile_button_save))
                 }
             }
         }
@@ -204,7 +257,8 @@ fun ProfileScreenContent(
     servicesState: ApiResult<List<UserServiceStatus>>,
     profileUpdateState: ProfileUpdateState,
     onLogout: () -> Unit,
-    onProfileUpdate: (String, String) -> Unit
+    onProfileUpdate: (String, String) -> Unit,
+    onSaveApiKey: (String, String) -> Unit
 ) {
     val currentUserNameState =
         rememberSaveable(userInfo?.name) { mutableStateOf(userInfo?.name ?: "") }
@@ -381,7 +435,12 @@ fun ProfileScreenContent(
                         when (servicesState) {
                             is ApiResult.Success -> {
                                 servicesState.data.forEach { service ->
-                                    ServiceCard(service = service)
+                                    ServiceCard(
+                                        service = service,
+                                        onSaveApiKey = onSaveApiKey,
+                                        onConnectOAuth = {},
+                                        onDisconnect = {}
+                                    )
                                 }
                             }
 
@@ -541,7 +600,8 @@ fun ProfileScreenContentPreview() {
             ),
             profileUpdateState = ProfileUpdateState.Idle,
             onLogout = {},
-            onProfileUpdate = { _, _ -> }
+            onProfileUpdate = { _, _ -> },
+            onSaveApiKey = { _, _ -> }
         )
     }
 }
