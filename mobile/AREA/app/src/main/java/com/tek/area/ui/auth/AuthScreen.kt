@@ -150,6 +150,18 @@ fun AuthScreen(
 
     val focusManager = LocalFocusManager.current
 
+    fun launchOAuth(serviceCode: String) {
+        val url =
+            "${apiBaseUrl}/api/services/$serviceCode/login?platform=mobile"
+        authPreferences.setPendingOAuthService(serviceCode)
+
+        try {
+            val customTabsIntent = CustomTabsIntent.Builder().build()
+            customTabsIntent.launchUrl(context, url.toUri())
+        } catch (_: Exception) {
+        }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
@@ -429,16 +441,7 @@ fun AuthScreen(
                         // Social buttons
                         OutlinedButton(
                             onClick = {
-                                val service = "google"
-                                val url =
-                                    "${apiBaseUrl}/api/services/$service/login?platform=mobile"
-                                authPreferences.setPendingOAuthService(service)
-
-                                try {
-                                    val customTabsIntent = CustomTabsIntent.Builder().build()
-                                    customTabsIntent.launchUrl(context, url.toUri())
-                                } catch (_: Exception) {
-                                }
+                                launchOAuth("google")
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -447,16 +450,7 @@ fun AuthScreen(
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
                             onClick = {
-                                val service = "github"
-                                val url =
-                                    "${apiBaseUrl}/api/services/$service/login?platform=mobile"
-                                authPreferences.setPendingOAuthService(service)
-
-                                try {
-                                    val customTabsIntent = CustomTabsIntent.Builder().build()
-                                    customTabsIntent.launchUrl(context, url.toUri())
-                                } catch (_: Exception) {
-                                }
+                                launchOAuth("github")
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
