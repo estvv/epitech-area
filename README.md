@@ -4,7 +4,7 @@ Workflow automation solution with web and mobile interfaces. Similar to N8N or Z
 
 ## Start the project
 ```bash
-Docker-compose up --build
+docker-compose up --build
 ```
 
 
