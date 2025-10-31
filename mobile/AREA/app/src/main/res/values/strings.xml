@@ -36,6 +36,12 @@
     <string name="auth_oauth_microsoft">Sign in with Microsoft</string>
     <string name="auth_password_mismatch">Passwords do not match</string>
 
+    <string name="auth_forgot_password">Forgot Password?</string>
+    <string name="auth_forgot_password_title">Reset Password</string>
+    <string name="auth_forgot_password_text">Enter your email address and we will send you a link to reset your password.</string>
+    <string name="auth_forgot_password_button_send">Send Link</string>
+    <string name="auth_forgot_password_success">If an account with that email exists, a reset link has been sent.</string>
+
     <!-- Home Screen -->
     <string name="home_bottom_nav_home">Home</string>
     <string name="home_bottom_nav_areas">AREAs</string>
@@ -104,6 +110,11 @@
     <string name="profile_update_success">Profile updated successfully</string>
     <string name="profile_update_error">Failed to update profile: %s</string>
 
+    <string name="profile_label_api_key">API Key</string>
+    <string name="profile_button_save">Save</string>
+    <string name="service_update_success">Service connected successfully</string>
+    <string name="service_update_error">Failed to connect service: %s</string>
+
     <string name="unknown_error">Unknown error</string>
 
     <!-- Create Area Screen -->
@@ -136,4 +147,11 @@
     <string name="edit_area_save_success">AREA updated successfully!</string>
     <string name="edit_area_save_error">Failed to save AREA: %s</string>
     <string name="edit_area_enable_area">Enable AREA</string>
+
+    <string name="dialog_cancel">Cancel</string>
+    <string name="service_disconnect_confirm_title">Disconnect %s?</string>
+    <string name="service_disconnect_confirm_text">Are you sure you want to disconnect %s? This may break your active AREAs.</string>
+    <string name="service_disconnect_confirm_button">Disconnect</string>
+    <string name="service_disconnect_success">Service disconnected successfully</string>
+    <string name="service_disconnect_error">Failed to disconnect service: %s</string>
 </resources>

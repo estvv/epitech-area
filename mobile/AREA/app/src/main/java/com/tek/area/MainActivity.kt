@@ -51,13 +51,12 @@ class MainActivity : ComponentActivity() {
                     if (service != null) {
                         authPrefs.setUserToken(token)
                         authPrefs.setLoginType(service)
-
-                        val restartIntent = Intent(this, MainActivity::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        }
-                        startActivity(restartIntent)
-                        finish()
                     }
+                    val restartIntent = Intent(this, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    }
+                    startActivity(restartIntent)
+                    finish()
                 }
             }
         }

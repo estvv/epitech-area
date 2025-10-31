@@ -26,26 +26,22 @@ import kotlinx.serialization.json.JsonPrimitive
 data class CreateAreaUiState(
     val currentStep: Int = 0, // 0: Action, 1: Reaction, 2: Summary
 
-    // Action selection state
     val actionServices: List<ServiceActions> = emptyList(),
     val availableActions: List<Action> = emptyList(),
     val selectedActionService: String? = null,
     val selectedAction: Action? = null,
     val actionPayload: Map<String, String> = emptyMap(),
 
-    // Reaction selection state
     val reactionServices: List<ServiceReactions> = emptyList(),
     val availableReactions: List<Reaction> = emptyList(),
     val selectedReactionService: String? = null,
     val selectedReaction: Reaction? = null,
     val reactionPayload: Map<String, String> = emptyMap(),
 
-    // Summary state
     val areaName: String = "",
     val areaDescription: String = "",
     val isEnabledOnCreate: Boolean = true,
 
-    // API state
     val isLoading: Boolean = false,
     val creationError: String? = null
 )
@@ -85,8 +81,8 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
             currentState.copy(
                 selectedActionService = serviceCode,
                 availableActions = service?.actions ?: emptyList(),
-                selectedAction = null, // Reset action selection
-                actionPayload = emptyMap() // Reset payload
+                selectedAction = null,
+                actionPayload = emptyMap()
             )
         }
     }
@@ -95,7 +91,6 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update {
             it.copy(
                 selectedAction = action,
-                // Initialize payload map with default values if they exist
                 actionPayload = action.payloadSchema.properties.mapValues { (_, property) ->
                     property.default ?: ""
                 }
@@ -118,8 +113,8 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
             currentState.copy(
                 selectedReactionService = serviceCode,
                 availableReactions = service?.reactions ?: emptyList(),
-                selectedReaction = null, // Reset reaction selection
-                reactionPayload = emptyMap() // Reset payload
+                selectedReaction = null,
+                reactionPayload = emptyMap()
             )
         }
     }
@@ -199,7 +194,7 @@ class CreateAreaViewModel(application: Application) : AndroidViewModel(applicati
                 when (propertyType) {
                     "number" -> JsonPrimitive(value.toIntOrNull() ?: 0)
                     "boolean" -> JsonPrimitive(value.toBooleanStrictOrNull() ?: false)
-                    else -> JsonPrimitive(value) // Default to string
+                    else -> JsonPrimitive(value)
                 }
             }
     }

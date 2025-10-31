@@ -3,6 +3,7 @@ package com.tek.area.ui.auth
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -114,6 +116,8 @@ fun AuthScreen(
     val context = LocalContext.current
     val authPreferences = remember { AuthPreferences(context) }
 
+    var showForgotPasswordDialog by rememberSaveable { mutableStateOf(false) }
+
     LaunchedEffect(uiState) {
         when (val state = uiState) {
             is AuthUiState.Success -> onLoginSuccess()
@@ -122,6 +126,13 @@ fun AuthScreen(
                 isLogin = true
                 snackbarHostState.showSnackbar(
                     message = "Registration successful! Please check your email to confirm your account."
+                )
+                viewModel.resetState()
+            }
+
+            is AuthUiState.ForgotPasswordSuccess -> {
+                snackbarHostState.showSnackbar(
+                    message = context.getString(R.string.auth_forgot_password_success)
                 )
                 viewModel.resetState()
             }
@@ -139,6 +150,18 @@ fun AuthScreen(
 
     val focusManager = LocalFocusManager.current
 
+    fun launchOAuth(serviceCode: String) {
+        val url =
+            "${apiBaseUrl}/api/services/$serviceCode/login?platform=mobile"
+        authPreferences.setPendingOAuthService(serviceCode)
+
+        try {
+            val customTabsIntent = CustomTabsIntent.Builder().build()
+            customTabsIntent.launchUrl(context, url.toUri())
+        } catch (_: Exception) {
+        }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
@@ -152,7 +175,6 @@ fun AuthScreen(
                     })
                 }
         ) {
-            // Header
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -176,7 +198,6 @@ fun AuthScreen(
                 }
             }
 
-            // Content
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -352,6 +373,12 @@ fun AuthScreen(
                                     )
                                 }
                             }
+
+                            if (isLogin) {
+                                TextButton(onClick = { showForgotPasswordDialog = true }) {
+                                    Text(stringResource(R.string.auth_forgot_password))
+                                }
+                            }
                         }
 
                         Spacer(Modifier.height(12.dp))
@@ -385,7 +412,6 @@ fun AuthScreen(
 
                         Spacer(Modifier.height(16.dp))
 
-                        // Separator
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
@@ -409,19 +435,9 @@ fun AuthScreen(
 
                         Spacer(Modifier.height(12.dp))
 
-                        // Social buttons
                         OutlinedButton(
                             onClick = {
-                                val service = "google"
-                                val url =
-                                    "${apiBaseUrl}/api/services/$service/login?platform=mobile"
-                                authPreferences.setPendingOAuthService(service)
-
-                                try {
-                                    val customTabsIntent = CustomTabsIntent.Builder().build()
-                                    customTabsIntent.launchUrl(context, url.toUri())
-                                } catch (_: Exception) {
-                                }
+                                launchOAuth("google")
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -430,16 +446,7 @@ fun AuthScreen(
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
                             onClick = {
-                                val service = "github"
-                                val url =
-                                    "${apiBaseUrl}/api/services/$service/login?platform=mobile"
-                                authPreferences.setPendingOAuthService(service)
-
-                                try {
-                                    val customTabsIntent = CustomTabsIntent.Builder().build()
-                                    customTabsIntent.launchUrl(context, url.toUri())
-                                } catch (_: Exception) {
-                                }
+                                launchOAuth("github")
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -468,6 +475,54 @@ fun AuthScreen(
                 }
             }
         }
+    }
+
+    if (showForgotPasswordDialog) {
+        var forgotPasswordEmail by rememberSaveable(email) { mutableStateOf(email) }
+
+        AlertDialog(
+            onDismissRequest = { showForgotPasswordDialog = false },
+            title = { Text(stringResource(R.string.auth_forgot_password_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.auth_forgot_password_text))
+                    OutlinedTextField(
+                        value = forgotPasswordEmail,
+                        onValueChange = { forgotPasswordEmail = it },
+                        label = { Text(stringResource(R.string.auth_email)) },
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Done,
+                            keyboardType = KeyboardType.Email
+                        ),
+                        keyboardActions = KeyboardActions(onDone = {
+                            if (emailRegex.matches(forgotPasswordEmail)) {
+                                viewModel.forgotPassword(forgotPasswordEmail)
+                                showForgotPasswordDialog = false
+                            }
+                        }),
+                        isError = !emailRegex.matches(forgotPasswordEmail) && forgotPasswordEmail.isNotEmpty(),
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.forgotPassword(forgotPasswordEmail)
+                        showForgotPasswordDialog = false
+                    },
+                    enabled = emailRegex.matches(forgotPasswordEmail) && !isLoading
+                ) {
+                    Text(stringResource(R.string.auth_forgot_password_button_send))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showForgotPasswordDialog = false }) {
+                    Text(stringResource(R.string.dialog_cancel))
+                }
+            }
+        )
     }
 }
 

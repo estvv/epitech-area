@@ -20,6 +20,7 @@ sealed interface AuthUiState {
     data class Error(val message: String) : AuthUiState
     object Success : AuthUiState
     object RegisterSuccess : AuthUiState
+    object ForgotPasswordSuccess : AuthUiState
 }
 
 class AuthViewModel(
@@ -92,9 +93,19 @@ class AuthViewModel(
         }
     }
 
-    fun saveTokenAndLogin(token: String) {
-        authPreferences.setUserToken(token)
-        _uiState.update { AuthUiState.Success }
+    fun forgotPassword(email: String) {
+        viewModelScope.launch {
+            _uiState.update { AuthUiState.Loading }
+            val currentBaseUrl = _apiBaseUrl.value
+
+            val result = repository.forgotPassword(currentBaseUrl, email)
+            _uiState.update {
+                when (result) {
+                    is ApiResult.Success -> AuthUiState.ForgotPasswordSuccess
+                    is ApiResult.Error -> AuthUiState.Error(result.message)
+                }
+            }
+        }
     }
 
     fun resetState() {

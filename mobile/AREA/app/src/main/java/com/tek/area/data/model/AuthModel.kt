@@ -49,6 +49,8 @@ data class UpdateUserResponse(
 
 @Serializable
 data class UserServiceStatus(
+    @SerialName("global_service_code")
+    val globalServiceCode: String,
     val code: String,
     val name: String,
     @SerialName("auth")
@@ -57,6 +59,16 @@ data class UserServiceStatus(
 )
 
 @Serializable
+data class SaveApiKeyRequest(
+    val api_key: String
+)
+
+@Serializable
 data class RefreshTokenResponse(
     val token: String
+)
+
+@Serializable
+data class ForgotPasswordRequest(
+    val email: String
 )

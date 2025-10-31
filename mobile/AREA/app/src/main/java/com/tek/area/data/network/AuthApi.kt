@@ -1,6 +1,7 @@
 package com.tek.area.data.network
 
 import com.tek.area.data.model.ErrorResponse
+import com.tek.area.data.model.ForgotPasswordRequest
 import com.tek.area.data.model.LoginRequest
 import com.tek.area.data.model.LoginResponse
 import com.tek.area.data.model.RefreshTokenResponse
@@ -119,6 +120,25 @@ class AuthApi {
             }
         } catch (e: Exception) {
             ApiResult.Error(e.message ?: "Token refresh failed")
+        }
+    }
+
+    suspend fun forgotPassword(baseUrl: String, request: ForgotPasswordRequest): ApiResult<Unit> {
+        return try {
+            val response: HttpResponse = client.post("$baseUrl/api/auth/forgot-password") {
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }
+
+            if (response.status.isSuccess()) {
+                ApiResult.Success(Unit)
+            } else {
+                val errorResponse = response.body<ErrorResponse>()
+                ApiResult.Error(errorResponse.error)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ApiResult.Error(e.message ?: "An unknown error occurred")
         }
     }
 }
