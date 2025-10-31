@@ -16,42 +16,33 @@ interface AuthenticatedUser {
     email: string;
 }
 
-const FRONTEND_REDIRECT_URI = process.env.SECURE_FRONTEND_URL!;
-
 export default class GithubService implements IService {
     // eslint-disable-next-line class-methods-use-this
     async login(req: Request, res: Response, next: NextFunction): Promise<void> {
+        const platform = req.query.platform || 'web';
         passport.authenticate('github', {
             scope: ['user', 'repo'],
-            session: false
+            session: false,
+            state: JSON.stringify({ platform })
         })(req, res, next);
-        console.log('GitHub Login initiated');
+        console.log('GitHub Login initiated', platform);
     }
 
     // eslint-disable-next-line class-methods-use-this
     async callback(req: Request, res: Response): Promise<void> {
         passport.authenticate(
             'github',
-            { session: false, failureRedirect: `${FRONTEND_REDIRECT_URI}/auth/login` },
-            (err: Error | null, user: AuthenticatedUser | false) => {
-                if (err) {
-                    console.error('GitHub OAuth error:', err);
+            { session: false, failureRedirect: `${process.env.SECURE_FRONTEND_URL!}/auth/login` },
+            async (err: Error | null, user: AuthenticatedUser | false) => {
+                if (err || !user) {
                     res.status(401).json({ error: 'GitHub authentication failed.' });
                     return;
                 }
-                if (!user) {
-                    res.status(401).json({ error: 'GitHub authentication failed: no user returned.' });
-                    return;
-                }
-
                 const token = jwt.sign(
                     { user_id: (user as AuthenticatedUser).id, email: (user as AuthenticatedUser).email },
                     process.env.JWT_SECRET!,
-                    {
-                        expiresIn: '1year'
-                    }
+                    { expiresIn: '1year' }
                 );
-
                 res.cookie('authcookie', token, {
                     maxAge: 4 * 60 * 60 * 1000,
                     httpOnly: true,
@@ -59,14 +50,50 @@ export default class GithubService implements IService {
                     secure: process.env.NODE_ENV === 'production'
                 });
 
-                res.redirect(process.env.SECURE_FRONTEND_URL!);
+                let platform = 'web';
+                if (req.query.state) {
+                    try {
+                        platform = JSON.parse(req.query.state as string).platform || 'web';
+                    } catch (error) {
+                        console.log('Error parsing state parameter:', error);
+                    }
+                }
+                const redirectUrl =
+                    platform === 'web'
+                        ? `${process.env.SECURE_FRONTEND_URL}/profile?success=true&service=github`
+                        : `com.tek.area://auth/callback?token=${token}`;
+                res.redirect(redirectUrl);
             }
         )(req, res);
     }
 
     // eslint-disable-next-line class-methods-use-this
     async refreshToken(req: Request, res: Response): Promise<void> {
-        res.status(200).json({ message: "GitHub doesn't support refresh tokens" });
+        const user_id = getUserIdFromExpiredToken(req);
+
+        if (!user_id) {
+            console.log('user_id not found:', user_id);
+            res.status(401).json({ error: 'Unauthorized: user not logged in.' });
+            return;
+        }
+
+        console.log('User ID for token refresh:', user_id);
+
+        try {
+            const user = await User.findByPk(user_id);
+            const token = jwt.sign({ user_id: (user as User).id, email: (user as User).email }, process.env.JWT_SECRET!, { expiresIn: '1h' });
+
+            res.cookie('authcookie', token, {
+                maxAge: 4 * 60 * 60 * 1000,
+                httpOnly: true,
+                sameSite: 'lax',
+                secure: process.env.NODE_ENV === 'production'
+            });
+
+            res.json({ token });
+        } catch (err) {
+            res.status(500).json({ error: String(err) });
+        }
     }
 
     // eslint-disable-next-line class-methods-use-this

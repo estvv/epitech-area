@@ -176,7 +176,6 @@ fun OnboardingScreen(
             }
         }
 
-        // Navigation
         Row(
             modifier = Modifier
                 .fillMaxWidth()

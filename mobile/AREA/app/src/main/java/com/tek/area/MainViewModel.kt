@@ -34,35 +34,57 @@ class MainViewModel(
 
     private fun checkInitialState() {
         viewModelScope.launch {
+            _startState.value = AppStartState.Loading
             if (!onboardingPreferences.isOnboardingCompleted()) {
                 _startState.value = AppStartState.NeedsOnboarding
-            } else if (!authPreferences.isLoggedIn()) {
-                _startState.value = AppStartState.NeedsAuthentication
             } else {
-                val email = authPreferences.getUserEmail()
-                val password = authPreferences.getUserPassword()
+                val loginType = authPreferences.getLoginType()
+                val token = authPreferences.getUserToken()
+                val baseUrl = authPreferences.getApiBaseUrl()
 
-                val baseUrl = authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL
+                when {
+                    (loginType == "google" || loginType == "github") && token != null -> {
+                        when (authRepository.refreshToken(loginType, token)) {
+                            is ApiResult.Success -> {
+                                _startState.value = AppStartState.Authenticated
+                            }
 
-                if (email == null || password == null) {
-                    authPreferences.clear() // Logout
-                    _startState.value = AppStartState.NeedsAuthentication
-                } else {
-                    val result = authRepository.login(
-                        baseUrl,
-                        LoginRequest(email, password),
-                        UserData(email, password)
-                    )
-
-                    when (result) {
-                        is ApiResult.Success -> {
-                            _startState.value = AppStartState.Authenticated
+                            is ApiResult.Error -> {
+                                _startState.value = AppStartState.NeedsAuthentication
+                            }
                         }
+                    }
 
-                        is ApiResult.Error -> {
-                            authPreferences.clear() // Logout
+                    loginType == "password" && token != null -> {
+                        val email = authPreferences.getUserEmail()
+                        val password = authPreferences.getUserPassword()
+                        val currentBaseUrl =
+                            baseUrl ?: BuildConfig.API_BASE_URL.removeSuffix("/api")
+
+                        if (email == null || password == null) {
+                            authPreferences.clear()
                             _startState.value = AppStartState.NeedsAuthentication
+                        } else {
+                            when (authRepository.login(
+                                currentBaseUrl,
+                                LoginRequest(email, password),
+                                UserData(email, password)
+                            )) {
+                                is ApiResult.Success -> {
+                                    _startState.value = AppStartState.Authenticated
+                                }
+
+                                is ApiResult.Error -> {
+                                    authPreferences.clear()
+                                    _startState.value = AppStartState.NeedsAuthentication
+                                }
+                            }
                         }
+                    }
+
+                    else -> {
+                        authPreferences.clear()
+                        _startState.value = AppStartState.NeedsAuthentication
                     }
                 }
             }

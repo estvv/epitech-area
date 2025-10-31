@@ -5,6 +5,7 @@ import axios from 'axios';
 import { authenticateToken } from '@/middlewares/authMiddleware.js';
 import { IService } from '@/types/services.js';
 import User from '@/models/user.js';
+import jwt from 'jsonwebtoken';
 
 dotenv.config();
 
@@ -17,12 +18,14 @@ export default class SpotifyService implements IService {
     // eslint-disable-next-line
     async login(req: Request, res: Response): Promise<void> {
         authenticateToken(req, res, async () => {
+            const platform = req.query.platform || 'web';
             const params = querystring.stringify({
                 response_type: 'code',
                 client_id: CLIENT_ID,
                 scope: SCOPE,
                 redirect_uri: REDIRECT_URI,
-                show_dialog: true
+                show_dialog: true,
+                state: JSON.stringify({ platform })
             });
             res.redirect(`https://accounts.spotify.com/authorize?${params}`);
         });
@@ -64,7 +67,16 @@ export default class SpotifyService implements IService {
                 }
                 await user?.updateKeys('spotify', { api_key: access_token, refresh_key: refresh_token, expires_in });
 
-                res.redirect(`${process.env.SECURE_FRONTEND_URL}/profile?success=true&service=spotify`);
+                let platform = 'web';
+                if (req.query.state) {
+                    try {
+                        platform = JSON.parse(req.query.state as string).platform || 'web';
+                    } catch (error) {
+                        console.log('Error parsing state parameter:', error);
+                    }
+                }
+                const redirectUrl = platform === 'web' ? process.env.SECURE_FRONTEND_URL! : `com.tek.area://auth/callback?token=${access_token}`;
+                res.redirect(`${redirectUrl}/profile?success=true&service=spotify`);
             } catch (err) {
                 if (err instanceof Error) {
                     res.status(500).json({ error: err.message });
@@ -109,8 +121,16 @@ export default class SpotifyService implements IService {
                 const { access_token, expires_in } = response.data;
 
                 await user?.updateKeys('spotify', { api_key: access_token, refresh_key: userRefreshToken, expires_in });
+                const token = jwt.sign({ user_id: (user as User).id, email: (user as User).email }, process.env.JWT_SECRET!, { expiresIn: '1h' });
 
-                res.json({ access_token, expires_in });
+                res.cookie('authcookie', token, {
+                    maxAge: 4 * 60 * 60 * 1000,
+                    httpOnly: true,
+                    sameSite: 'lax',
+                    secure: process.env.NODE_ENV === 'production'
+                });
+
+                res.json({ access_token, expires_in, token });
             } catch (err) {
                 res.status(500).json({ error: String(err) });
             }

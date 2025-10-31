@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" version="28.2.5" pages="2">
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36" version="28.2.8" pages="2">
   <diagram name="classes" id="_KOuYXW-K86HVHgjmstN">
     <mxGraphModel dx="1042" dy="672" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
@@ -161,27 +161,30 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="jkFCIFEHAKY8Iz3Y88Fg-6" target="jkFCIFEHAKY8Iz3Y88Fg-12" edge="1">
+        <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="3nN9fZrtFavKIb-Mn7t5-1" target="jkFCIFEHAKY8Iz3Y88Fg-12" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-16" value="If the action is triggered" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="jkFCIFEHAKY8Iz3Y88Fg-15" vertex="1" connectable="0">
           <mxGeometry x="0.0733" relative="1" as="geometry">
-            <mxPoint as="offset" />
+            <mxPoint x="2" y="2" as="offset" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="3nN9fZrtFavKIb-Mn7t5-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="jkFCIFEHAKY8Iz3Y88Fg-6" target="3nN9fZrtFavKIb-Mn7t5-1">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-6" value="Run the Handler linked to the action with the correct payload" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#b1ddf0;strokeColor=#10739e;" parent="1" vertex="1">
           <mxGeometry x="-280" y="320" width="200" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="jkFCIFEHAKY8Iz3Y88Fg-12" target="jkFCIFEHAKY8Iz3Y88Fg-18" edge="1">
+        <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" parent="1" source="jkFCIFEHAKY8Iz3Y88Fg-12" target="jkFCIFEHAKY8Iz3Y88Fg-18" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-35" value="Add Event in Queue" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="jkFCIFEHAKY8Iz3Y88Fg-19" vertex="1" connectable="0">
           <mxGeometry x="-0.1033" y="2" relative="1" as="geometry">
-            <mxPoint as="offset" />
+            <mxPoint x="-32" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-12" value="Add an event with detail in the Redis Queue" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#b1ddf0;strokeColor=#10739e;" parent="1" vertex="1">
-          <mxGeometry x="-240" y="440" width="120" height="60" as="geometry" />
+          <mxGeometry x="-240" y="564" width="120" height="60" as="geometry" />
         </mxCell>
         <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" source="jkFCIFEHAKY8Iz3Y88Fg-17" target="jkFCIFEHAKY8Iz3Y88Fg-18" edge="1">
           <mxGeometry relative="1" as="geometry" />
@@ -260,6 +263,9 @@
         </mxCell>
         <mxCell id="jkFCIFEHAKY8Iz3Y88Fg-41" value="The reaction is triggered" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fad9d5;strokeColor=#ae4132;" parent="1" vertex="1">
           <mxGeometry x="240" y="800" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="3nN9fZrtFavKIb-Mn7t5-1" value="Hooker" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="-240" y="440" width="120" height="60" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

@@ -33,6 +33,12 @@
     <string name="auth_oauth_microsoft">Se connecter avec Microsoft</string>
     <string name="auth_password_mismatch">Les mots de passe ne correspondent pas</string>
 
+    <string name="auth_forgot_password">Mot de passe oublié ?</string>
+    <string name="auth_forgot_password_title">Réinitialiser le mot de passe</string>
+    <string name="auth_forgot_password_text">Entrez votre adresse e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.</string>
+    <string name="auth_forgot_password_button_send">Envoyer le lien</string>
+    <string name="auth_forgot_password_success">Si un compte avec cet e-mail existe, un lien de réinitialisation a été envoyé.</string>
+
     <!-- Home Screen -->
     <string name="home_bottom_nav_home">Accueil</string>
     <string name="home_bottom_nav_areas">AREAs</string>
@@ -52,6 +58,7 @@
     <string name="home_desc_profile">Gérez votre compte et vos préférences</string>
 
     <string name="home_screen_areas">Écran des AREAs</string>
+    <string name="home_screen_no_areas">Vous n\'avez pas encore d\'AREA</string>
     <string name="home_screen_create">Écran de création</string>
     <string name="home_screen_activity">Écran d\'activité</string>
     <string name="home_screen_profile">Écran de profil</string>
@@ -100,6 +107,11 @@
     <string name="profile_update_success">Profil mis à jour avec succès</string>
     <string name="profile_update_error">Échec de la mise à jour du profil : %s</string>
 
+    <string name="profile_label_api_key">Clé API</string>
+    <string name="profile_button_save">Sauvegarder</string>
+    <string name="service_update_success">Service connecté avec succès</string>
+    <string name="service_update_error">Échec de la connexion au service : %s</string>
+
     <string name="unknown_error">Erreur inconnue</string>
 
     <!-- Create Area Screen -->
@@ -118,7 +130,7 @@
     <string name="create_area_configure_reaction_title">Configurer la réaction : %s</string>
     <string name="create_area_reaction_variables_title">Variables disponibles depuis l\'Action :</string>
     <string name="create_area_reaction_variables_explanation">Vous pouvez utiliser ces variables comme {nom_variable} dans les champs ci-dessous.</string>
-    
+
     <string name="create_area_step3_title">Étape 3 : Résumé</string>
     <string name="create_area_name_label">Nom de l\'AREA*</string>
     <string name="create_area_description_label">Description de l\'AREA</string>
@@ -133,4 +145,10 @@
     <string name="edit_area_save_error">Échec de l’enregistrement de l\'AREA : %s</string>
     <string name="edit_area_enable_area">Activer l\'AREA</string>
 
+    <string name="dialog_cancel">Annuler</string>
+    <string name="service_disconnect_confirm_title">Déconnecter %s ?</string>
+    <string name="service_disconnect_confirm_text">Êtes-vous sûr de vouloir déconnecter %s ? Cela pourrait casser vos AREAs actives.</string>
+    <string name="service_disconnect_confirm_button">Déconnecter</string>
+    <string name="service_disconnect_success">Service déconnecté avec succès</string>
+    <string name="service_disconnect_error">Échec de la déconnexion du service : %s</string>
 </resources>
