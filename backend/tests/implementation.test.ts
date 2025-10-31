@@ -14,7 +14,7 @@ vi.mock('axios', () => ({
 
 async function seedDatabaseForTest() {
     await models.Service.bulkCreate([
-        { code: 'system', name: 'System', auth: 'none' },
+        { code: 'system', global_service_code: 'system', name: 'System', auth: 'none' },
     ]);
 
     await models.ActionCatalog.bulkCreate([
