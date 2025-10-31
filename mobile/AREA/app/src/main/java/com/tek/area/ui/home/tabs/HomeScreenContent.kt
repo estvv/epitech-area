@@ -331,7 +331,7 @@ fun HomeScreenContent(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     if (areasList.isEmpty()) {
-                        Text (
+                        Text(
                             stringResource(R.string.home_screen_no_areas),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(vertical = 32.dp)
@@ -382,17 +382,20 @@ fun HomeScreenContentPreview() {
             servicesList = listOf(
                 UserServiceStatus(
                     "gmail",
+                    "google",
                     "Gmail",
                     "oauth2",
                     true
                 ),
                 UserServiceStatus(
                     "googlecalendar",
+                    "google",
                     "Google Calendar",
                     "oauth2",
                     false
                 ),
                 UserServiceStatus(
+                    "chess",
                     "chess",
                     "Chess.com",
                     "none",
