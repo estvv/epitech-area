@@ -179,7 +179,7 @@ fun ServiceCard(
                     Button(
                         onClick = {
                             if (!service.connected) {
-                                if (service.authType == "oauth") {
+                                if (service.authType == "oauth2") {
                                     onConnectOAuth(service.code)
                                 }
                             } else {
