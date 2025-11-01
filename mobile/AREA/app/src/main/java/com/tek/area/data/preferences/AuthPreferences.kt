@@ -3,6 +3,7 @@ package com.tek.area.data.preferences
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.tek.area.BuildConfig
 
 class AuthPreferences(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences(
@@ -38,8 +39,13 @@ class AuthPreferences(context: Context) {
         prefs.edit { putString(KEY_API_BASE_URL, url) }
     }
 
-    fun getApiBaseUrl(): String? {
-        return prefs.getString(KEY_API_BASE_URL, null)
+    fun getApiBaseUrl(): String {
+        var url = prefs.getString(KEY_API_BASE_URL, null)
+        if (url == null) {
+            url = BuildConfig.API_BASE_URL.removeSuffix("/api")
+            setApiBaseUrl(url)
+        }
+        return url
     }
 
     fun setPendingOAuthService(serviceCode: String?) {
@@ -66,9 +72,7 @@ class AuthPreferences(context: Context) {
         val baseUrl = getApiBaseUrl()
         prefs.edit {
             clear()
-            if (baseUrl != null) {
-                putString(KEY_API_BASE_URL, baseUrl)
-            }
+            putString(KEY_API_BASE_URL, baseUrl)
         }
     }
 

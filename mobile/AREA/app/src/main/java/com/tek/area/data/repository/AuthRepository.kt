@@ -49,8 +49,7 @@ class AuthRepository(
     }
 
     suspend fun refreshToken(serviceCode: String, currentToken: String): ApiResult<Unit> {
-        val baseUrl =
-            authPreferences.getApiBaseUrl() ?: return ApiResult.Error("API Base URL not found.")
+        val baseUrl = authPreferences.getApiBaseUrl()
 
         return when (val result = authApi.refreshToken(baseUrl, serviceCode, currentToken)) {
             is ApiResult.Success -> {
