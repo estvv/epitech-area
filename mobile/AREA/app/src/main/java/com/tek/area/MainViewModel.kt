@@ -40,7 +40,7 @@ class MainViewModel(
             } else {
                 val loginType = authPreferences.getLoginType()
                 val token = authPreferences.getUserToken()
-                val baseUrl = authPreferences.getApiBaseUrl()
+                val baseUrl = authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL
 
                 when {
                     (loginType == "google" || loginType == "github") && token != null -> {

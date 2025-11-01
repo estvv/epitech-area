@@ -48,8 +48,7 @@ fun getIconForService(serviceCode: String): ImageVector {
         "google" -> Icons.Filled.AccountCircle
         "discord" -> Icons.Filled.Notifications
         "brawlstars" -> Icons.Filled.SportsEsports
-        // Add other mappings as needed
-        else -> Icons.Filled.QuestionMark // Default for unknown
+        else -> Icons.Filled.QuestionMark
     }
 }
 
@@ -96,7 +95,7 @@ fun FormattedRelativeTime(
                 DateUtils.MINUTE_IN_MILLIS
             ).toString()
         } catch (_: DateTimeParseException) {
-            "Invalid date" // Fallback for parsing errors
+            "Invalid date"
         }
     }
 
