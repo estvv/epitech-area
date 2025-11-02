@@ -14,7 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tek.area.R
 
 @Composable
 fun SectionCard(
@@ -37,7 +39,7 @@ fun SectionCard(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = stringResource(R.string.common_section_icon_desc, title),
             )
             Spacer(
                 modifier = Modifier.width(8.dp)

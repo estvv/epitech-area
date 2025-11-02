@@ -234,7 +234,7 @@ fun AuthScreen(
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Link,
-                                    contentDescription = "Server URL"
+                                    contentDescription = stringResource(R.string.auth_server_url_icon_desc)
                                 )
                             },
                             label = { Text("Server URL") },
@@ -254,7 +254,7 @@ fun AuthScreen(
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Outlined.Person,
-                                        contentDescription = null
+                                        contentDescription = stringResource(R.string.auth_username_icon_desc)
                                     )
                                 },
                                 label = { Text(stringResource(R.string.auth_username)) },
@@ -273,7 +273,7 @@ fun AuthScreen(
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Mail,
-                                    contentDescription = null
+                                    contentDescription = stringResource(R.string.auth_email_icon_desc)
                                 )
                             },
                             label = { Text(stringResource(R.string.auth_email)) },
@@ -293,7 +293,7 @@ fun AuthScreen(
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Lock,
-                                    contentDescription = null
+                                    contentDescription = stringResource(R.string.auth_password_icon_desc)
                                 )
                             },
                             label = { Text(stringResource(R.string.auth_password)) },
@@ -321,7 +321,7 @@ fun AuthScreen(
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Outlined.Lock,
-                                        contentDescription = null
+                                        contentDescription = stringResource(R.string.auth_password_icon_desc)
                                     )
                                 },
                                 label = { Text(stringResource(R.string.auth_confirm_password)) },
