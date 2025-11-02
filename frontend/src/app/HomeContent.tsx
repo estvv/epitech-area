@@ -536,9 +536,9 @@ export default function HomeContent() {
             <div>
               <h4 className="font-semibold text-white mb-4">Legal</h4>
               <ul className="space-y-2 text-sm">
+                <li><Link href="/legal-notices" className="hover:text-white transition-colors">Legal Notices</Link></li>
+                <li><Link href="/terms-and-conditions" className="hover:text-white transition-colors">Terms</Link></li>
                 <li><a href="#" className="hover:text-white transition-colors">Privacy</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Terms</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Security</a></li>
               </ul>
             </div>
           </div>
