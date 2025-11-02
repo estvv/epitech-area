@@ -2,7 +2,6 @@ package com.tek.area.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.tek.area.BuildConfig
 import com.tek.area.data.model.LoginRequest
 import com.tek.area.data.model.RegisterRequest
 import com.tek.area.data.model.UserData
@@ -32,7 +31,7 @@ class AuthViewModel(
     val uiState = _uiState.asStateFlow()
 
     private val _apiBaseUrl =
-        MutableStateFlow(authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL)
+        MutableStateFlow(authPreferences.getApiBaseUrl())
     val apiBaseUrl = _apiBaseUrl.asStateFlow()
 
     fun onApiBaseUrlChanged(url: String) {

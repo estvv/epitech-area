@@ -58,8 +58,7 @@ class MainViewModel(
                     loginType == "password" && token != null -> {
                         val email = authPreferences.getUserEmail()
                         val password = authPreferences.getUserPassword()
-                        val currentBaseUrl =
-                            baseUrl ?: BuildConfig.API_BASE_URL.removeSuffix("/api")
+                        val currentBaseUrl = baseUrl
 
                         if (email == null || password == null) {
                             authPreferences.clear()

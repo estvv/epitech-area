@@ -1,6 +1,5 @@
 package com.tek.area.data.network
 
-import com.tek.area.BuildConfig
 import com.tek.area.data.model.ErrorResponse
 import com.tek.area.data.model.SaveApiKeyRequest
 import com.tek.area.data.model.UpdateUserResponse
@@ -37,7 +36,7 @@ class ProfileApi(private val authPreferences: AuthPreferences) {
     }
 
     private fun getBaseUrl(): String {
-        return (authPreferences.getApiBaseUrl() ?: BuildConfig.API_BASE_URL) + "/api"
+        return authPreferences.getApiBaseUrl() + "/api"
     }
 
     private fun getAuthHeader(): String? {
