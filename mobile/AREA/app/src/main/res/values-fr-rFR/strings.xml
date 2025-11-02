@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Onboarding slides -->
     <string name="onboarding_title_1">Bienvenue sur AREA</string>
     <string name="onboarding_desc_1">Automatisez votre vie numérique en connectant vos services préférés et en créant des workflows puissants.</string>
 
@@ -9,13 +8,12 @@
 
     <string name="onboarding_title_3">Créez des automatisations</string>
     <string name="onboarding_desc_3">Configurez des règles « Si ceci alors cela » pour automatiser vos tâches et gagner du temps au quotidien.</string>
+    <string name="onboarding_slide_image_desc">Illustration pour la diapositive d\'introduction</string>
 
-    <!-- Navigation -->
     <string name="nav_back">Retour</string>
     <string name="nav_next">Suivant</string>
     <string name="nav_get_started">Commencer</string>
 
-    <!-- Authentication -->
     <string name="auth_welcome_back">Heureux de vous revoir</string>
     <string name="auth_username">Nom d\'utilisateur</string>
     <string name="auth_email">E-mail</string>
@@ -32,6 +30,7 @@
     <string name="auth_oauth_github">Se connecter avec GitHub</string>
     <string name="auth_oauth_microsoft">Se connecter avec Microsoft</string>
     <string name="auth_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="auth_server_url_desc">URL du serveur</string>
 
     <string name="auth_forgot_password">Mot de passe oublié ?</string>
     <string name="auth_forgot_password_title">Réinitialiser le mot de passe</string>
@@ -39,7 +38,6 @@
     <string name="auth_forgot_password_button_send">Envoyer le lien</string>
     <string name="auth_forgot_password_success">Si un compte avec cet e-mail existe, un lien de réinitialisation a été envoyé.</string>
 
-    <!-- Home Screen -->
     <string name="home_bottom_nav_home">Accueil</string>
     <string name="home_bottom_nav_areas">AREAs</string>
     <string name="home_bottom_nav_create">Créer</string>
@@ -69,27 +67,38 @@
     <string name="home_create_new_automation">Créer une nouvelle automatisation</string>
     <string name="home_create_new_automation_desc">Connectez des services et automatisez votre workflow</string>
     <string name="home_create_area_button">Créer une AREA</string>
+    <string name="home_create_area_icon_desc">Créer une nouvelle automatisation</string>
+    <string name="home_create_area_button_icon_desc">Créer une AREA</string>
 
     <string name="home_connected_services">Services connectés</string>
     <string name="home_your_areas">Vos AREAs</string>
+    <string name="home_services_icon_desc">Services connectés</string>
+    <string name="home_areas_icon_desc">Vos AREAs</string>
     <string name="home_service_connected">Connecté</string>
     <string name="home_service_not_connected">Non connecté</string>
     <string name="home_area_to">vers</string>
     <string name="home_area_triggers">%d déclenchements</string>
     <string name="home_area_no_desc">Aucune description</string>
 
-    <!-- AREAs Screen -->
     <string name="area_active_status">Actif</string>
     <string name="area_inactive_status">Inactif</string>
     <string name="area_search_placeholder">Rechercher par nom</string>
     <string name="area_clear_search_desc">Effacer la recherche</string>
+    <string name="area_search_icon_desc">Rechercher</string>
     <string name="area_filter_all">Tous (%d)</string>
     <string name="area_filter_active">Actifs (%d)</string>
     <string name="area_filter_inactive">Inactifs (%d)</string>
     <string name="area_no_areas_found">Aucune AREA trouvée.</string>
+    <string name="area_item_edit_desc">Modifier l\'AREA</string>
+    <string name="area_item_delete_desc">Supprimer l\'AREA</string>
+    <string name="area_item_description_icon_desc">Description</string>
+    <string name="area_item_trigger_icon_desc">Déclencheurs</string>
+    <string name="area_delete_confirm_title">Confirmer la suppression</string>
+    <string name="area_delete_confirm_text">Êtes-vous sûr de vouloir supprimer l\'AREA nommée « %s » ? Cette action est irréversible.</string>
+    <string name="area_delete_confirm_button">Supprimer</string>
 
-    <!-- Profile Screen -->
     <string name="profile_logout_button">Se déconnecter</string>
+    <string name="profile_logout_icon_desc">Se déconnecter</string>
     <string name="profile_section_information">Informations du profil</string>
     <string name="profile_label_user_name">Nom d\'utilisateur</string>
     <string name="profile_label_user_email">Adresse e-mail</string>
@@ -101,6 +110,9 @@
     <string name="profile_section_account">Compte</string>
     <string name="profile_link_private_policy">Politique de confidentialité</string>
     <string name="profile_link_terms_of_service">Conditions d\'utilisation</string>
+    <string name="profile_link_icon_desc">Aller au lien</string>
+    <string name="profile_privacy_policy_icon_desc">Politique de confidentialité</string>
+    <string name="profile_terms_of_service_icon_desc">Conditions d\'utilisation</string>
     <string name="profile_label_user_new_password_confirm">Confirmer le nouveau mot de passe</string>
     <string name="profile_show_password">Afficher le mot de passe</string>
     <string name="profile_passwords_do_not_match">Les mots de passe ne correspondent pas</string>
@@ -114,7 +126,6 @@
 
     <string name="unknown_error">Erreur inconnue</string>
 
-    <!-- Create Area Screen -->
     <string name="create_area_step1_title">Étape 1 : Choisir une Action</string>
     <string name="create_area_step1_description">Sélectionnez un service pour voir ses actions disponibles.</string>
     <string name="create_area_services_label">Services</string>
@@ -137,13 +148,20 @@
     <string name="create_area_summary_description">Quand %1$s dans %2$s, %3$s automatiquement dans %4$s.</string>
     <string name="create_area_enable_label">Activer l\'AREA après création</string>
 
-    <!-- Edit Area Screen -->
     <string name="edit_area_title">Modifier l\'AREA</string>
     <string name="edit_area_save_button">Enregistrer</string>
     <string name="edit_area_load_error">Échec du chargement des détails de l\'AREA.</string>
     <string name="edit_area_save_success">AREA mise à jour avec succès !</string>
     <string name="edit_area_save_error">Échec de l’enregistrement de l\'AREA : %s</string>
     <string name="edit_area_enable_area">Activer l\'AREA</string>
+    <string name="edit_area_configuration_title">Configuration</string>
+    <string name="edit_area_error_load_action_config">Impossible de charger les options de configuration pour cette action.</string>
+    <string name="edit_area_error_load_reaction_config">Impossible de charger les options de configuration pour cette réaction.</string>
+    <string name="edit_area_error_load_catalogs">Échec du chargement des définitions d\'Action/Réaction.</string>
+    <string name="edit_area_error_load_details">Échec du chargement des détails de l\'AREA : %s</string>
+    <string name="edit_area_error_save_area">AREA : %s</string>
+    <string name="edit_area_error_save_action">Action : %s</string>
+    <string name="edit_area_error_save_reaction">Réaction : %s</string>
 
     <string name="dialog_cancel">Annuler</string>
     <string name="service_disconnect_confirm_title">Déconnecter %s ?</string>
@@ -151,4 +169,19 @@
     <string name="service_disconnect_confirm_button">Déconnecter</string>
     <string name="service_disconnect_success">Service déconnecté avec succès</string>
     <string name="service_disconnect_error">Échec de la déconnexion du service : %s</string>
+    <string name="common_service_icon_desc">Icône du service %s</string>
+
+    <string name="utils_label_na">N/A</string>
+    <string name="utils_label_never_run">Jamais exécutée</string>
+    <string name="utils_label_just_now">À l\'instant</string>
+    <string name="utils_label_invalid_date">Date invalide</string>
+    <string name="utils_label_never">Jamais</string>
+
+    <string name="auth_username_icon_desc">Icône du nom d\'utilisateur</string>
+    <string name="auth_email_icon_desc">Icône d\'e-mail</string>
+    <string name="auth_password_icon_desc">Icône du mot de passe</string>
+    <string name="auth_server_url_icon_desc">Icône de l\'URL du serveur</string>
+    <string name="home_stat_icon_desc">Icône pour la statistique %s</string>
+    <string name="common_section_icon_desc">Icône pour la section %s</string>
+    <string name="area_item_last_executed_icon_desc">Icône de la dernière exécution</string>
 </resources>

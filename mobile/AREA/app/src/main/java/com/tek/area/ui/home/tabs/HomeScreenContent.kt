@@ -70,7 +70,7 @@ fun StatCard(
                 ) {
                     Icon(
                         imageVector = icon,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.home_stat_icon_desc, title),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(4.dp)
                     )
@@ -109,7 +109,10 @@ fun ServiceItemCard(service: UserServiceStatus, color: CardColors = CardDefaults
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(imageVector = icon, contentDescription = service.name)
+            Icon(
+                imageVector = icon,
+                contentDescription = stringResource(R.string.common_service_icon_desc, service.name)
+            )
             Text(
                 text = service.name,
                 style = MaterialTheme.typography.bodyLarge,
@@ -229,7 +232,7 @@ fun HomeScreenContent(
                 ) {
                     Icon(
                         imageVector = Icons.Default.AddCircle,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.home_create_area_icon_desc),
                         tint = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(64.dp)
                     )
@@ -249,7 +252,10 @@ fun HomeScreenContent(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Add, contentDescription = null)
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = stringResource(R.string.home_create_area_button_icon_desc)
+                        )
                         Text(stringResource(R.string.home_create_area_button))
                     }
                 }
@@ -270,7 +276,7 @@ fun HomeScreenContent(
                 ) {
                     Icon(
                         imageVector = Icons.Default.BarChart,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.home_services_icon_desc),
                     )
                     Spacer(
                         modifier = Modifier.width(8.dp)
@@ -313,7 +319,7 @@ fun HomeScreenContent(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Bolt,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.home_areas_icon_desc),
                     )
                     Spacer(
                         modifier = Modifier.width(8.dp)

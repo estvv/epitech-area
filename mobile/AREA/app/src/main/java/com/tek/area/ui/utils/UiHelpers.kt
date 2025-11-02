@@ -78,6 +78,7 @@ fun getCodeParts(code: String?): Pair<String, String> {
 fun FormattedRelativeTime(
     timestamp: String?,
     icon: ImageVector? = null,
+    iconContentDescription: String? = null,
     defaultText: String = "Never"
 ) {
     val relativeTime = remember(timestamp) {
@@ -103,7 +104,7 @@ fun FormattedRelativeTime(
         if (icon != null) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = iconContentDescription,
                 tint = Color.Gray,
                 modifier = Modifier
                     .padding(end = 4.dp)

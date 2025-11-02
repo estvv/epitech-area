@@ -125,7 +125,13 @@ fun ServiceCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(imageVector = icon, contentDescription = service.name)
+                Icon(
+                    imageVector = icon,
+                    contentDescription = stringResource(
+                        R.string.common_service_icon_desc,
+                        service.name
+                    )
+                )
                 Text(
                     text = service.name,
                     style = MaterialTheme.typography.bodyLarge,
@@ -455,7 +461,7 @@ fun ProfileScreenContent(
                                 Icon(
                                     imageVector = Icons.Outlined.Shield,
                                     tint = MaterialTheme.colorScheme.onBackground,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(R.string.profile_privacy_policy_icon_desc),
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
@@ -468,7 +474,7 @@ fun ProfileScreenContent(
                                 Icon(
                                     imageVector = Icons.Outlined.ChevronRight,
                                     tint = MaterialTheme.colorScheme.onBackground,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(R.string.profile_link_icon_desc),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -498,7 +504,7 @@ fun ProfileScreenContent(
                                 Icon(
                                     imageVector = Icons.Outlined.Shield,
                                     tint = MaterialTheme.colorScheme.onBackground,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(R.string.profile_terms_of_service_icon_desc),
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
@@ -511,7 +517,7 @@ fun ProfileScreenContent(
                                 Icon(
                                     imageVector = Icons.Outlined.ChevronRight,
                                     tint = MaterialTheme.colorScheme.onBackground,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(R.string.profile_link_icon_desc),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -534,7 +540,7 @@ fun ProfileScreenContent(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.Logout,
                                     tint = MaterialTheme.colorScheme.onError,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(R.string.profile_logout_icon_desc),
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))

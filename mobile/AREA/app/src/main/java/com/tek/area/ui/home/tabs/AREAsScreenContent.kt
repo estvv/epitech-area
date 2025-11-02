@@ -104,7 +104,7 @@ fun AreaActionOrReactionInformation(icon: ImageVector, title: String, descriptio
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = stringResource(R.string.common_service_icon_desc, title),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(4.dp)
             )
@@ -186,7 +186,7 @@ fun AreaAreaItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Edit,
-                            contentDescription = "Edit AREA",
+                            contentDescription = stringResource(R.string.area_item_edit_desc),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -198,7 +198,7 @@ fun AreaAreaItemCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Delete AREA"
+                            contentDescription = stringResource(R.string.area_item_delete_desc)
                         )
                     }
                 }
@@ -217,7 +217,7 @@ fun AreaAreaItemCard(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Description,
-                    contentDescription = "Description",
+                    contentDescription = stringResource(R.string.area_item_description_icon_desc),
                     tint = Color.Gray,
                     modifier = Modifier
                         .padding(end = 4.dp)
@@ -243,7 +243,7 @@ fun AreaAreaItemCard(
                 )
                 Icon(
                     imageVector = Icons.Outlined.Bolt,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.area_item_trigger_icon_desc),
                     tint = MaterialTheme.colorScheme.primary
                 )
                 AreaActionOrReactionInformation(
@@ -260,7 +260,8 @@ fun AreaAreaItemCard(
                 FormattedRelativeTime(
                     timestamp = area.lastExecuted,
                     icon = Icons.Outlined.Timer,
-                    defaultText = "Never run"
+                    iconContentDescription = stringResource(R.string.area_item_last_executed_icon_desc),
+                    defaultText = stringResource(R.string.utils_label_never_run)
                 )
                 Text(
                     text = "x triggers",
@@ -270,7 +271,8 @@ fun AreaAreaItemCard(
                 FormattedRelativeTime(
                     timestamp = area.updatedAt,
                     icon = Icons.Outlined.Edit,
-                    defaultText = "Just now"
+                    iconContentDescription = stringResource(R.string.area_item_edit_desc),
+                    defaultText = stringResource(R.string.utils_label_just_now)
                 )
             }
         }
@@ -332,7 +334,7 @@ fun AREAsScreenContent(
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Outlined.Search,
-                    contentDescription = null
+                    contentDescription = stringResource(R.string.area_search_icon_desc)
                 )
             },
             trailingIcon = {
@@ -409,8 +411,8 @@ fun AREAsScreenContent(
     areaToDelete?.let { area ->
         AlertDialog(
             onDismissRequest = { areaToDelete = null },
-            title = { Text("Confirm Deletion") },
-            text = { Text("Are you sure you want to delete the AREA named \"${area.name}\"? This action cannot be undone.") },
+            title = { Text(stringResource(R.string.area_delete_confirm_title)) },
+            text = { Text(stringResource(R.string.area_delete_confirm_text, area.name)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -419,12 +421,12 @@ fun AREAsScreenContent(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.area_delete_confirm_button))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { areaToDelete = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.dialog_cancel))
                 }
             }
         )
