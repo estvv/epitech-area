@@ -141,7 +141,7 @@ export default function LegalNoticesPage() {
                 <section className="mb-8">
                   <h2 className="text-2xl font-bold text-gray-900 mb-4">6. Third-Party Services</h2>
                   <p className="text-gray-700 leading-relaxed mb-4">
-                    AREA integrates with various third-party services (e.g., Google, GitHub, Slack, Spotify). When you connect these services:
+                    AREA integrates with various third-party services (e.g., Google, GitHub, Spotify). When you connect these services:
                   </p>
                   <ul className="list-disc pl-6 space-y-2 text-gray-700 mb-4">
                     <li>You are redirected to the third-party's authentication page</li>

@@ -105,7 +105,7 @@ export default function TermsAndConditionsPage() {
                 <section className="mb-8">
                   <h2 className="text-2xl font-bold text-gray-900 mb-4">4. Third-Party Integrations</h2>
                   <p className="text-gray-700 leading-relaxed mb-4">
-                    Area allows you to connect third-party services (e.g., Google, Slack, Trello) to your account. By connecting a third-party service:
+                    Area allows you to connect third-party services (e.g., Google, Github) to your account. By connecting a third-party service:
                   </p>
                   <ul className="list-disc pl-6 space-y-2 text-gray-700">
                     <li>You authorize Area to access, use, and process data from those services as necessary to operate your Workflows;</li>
