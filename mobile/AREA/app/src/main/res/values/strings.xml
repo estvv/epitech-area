@@ -113,7 +113,7 @@
     <string name="profile_link_private_policy">Private Policy</string>
     <string name="profile_link_terms_of_service">Terms of Service</string>
     <string name="profile_link_icon_desc">Go to link</string>
-    <string name="profile_privacy_policy_icon_desc">Privacy Policy</string>
+    <string name="profile_legal_notices_icon_desc">Legal Notices</string>
     <string name="profile_terms_of_service_icon_desc">Terms of Service</string>
     <string name="profile_label_user_new_password_confirm">Confirm New Password</string>
     <string name="profile_show_password">Show password</string>

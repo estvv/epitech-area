@@ -439,7 +439,7 @@ fun ProfileScreenContent(
                         Surface(
                             onClick = {
                                 val url =
-                                    "https://healthy-helenium-892.notion.site/Terms-and-conditions-29b6e0cfb3b880e08807d480e6c66480"
+                                    "https://area-tek-lyon.ovh/legal-notices"
 
                                 try {
                                     val customTabsIntent = CustomTabsIntent.Builder().build()
@@ -461,7 +461,7 @@ fun ProfileScreenContent(
                                 Icon(
                                     imageVector = Icons.Outlined.Shield,
                                     tint = MaterialTheme.colorScheme.onBackground,
-                                    contentDescription = stringResource(R.string.profile_privacy_policy_icon_desc),
+                                    contentDescription = stringResource(R.string.profile_legal_notices_icon_desc),
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
@@ -482,7 +482,7 @@ fun ProfileScreenContent(
                         Surface(
                             onClick = {
                                 val url =
-                                    "https://healthy-helenium-892.notion.site/Terms-and-conditions-29b6e0cfb3b880e08807d480e6c66480"
+                                    "https://area-tek-lyon.ovh/terms-and-conditions"
 
                                 try {
                                     val customTabsIntent = CustomTabsIntent.Builder().build()

@@ -111,7 +111,7 @@
     <string name="profile_link_private_policy">Politique de confidentialité</string>
     <string name="profile_link_terms_of_service">Conditions d\'utilisation</string>
     <string name="profile_link_icon_desc">Aller au lien</string>
-    <string name="profile_privacy_policy_icon_desc">Politique de confidentialité</string>
+    <string name="profile_legal_notices_icon_desc">Mentions Légales</string>
     <string name="profile_terms_of_service_icon_desc">Conditions d\'utilisation</string>
     <string name="profile_label_user_new_password_confirm">Confirmer le nouveau mot de passe</string>
     <string name="profile_show_password">Afficher le mot de passe</string>
