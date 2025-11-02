@@ -1,5 +1,6 @@
 package com.tek.area.data.model
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -48,7 +49,26 @@ data class UpdateUserResponse(
 
 @Serializable
 data class UserServiceStatus(
+    @SerialName("global_service_code")
+    val globalServiceCode: String,
     val code: String,
     val name: String,
+    @SerialName("auth")
+    val authType: String,
     val connected: Boolean
+)
+
+@Serializable
+data class SaveApiKeyRequest(
+    val api_key: String
+)
+
+@Serializable
+data class RefreshTokenResponse(
+    val token: String
+)
+
+@Serializable
+data class ForgotPasswordRequest(
+    val email: String
 )

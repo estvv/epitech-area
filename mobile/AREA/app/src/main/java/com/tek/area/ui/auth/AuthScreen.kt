@@ -1,7 +1,9 @@
 package com.tek.area.ui.auth
 
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -59,6 +62,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tek.area.R
 import com.tek.area.data.network.AuthApi
@@ -109,6 +113,11 @@ fun AuthScreen(
 
     val apiBaseUrl by viewModel.apiBaseUrl.collectAsState()
 
+    val context = LocalContext.current
+    val authPreferences = remember { AuthPreferences(context) }
+
+    var showForgotPasswordDialog by rememberSaveable { mutableStateOf(false) }
+
     LaunchedEffect(uiState) {
         when (val state = uiState) {
             is AuthUiState.Success -> onLoginSuccess()
@@ -117,6 +126,13 @@ fun AuthScreen(
                 isLogin = true
                 snackbarHostState.showSnackbar(
                     message = "Registration successful! Please check your email to confirm your account."
+                )
+                viewModel.resetState()
+            }
+
+            is AuthUiState.ForgotPasswordSuccess -> {
+                snackbarHostState.showSnackbar(
+                    message = context.getString(R.string.auth_forgot_password_success)
                 )
                 viewModel.resetState()
             }
@@ -134,6 +150,18 @@ fun AuthScreen(
 
     val focusManager = LocalFocusManager.current
 
+    fun launchOAuth(serviceCode: String) {
+        val url =
+            "${apiBaseUrl}/api/services/$serviceCode/login?platform=mobile"
+        authPreferences.setPendingOAuthService(serviceCode)
+
+        try {
+            val customTabsIntent = CustomTabsIntent.Builder().build()
+            customTabsIntent.launchUrl(context, url.toUri())
+        } catch (_: Exception) {
+        }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
@@ -147,7 +175,6 @@ fun AuthScreen(
                     })
                 }
         ) {
-            // Header
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -171,7 +198,6 @@ fun AuthScreen(
                 }
             }
 
-            // Content
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -208,7 +234,7 @@ fun AuthScreen(
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Link,
-                                    contentDescription = "Server URL"
+                                    contentDescription = stringResource(R.string.auth_server_url_icon_desc)
                                 )
                             },
                             label = { Text("Server URL") },
@@ -228,7 +254,7 @@ fun AuthScreen(
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Outlined.Person,
-                                        contentDescription = null
+                                        contentDescription = stringResource(R.string.auth_username_icon_desc)
                                     )
                                 },
                                 label = { Text(stringResource(R.string.auth_username)) },
@@ -247,7 +273,7 @@ fun AuthScreen(
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Mail,
-                                    contentDescription = null
+                                    contentDescription = stringResource(R.string.auth_email_icon_desc)
                                 )
                             },
                             label = { Text(stringResource(R.string.auth_email)) },
@@ -267,7 +293,7 @@ fun AuthScreen(
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Lock,
-                                    contentDescription = null
+                                    contentDescription = stringResource(R.string.auth_password_icon_desc)
                                 )
                             },
                             label = { Text(stringResource(R.string.auth_password)) },
@@ -295,7 +321,7 @@ fun AuthScreen(
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Outlined.Lock,
-                                        contentDescription = null
+                                        contentDescription = stringResource(R.string.auth_password_icon_desc)
                                     )
                                 },
                                 label = { Text(stringResource(R.string.auth_confirm_password)) },
@@ -347,6 +373,12 @@ fun AuthScreen(
                                     )
                                 }
                             }
+
+                            if (isLogin) {
+                                TextButton(onClick = { showForgotPasswordDialog = true }) {
+                                    Text(stringResource(R.string.auth_forgot_password))
+                                }
+                            }
                         }
 
                         Spacer(Modifier.height(12.dp))
@@ -380,7 +412,6 @@ fun AuthScreen(
 
                         Spacer(Modifier.height(16.dp))
 
-                        // Separator
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
@@ -404,18 +435,19 @@ fun AuthScreen(
 
                         Spacer(Modifier.height(12.dp))
 
-                        // Social buttons
                         OutlinedButton(
-                            //onClick = onSignInWithGoogle(),
-                            onClick = {},
+                            onClick = {
+                                launchOAuth("google")
+                            },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.auth_oauth_google))
                         }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(
-                            // onClick = onSignInWithGithub(),
-                            onClick = {},
+                            onClick = {
+                                launchOAuth("github")
+                            },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.auth_oauth_github))
@@ -443,6 +475,54 @@ fun AuthScreen(
                 }
             }
         }
+    }
+
+    if (showForgotPasswordDialog) {
+        var forgotPasswordEmail by rememberSaveable(email) { mutableStateOf(email) }
+
+        AlertDialog(
+            onDismissRequest = { showForgotPasswordDialog = false },
+            title = { Text(stringResource(R.string.auth_forgot_password_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.auth_forgot_password_text))
+                    OutlinedTextField(
+                        value = forgotPasswordEmail,
+                        onValueChange = { forgotPasswordEmail = it },
+                        label = { Text(stringResource(R.string.auth_email)) },
+                        modifier = Modifier.fillMaxWidth(),
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Done,
+                            keyboardType = KeyboardType.Email
+                        ),
+                        keyboardActions = KeyboardActions(onDone = {
+                            if (emailRegex.matches(forgotPasswordEmail)) {
+                                viewModel.forgotPassword(forgotPasswordEmail)
+                                showForgotPasswordDialog = false
+                            }
+                        }),
+                        isError = !emailRegex.matches(forgotPasswordEmail) && forgotPasswordEmail.isNotEmpty(),
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.forgotPassword(forgotPasswordEmail)
+                        showForgotPasswordDialog = false
+                    },
+                    enabled = emailRegex.matches(forgotPasswordEmail) && !isLoading
+                ) {
+                    Text(stringResource(R.string.auth_forgot_password_button_send))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showForgotPasswordDialog = false }) {
+                    Text(stringResource(R.string.dialog_cancel))
+                }
+            }
+        )
     }
 }
 

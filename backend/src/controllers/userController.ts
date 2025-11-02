@@ -98,8 +98,9 @@ export const getUserServices = async (req: GetUserProfileRequest, res: Response)
         const keys = await Key.findAll({ where: { user_id } });
 
         const response = services.map(service => {
-            const connected = keys.some(k => k.service_code === service.code);
+            const connected = keys.some(k => k.service_code === service.code || k.service_code === service.global_service_code);
             return {
+                global_service_code: service.global_service_code,
                 code: service.code,
                 name: service.name,
                 auth: service.auth,

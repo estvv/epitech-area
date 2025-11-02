@@ -148,7 +148,7 @@ fun OnboardingScreen(
                     ) {
                         Icon(
                             imageVector = onboardingSlides[currentSlide].icon,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.onboarding_slide_image_desc),
                             modifier = Modifier.size(64.dp),
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -176,7 +176,6 @@ fun OnboardingScreen(
             }
         }
 
-        // Navigation
         Row(
             modifier = Modifier
                 .fillMaxWidth()

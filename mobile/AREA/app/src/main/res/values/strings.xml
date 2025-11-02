@@ -1,9 +1,7 @@
 <resources>
-    <!-- App -->
     <string name="app_name" translatable="false">AREA</string>
     <string name="app_slogan" translatable="false">Automate your digital life</string>
 
-    <!-- Onboarding slides -->
     <string name="onboarding_title_1">Welcome to AREA</string>
     <string name="onboarding_desc_1">Automate your digital life by connecting your favorite services and creating powerful workflows.</string>
 
@@ -12,13 +10,12 @@
 
     <string name="onboarding_title_3">Create Automations</string>
     <string name="onboarding_desc_3">Set up \'If This Then That\' rules to automate tasks and save time in your daily workflow.</string>
+    <string name="onboarding_slide_image_desc">Illustration for onboarding slide</string>
 
-    <!-- Navigation -->
     <string name="nav_back">Back</string>
     <string name="nav_next">Next</string>
     <string name="nav_get_started">Get Started</string>
 
-    <!-- Authentication -->
     <string name="auth_welcome_back">Welcome Back</string>
     <string name="auth_username">Username</string>
     <string name="auth_email">Email</string>
@@ -35,8 +32,14 @@
     <string name="auth_oauth_github">Sign in with GitHub</string>
     <string name="auth_oauth_microsoft">Sign in with Microsoft</string>
     <string name="auth_password_mismatch">Passwords do not match</string>
+    <string name="auth_server_url_desc">Server URL</string>
 
-    <!-- Home Screen -->
+    <string name="auth_forgot_password">Forgot Password?</string>
+    <string name="auth_forgot_password_title">Reset Password</string>
+    <string name="auth_forgot_password_text">Enter your email address and we will send you a link to reset your password.</string>
+    <string name="auth_forgot_password_button_send">Send Link</string>
+    <string name="auth_forgot_password_success">If an account with that email exists, a reset link has been sent.</string>
+
     <string name="home_bottom_nav_home">Home</string>
     <string name="home_bottom_nav_areas">AREAs</string>
     <string name="home_bottom_nav_create">Create</string>
@@ -55,6 +58,7 @@
     <string name="home_desc_profile">Manage your account and preferences</string>
 
     <string name="home_screen_areas">AREAs Screen</string>
+    <string name="home_screen_no_areas">You do not have any area yet</string>
     <string name="home_screen_create">Create Screen</string>
     <string name="home_screen_activity">Activity Screen</string>
     <string name="home_screen_profile">Profile Screen</string>
@@ -65,27 +69,38 @@
     <string name="home_create_new_automation">Create New Automation</string>
     <string name="home_create_new_automation_desc">Connect services and automate your workflow</string>
     <string name="home_create_area_button">Create AREA</string>
+    <string name="home_create_area_icon_desc">Create new automation</string>
+    <string name="home_create_area_button_icon_desc">Create AREA</string>
 
     <string name="home_connected_services">Connected services</string>
     <string name="home_your_areas">Your AREAs</string>
+    <string name="home_services_icon_desc">Connected services</string>
+    <string name="home_areas_icon_desc">Your AREAs</string>
     <string name="home_service_connected">Connected</string>
     <string name="home_service_not_connected">Not Connected</string>
     <string name="home_area_to">to</string>
     <string name="home_area_triggers">%d triggers</string>
     <string name="home_area_no_desc">No description</string>
 
-    <!-- AREAs Screen -->
     <string name="area_active_status">Active</string>
     <string name="area_inactive_status">Inactive</string>
     <string name="area_search_placeholder">Search by name</string>
     <string name="area_clear_search_desc">Clear search</string>
+    <string name="area_search_icon_desc">Search</string>
     <string name="area_filter_all">All (%d)</string>
     <string name="area_filter_active">Active (%d)</string>
     <string name="area_filter_inactive">Inactive (%d)</string>
     <string name="area_no_areas_found">No AREAs found.</string>
+    <string name="area_item_edit_desc">Edit AREA</string>
+    <string name="area_item_delete_desc">Delete AREA</string>
+    <string name="area_item_description_icon_desc">Description</string>
+    <string name="area_item_trigger_icon_desc">Triggers</string>
+    <string name="area_delete_confirm_title">Confirm Deletion</string>
+    <string name="area_delete_confirm_text">Are you sure you want to delete the AREA named \"%s\"? This action cannot be undone.</string>
+    <string name="area_delete_confirm_button">Delete</string>
 
-    <!-- Profile Screen -->
     <string name="profile_logout_button">Logout</string>
+    <string name="profile_logout_icon_desc">Logout</string>
     <string name="profile_section_information">Profile Information</string>
     <string name="profile_label_user_name">User Name</string>
     <string name="profile_label_user_email">Email</string>
@@ -97,15 +112,22 @@
     <string name="profile_section_account">Account</string>
     <string name="profile_link_private_policy">Private Policy</string>
     <string name="profile_link_terms_of_service">Terms of Service</string>
+    <string name="profile_link_icon_desc">Go to link</string>
+    <string name="profile_legal_notices_icon_desc">Legal Notices</string>
+    <string name="profile_terms_of_service_icon_desc">Terms of Service</string>
     <string name="profile_label_user_new_password_confirm">Confirm New Password</string>
     <string name="profile_show_password">Show password</string>
     <string name="profile_passwords_do_not_match">Passwords do not match</string>
     <string name="profile_update_success">Profile updated successfully</string>
     <string name="profile_update_error">Failed to update profile: %s</string>
 
+    <string name="profile_label_api_key">API Key</string>
+    <string name="profile_button_save">Save</string>
+    <string name="service_update_success">Service connected successfully</string>
+    <string name="service_update_error">Failed to connect service: %s</string>
+
     <string name="unknown_error">Unknown error</string>
 
-    <!-- Create Area Screen -->
     <string name="create_area_step1_title">Step 1: Choose an Action</string>
     <string name="create_area_step1_description">Select a service to see its available actions.</string>
     <string name="create_area_services_label">Services</string>
@@ -128,11 +150,40 @@
     <string name="create_area_summary_description">When %1$s in %2$s, %3$s automatically in %4$s.</string>
     <string name="create_area_enable_label">Enable AREA after creation</string>
 
-    <!-- Edit Area Screen -->
     <string name="edit_area_title">Edit AREA</string>
     <string name="edit_area_save_button">Save</string>
     <string name="edit_area_load_error">Failed to load AREA details.</string>
     <string name="edit_area_save_success">AREA updated successfully!</string>
     <string name="edit_area_save_error">Failed to save AREA: %s</string>
     <string name="edit_area_enable_area">Enable AREA</string>
+    <string name="edit_area_configuration_title">Configuration</string>
+    <string name="edit_area_error_load_action_config">Could not load configuration options for this action.</string>
+    <string name="edit_area_error_load_reaction_config">Could not load configuration options for this reaction.</string>
+    <string name="edit_area_error_load_catalogs">Failed to load Action/Reaction definitions.</string>
+    <string name="edit_area_error_load_details">Failed to load AREA details: %s</string>
+    <string name="edit_area_error_save_area">AREA: %s</string>
+    <string name="edit_area_error_save_action">Action: %s</string>
+    <string name="edit_area_error_save_reaction">Reaction: %s</string>
+
+    <string name="dialog_cancel">Cancel</string>
+    <string name="service_disconnect_confirm_title">Disconnect %s?</string>
+    <string name="service_disconnect_confirm_text">Are you sure you want to disconnect %s? This may break your active AREAs.</string>
+    <string name="service_disconnect_confirm_button">Disconnect</string>
+    <string name="service_disconnect_success">Service disconnected successfully</string>
+    <string name="service_disconnect_error">Failed to disconnect service: %s</string>
+    <string name="common_service_icon_desc">%s service icon</string>
+
+    <string name="utils_label_na">N/A</string>
+    <string name="utils_label_never_run">Never run</string>
+    <string name="utils_label_just_now">Just now</string>
+    <string name="utils_label_invalid_date">Invalid date</string>
+    <string name="utils_label_never">Never</string>
+
+    <string name="auth_username_icon_desc">Username icon</string>
+    <string name="auth_email_icon_desc">Email icon</string>
+    <string name="auth_password_icon_desc">Password icon</string>
+    <string name="auth_server_url_icon_desc">Server URL icon</string>
+    <string name="home_stat_icon_desc">Icon for %s stat</string>
+    <string name="common_section_icon_desc">Icon for %s section</string>
+    <string name="area_item_last_executed_icon_desc">Last executed icon</string>
 </resources>

@@ -48,8 +48,7 @@ fun getIconForService(serviceCode: String): ImageVector {
         "google" -> Icons.Filled.AccountCircle
         "discord" -> Icons.Filled.Notifications
         "brawlstars" -> Icons.Filled.SportsEsports
-        // Add other mappings as needed
-        else -> Icons.Filled.QuestionMark // Default for unknown
+        else -> Icons.Filled.QuestionMark
     }
 }
 
@@ -79,6 +78,7 @@ fun getCodeParts(code: String?): Pair<String, String> {
 fun FormattedRelativeTime(
     timestamp: String?,
     icon: ImageVector? = null,
+    iconContentDescription: String? = null,
     defaultText: String = "Never"
 ) {
     val relativeTime = remember(timestamp) {
@@ -96,7 +96,7 @@ fun FormattedRelativeTime(
                 DateUtils.MINUTE_IN_MILLIS
             ).toString()
         } catch (_: DateTimeParseException) {
-            "Invalid date" // Fallback for parsing errors
+            "Invalid date"
         }
     }
 
@@ -104,7 +104,7 @@ fun FormattedRelativeTime(
         if (icon != null) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = iconContentDescription,
                 tint = Color.Gray,
                 modifier = Modifier
                     .padding(end = 4.dp)

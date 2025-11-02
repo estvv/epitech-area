@@ -1,5 +1,6 @@
 package com.tek.area.data.repository
 
+import com.tek.area.data.model.ForgotPasswordRequest
 import com.tek.area.data.model.LoginRequest
 import com.tek.area.data.model.RegisterRequest
 import com.tek.area.data.model.UserData
@@ -26,6 +27,7 @@ class AuthRepository(
                 authPreferences.setUserEmail(userData.email)
                 authPreferences.setUserPassword(userData.password)
                 authPreferences.setApiBaseUrl(baseUrl)
+                authPreferences.setLoginType("password")
                 ApiResult.Success(Unit)
             }
 
@@ -44,5 +46,25 @@ class AuthRepository(
 
             is ApiResult.Error -> result
         }
+    }
+
+    suspend fun refreshToken(serviceCode: String, currentToken: String): ApiResult<Unit> {
+        val baseUrl = authPreferences.getApiBaseUrl()
+
+        return when (val result = authApi.refreshToken(baseUrl, serviceCode, currentToken)) {
+            is ApiResult.Success -> {
+                authPreferences.setUserToken(result.data.token)
+                ApiResult.Success(Unit)
+            }
+
+            is ApiResult.Error -> {
+                authPreferences.clear()
+                result
+            }
+        }
+    }
+
+    suspend fun forgotPassword(baseUrl: String, email: String): ApiResult<Unit> {
+        return authApi.forgotPassword(baseUrl, ForgotPasswordRequest(email))
     }
 }

@@ -1,20 +1,20 @@
 {
   "service": [
-    { "code": "google", "name": "Google", "auth": "oauth2" },
-    { "code": "github", "name": "GitHub", "auth": "oauth2" },
-    { "code": "gmail", "name": "Gmail", "auth": "oauth2" },
-    { "code": "googleCalendar", "name": "Google Calendar", "auth": "oauth2" },
-    { "code": "googleTask", "name": "Google Task", "auth": "oauth2" },
-    { "code": "openweather", "name": "Open Weather", "auth": "api_key" },
-    { "code": "discord", "name": "Discord", "auth": "none" },
-    { "code": "spotify", "name": "Spotify", "auth": "oauth2" },
-    { "code": "cron", "name": "Cron", "auth": "none" },
-    { "code": "chess", "name": "Chess.com", "auth": "none" },
-    { "code": "brawlstars", "name": "Brawl Stars", "auth": "none" },
-    { "code": "clashroyale", "name": "Clash Royale", "auth": "none" },
-    { "code": "notify", "name": "Notify", "auth": "none" },
-    { "code": "googleDrive", "name": "Google Drive", "auth": "oauth2" },
-    { "code": "steam", "name": "Steam", "auth": "none" }
+    { "code": "google", "global_service_code": "google", "name": "Google", "auth": "oauth2" },
+    { "code": "gmail", "global_service_code": "google", "name": "Gmail", "auth": "oauth2" },
+    { "code": "googleCalendar", "global_service_code": "google", "name": "Google Calendar", "auth": "oauth2" },
+    { "code": "googleTask", "global_service_code": "google", "name": "Google Task", "auth": "oauth2" },
+    { "code": "openweather", "global_service_code": "openweather", "name": "Open Weather", "auth": "api_key" },
+    { "code": "discord", "global_service_code": "discord", "name": "Discord", "auth": "none" },
+    { "code": "spotify", "global_service_code": "spotify", "name": "Spotify", "auth": "oauth2" },
+    { "code": "cron", "global_service_code": "cron", "name": "Cron", "auth": "none" },
+    { "code": "chess", "global_service_code": "chess", "name": "Chess.com", "auth": "none" },
+    { "code": "brawlstars", "global_service_code": "brawlstars", "name": "Brawl Stars", "auth": "none" },
+    { "code": "clashroyale", "global_service_code": "clashroyale", "name": "Clash Royale", "auth": "none" },
+    { "code": "notify", "global_service_code": "notify", "name": "Notify", "auth": "none" },
+    { "code": "googleDrive", "global_service_code": "google", "name": "Google Drive", "auth": "oauth2" },
+    { "code": "steam", "global_service_code": "steam", "name": "Steam", "auth": "none" },
+    { "code": "github", "global_service_code": "github", "name": "GitHub", "auth": "oauth2" }
   ],
   "action_catalog": [
     {
