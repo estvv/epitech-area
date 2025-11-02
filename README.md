@@ -9,7 +9,6 @@ docker-compose up --build
 
 
 ## More details
-- [Project architecture](docs/architecture.md)
 - [How to contribute](docs/HOWTOCONTRIBUTE.md)
 - [API Endpoints](backend/docs/routes.md)
 - [Database schema](backend/docs/schema.md)
