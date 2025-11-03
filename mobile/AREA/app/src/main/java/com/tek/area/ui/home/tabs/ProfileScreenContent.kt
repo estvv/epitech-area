@@ -466,7 +466,7 @@ fun ProfileScreenContent(
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
                                 Text(
-                                    text = stringResource(R.string.profile_link_private_policy),
+                                    text = stringResource(R.string.profile_link_legal_notices),
                                     color = MaterialTheme.colorScheme.onBackground,
                                     style = MaterialTheme.typography.bodyLarge
                                 )

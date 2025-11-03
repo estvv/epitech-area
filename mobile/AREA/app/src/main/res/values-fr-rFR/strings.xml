@@ -108,7 +108,7 @@
     <string name="profile_button_disconnect">Déconnecter</string>
     <string name="profile_button_connect">Connecter</string>
     <string name="profile_section_account">Compte</string>
-    <string name="profile_link_private_policy">Politique de confidentialité</string>
+    <string name="profile_link_legal_notices">Mentions Légales</string>
     <string name="profile_link_terms_of_service">Conditions d\'utilisation</string>
     <string name="profile_link_icon_desc">Aller au lien</string>
     <string name="profile_legal_notices_icon_desc">Mentions Légales</string>
