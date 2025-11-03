@@ -110,7 +110,7 @@
     <string name="profile_button_disconnect">Disconnect</string>
     <string name="profile_button_connect">Connect</string>
     <string name="profile_section_account">Account</string>
-    <string name="profile_link_private_policy">Private Policy</string>
+    <string name="profile_link_legal_notices">Legal Notices</string>
     <string name="profile_link_terms_of_service">Terms of Service</string>
     <string name="profile_link_icon_desc">Go to link</string>
     <string name="profile_legal_notices_icon_desc">Legal Notices</string>
