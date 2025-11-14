@@ -263,11 +263,6 @@ fun AreaAreaItemCard(
                     iconContentDescription = stringResource(R.string.area_item_last_executed_icon_desc),
                     defaultText = stringResource(R.string.utils_label_never_run)
                 )
-                Text(
-                    text = "x triggers",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
-                )
                 FormattedRelativeTime(
                     timestamp = area.updatedAt,
                     icon = Icons.Outlined.Edit,
