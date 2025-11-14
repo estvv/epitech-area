@@ -237,7 +237,7 @@ fun AuthScreen(
                                     contentDescription = stringResource(R.string.auth_server_url_icon_desc)
                                 )
                             },
-                            label = { Text("Server URL") },
+                            label = { Text(stringResource(R.string.auth_server_url_desc)) },
                             keyboardOptions = KeyboardOptions(
                                 imeAction = ImeAction.Next,
                                 keyboardType = KeyboardType.Uri

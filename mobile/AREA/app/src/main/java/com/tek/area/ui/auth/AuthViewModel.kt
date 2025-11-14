@@ -35,14 +35,14 @@ class AuthViewModel(
     val apiBaseUrl = _apiBaseUrl.asStateFlow()
 
     fun onApiBaseUrlChanged(url: String) {
-        _apiBaseUrl.value = url.removeSuffix("/")
+        _apiBaseUrl.value = url
         authPreferences.setApiBaseUrl(_apiBaseUrl.value)
     }
 
     fun login(email: String, password: String) {
         viewModelScope.launch {
             _uiState.update { AuthUiState.Loading }
-            val currentBaseUrl = _apiBaseUrl.value
+            val currentBaseUrl = _apiBaseUrl.value.removeSuffix("/")
 
             when (val validationResult = repository.validateServer(currentBaseUrl)) {
                 is ApiResult.Success -> {
@@ -69,7 +69,7 @@ class AuthViewModel(
     fun register(name: String, email: String, password: String) {
         viewModelScope.launch {
             _uiState.update { AuthUiState.Loading }
-            val currentBaseUrl = _apiBaseUrl.value
+            val currentBaseUrl = _apiBaseUrl.value.removeSuffix("/")
 
             when (val validationResult = repository.validateServer(currentBaseUrl)) {
                 is ApiResult.Success -> {
@@ -95,7 +95,7 @@ class AuthViewModel(
     fun forgotPassword(email: String) {
         viewModelScope.launch {
             _uiState.update { AuthUiState.Loading }
-            val currentBaseUrl = _apiBaseUrl.value
+            val currentBaseUrl = _apiBaseUrl.value.removeSuffix("/")
 
             val result = repository.forgotPassword(currentBaseUrl, email)
             _uiState.update {
