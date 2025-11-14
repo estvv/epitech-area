@@ -1,4 +1,4 @@
-FROM openjdk:17-slim
+FROM maven:3.9.11-eclipse-temurin-21-noble
 
 # Environment variables for Android SDK
 ENV ANDROID_HOME=/sdk
