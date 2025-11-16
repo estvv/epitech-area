@@ -240,6 +240,46 @@
       }
     },
     {
+      "code": "github.webhookTriggered",
+      "service_code": "github",
+      "auth": "webhook",
+      "description": "Triggered when a webhook is triggered on a repository",
+      "payload_schema": {
+        "properties": {
+          "repoName": { "type": "string" }
+        },
+        "required": ["repoName"],
+        "example": {
+          "repoName": "RepoTest"
+        }
+      },
+      "result_schema": {
+        "properties": {
+          "message": { "type": "string" },
+          "event": { "type": "string" },
+          "user": { "type": "string" },
+          "repo": { "type": "string" },
+          "branches": { "type": "array", "items": { "type": "string" } },
+          "prLink": { "type": "string" },
+          "action": { "type": "string" },
+          "commentBody": { "type": "string" },
+          "reviewState": { "type": "string" }
+        },
+        "required": [],
+        "example": {
+          "message": "[Push Event] User: ${user} pushed to repo: ${repo} on branch: ${branch}",
+          "event": "push",
+          "user": "BigNoob",
+          "repo": "RepoTest",
+          "branches": ["main"],
+          "prLink": "link_to_pr",
+          "action": "branch created / pushed / deleted...etc.",
+          "commentBody": "retire les doublons stp",
+          "reviewState": "approved / changes requested ...etc."
+        }
+      }
+    },
+    {
       "code": "google.calendar.upcomingEvent",
       "service_code": "googleCalendar",
       "auth": "oauth2",
