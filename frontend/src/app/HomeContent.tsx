@@ -190,7 +190,7 @@ export default function HomeContent() {
                       <div className="w-3 h-3 rounded-full bg-yellow-500"/>
                       <div className="w-3 h-3 rounded-full bg-green-500"/>
                     </div>
-                    <span className="ml-4 text-sm font-medium text-gray-600">Workflow: Email to Slack</span>
+                    <span className="ml-4 text-sm font-medium text-gray-600">Workflow: Email to Discord</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-gray-500">
                     <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"/>
@@ -217,7 +217,7 @@ export default function HomeContent() {
                       <div className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-[#573280] to-[#23022E] flex items-center justify-center text-white text-2xl mb-3">
                         💬
                       </div>
-                      <p className="text-sm font-semibold text-gray-900">Slack</p>
+                      <p className="text-sm font-semibold text-gray-900">Discord</p>
                       <p className="text-xs text-gray-500 mt-1">Send message</p>
                     </CardContent>
                   </Card>
@@ -231,8 +231,8 @@ export default function HomeContent() {
                       <div className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center text-white text-2xl mb-3">
                         📝
                       </div>
-                      <p className="text-sm font-semibold text-gray-900">Notion</p>
-                      <p className="text-xs text-gray-500 mt-1">Create page</p>
+                      <p className="text-sm font-semibold text-gray-900">Task</p>
+                      <p className="text-xs text-gray-500 mt-1">Create todo</p>
                     </CardContent>
                   </Card>
                 </div>
